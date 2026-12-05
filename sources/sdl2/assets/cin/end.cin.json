@@ -1,0 +1,546 @@
+{
+  "blocks": [
+    {
+      "name": "Dario big shoot",
+      "items": [
+        {
+          "name": "SetPos",
+          "params": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            0,
+            "boss_stop"
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            1,
+            206,
+            324
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            1,
+            "sun_grow:0"
+          ]
+        },
+        {
+          "name": "SetAnim",
+          "params": [
+            1,
+            10,
+            1,
+            "sun_grow",
+            0,
+            1
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            150
+          ]
+        },
+        {
+          "name": "SetAnim",
+          "params": [
+            1,
+            10,
+            1,
+            "sun_grow",
+            1,
+            2
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            150
+          ]
+        },
+        {
+          "name": "SetAnim",
+          "params": [
+            1,
+            10,
+            1,
+            "sun_grow",
+            2,
+            3
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            150
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flash blanc",
+      "items": [
+        {
+          "name": "ResetAll",
+          "params": []
+        },
+        {
+          "name": "SetBackColor",
+          "params": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            30
+          ]
+        },
+        {
+          "name": "SetBackColor",
+          "params": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BB dans la merde",
+      "items": [
+        {
+          "name": "SetPos",
+          "params": [
+            0,
+            0,
+            108
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            0,
+            "balls_down"
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            500
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dario fait le malin",
+      "items": [
+        {
+          "name": "SetPos",
+          "params": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            0,
+            "boss_laugh"
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            400
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blop",
+      "items": [
+        {
+          "name": "SetPic",
+          "params": [
+            0,
+            "pink_glow"
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            1,
+            -640,
+            0
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            1,
+            "cow_bomb_remote"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            1,
+            10,
+            0,
+            64
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            400
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vaches tombent",
+      "items": [
+        {
+          "name": "SetPos",
+          "params": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            0,
+            "space:0"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            0,
+            0,
+            -10,
+            1000
+          ]
+        },
+        {
+          "name": "SetYWarp",
+          "params": [
+            0,
+            -480,
+            480
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            1,
+            0,
+            480
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            1,
+            "space:1"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            1,
+            0,
+            -10,
+            1000
+          ]
+        },
+        {
+          "name": "SetYWarp",
+          "params": [
+            1,
+            -480,
+            480
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            2,
+            100,
+            -50
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            2,
+            "cow_spin:0"
+          ]
+        },
+        {
+          "name": "SetAnim",
+          "params": [
+            2,
+            10,
+            1,
+            "cow_spin",
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            2,
+            0,
+            1,
+            1000
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            3,
+            250,
+            -75
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            3,
+            "cow_spin:0"
+          ]
+        },
+        {
+          "name": "SetAnim",
+          "params": [
+            3,
+            10,
+            1,
+            "cow_spin",
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            3,
+            0,
+            1,
+            1000
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            4,
+            400,
+            -25
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            4,
+            "cow_spin:0"
+          ]
+        },
+        {
+          "name": "SetAnim",
+          "params": [
+            4,
+            10,
+            1,
+            "cow_spin",
+            4,
+            5,
+            6,
+            7,
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            4,
+            0,
+            1,
+            1000
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            5,
+            550,
+            -100
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            5,
+            "cow_spin:0"
+          ]
+        },
+        {
+          "name": "SetAnim",
+          "params": [
+            5,
+            10,
+            1,
+            "cow_spin",
+            7,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            5,
+            0,
+            1,
+            1000
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            500
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dario a peur",
+      "items": [
+        {
+          "name": "ResetAll",
+          "params": []
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            0,
+            "boss_scared"
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            400
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flash blanc",
+      "items": [
+        {
+          "name": "ResetAll",
+          "params": []
+        },
+        {
+          "name": "SetBackColor",
+          "params": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            3
+          ]
+        },
+        {
+          "name": "SetBackColor",
+          "params": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mort",
+      "items": [
+        {
+          "name": "SetPos",
+          "params": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            0,
+            "cow_crush"
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "name": "End",
+      "items": [
+        {
+          "name": "EndScene",
+          "params": []
+        }
+      ]
+    }
+  ]
+}

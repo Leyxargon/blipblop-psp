@@ -1,0 +1,816 @@
+--- a/cinematics/cine_player.cpp
++++ b/cinematics/cine_player.cpp
+@@ -6,10 +6,10 @@
+ #include "core/debug.h"
+ #include "engine/input.h"
+ #include "core/app.h"
+-#include <json.h>
++#include "psp_json.h"
+ #include "core/asset_path.h"
+ 
+-using json = nlohmann::json;
++using json = PspJson;
+ 
+ void CINEPlayer::initPlayer() {
+ 	for (int i = 0; i < NB_OBJ; i++) {
+--- a/cinematics/rpg_player.cpp
++++ b/cinematics/rpg_player.cpp
+@@ -5,10 +5,10 @@
+ #include "core/app.h"
+ #include "entities/ball.h"
+ #include "engine/half_tone.h"
+-#include <json.h>
++#include "psp_json.h"
+ #include "core/asset_path.h"
+ 
+-using json = nlohmann::json;
++using json = PspJson;
+ 
+ RPGPlayer::RPGPlayer() : focus(0), key_released(false), skiped(false) {
+ 	pic_tab[0] = nullptr;
+--- a/core/config.cpp
++++ b/core/config.cpp
+@@ -3,13 +3,13 @@
+ #include "engine/input.h"
+ #include "engine/control_alias.h"
+ #include "engine/key_translator.h"
+-#include <json.h>
++#include "psp_json.h"
+ 
+ #include <fstream>
+ #include <set>
+ #include <utility>
+ 
+-using json = nlohmann::json;
++using json = PspJson;
+ 
+ static const char* ALIAS_NAMES[NB_ACTIONS] = {"UP", "DOWN", "LEFT", "RIGHT", "FIRE", "JUMP", "SUPER", "NEXT_WEAPON", "PREV_WEAPON"};
+ static const std::pair<const char*, int> SCHEMES[] = {{"keyboard", SCHEME_KEYBOARD}, {"mouse", SCHEME_MOUSE}, {"controller", SCHEME_PAD}};
+--- a/core/game.cpp
++++ b/core/game.cpp
+@@ -41,7 +41,7 @@
+ #include "entities/shots/shot_bb.h"
+ #include "entities/shots/shot_bb_cow.h"
+ #include "entities/vehicle.h"
+-#include <json.h>
++#include "psp_json.h"
+ #include "core/asset_path.h"
+ #include <base64.h>
+ #include "perf.h"
+@@ -52,7 +52,7 @@
+ #include "native_view.h"
+ #include "decor_tiles.h"
+ 
+-using json = nlohmann::json;
++using json = PspJson;
+ 
+ #define TXT_TIME 828
+ 
+--- a/core/hi_scores.cpp
++++ b/core/hi_scores.cpp
+@@ -1,8 +1,8 @@
+ #include <fstream>
+ #include "core/hi_scores.h"
+-#include <json.h>
++#include "psp_json.h"
+ 
+-using json = nlohmann::json;
++using json = PspJson;
+ 
+ void HiScores::init() {
+ 	int scr = 10000 * HS_NB_SCORES;
+--- a/core/text_data.cpp
++++ b/core/text_data.cpp
+@@ -3,10 +3,10 @@
+ #include <fstream>
+ 
+ #include "core/debug.h"
+-#include <json.h>
++#include "psp_json.h"
+ #include "core/asset_path.h"
+ 
+-using json = nlohmann::json;
++using json = PspJson;
+ 
+ bool TextData::load(const char* file) {
+ 	auto dir = asset_path(file);
+--- a/engine/font.cpp
++++ b/engine/font.cpp
+@@ -4,13 +4,13 @@
+ 
+ #include "core/debug.h"
+ #include "engine/font.h"
+-#include <json.h>
++#include "psp_json.h"
+ #include "core/asset_path.h"
+ #include "native_view.h"
+ 
+ #include <SDL2/SDL_image.h>
+ 
+-using json = nlohmann::json;
++using json = PspJson;
+ 
+ bool Font::load(const char* file_path) {
+ 	auto font_path = asset_path_prefix("lft", file_path);
+--- a/engine/picture.cpp
++++ b/engine/picture.cpp
+@@ -27,12 +27,12 @@
+ 	BlitPart(s, x, y, r);
+ }
+ 
+-void Picture::BlitRotated(SDL::Surface* s, int x, int y, double deg) const {
++void Picture::BlitRotated(SDL::Surface* s, int x, int y, float deg) const {
+ 	BlitRotatedPart(s, x - xspot, y - yspot, Rect{0, 0, src.w, src.h}, SDL_Point{xspot, yspot}, -deg);
+ }
+ 
+-void Picture::BlitScaled(SDL::Surface* s, int x, int y, double scale) const {
+-	auto at = [&](double v) { return static_cast<int>(std::lround(v * scale)); };
++void Picture::BlitScaled(SDL::Surface* s, int x, int y, float scale) const {
++	auto at = [&](float v) { return static_cast<int>(std::lround(v * scale)); };
+ 	SDL_Rect d{x - at(xspot), y - at(yspot), at(src.w), at(src.h)};
+ 	s->BltStretched(d, surf, src);
+ }
+@@ -53,7 +53,7 @@
+ 	s->BltFast(x, y, surf, &t);
+ }
+ 
+-void Picture::BlitRotatedPart(SDL::Surface* s, int x, int y, Rect r, SDL_Point center, double clockwise_deg) const {
++void Picture::BlitRotatedPart(SDL::Surface* s, int x, int y, Rect r, SDL_Point center, float clockwise_deg) const {
+ 	r.right = std::min(r.right, src.w);
+ 	r.bottom = std::min(r.bottom, src.h);
+ 	if (r.left < 0 || r.top < 0 || r.right <= r.left || r.bottom <= r.top) return;
+--- a/engine/picture.h
++++ b/engine/picture.h
+@@ -24,10 +24,10 @@
+ 	void BlitTo(SDL::Surface *s, int x, int y) const;
+ 	void PasteTo(SDL::Surface *s, int x, int y) const { BlitTo(s, x, y); }
+ 	// Rotated counterclockwise around the hotspot, in degrees
+-	void BlitRotated(SDL::Surface *s, int x, int y, double deg) const;
++	void BlitRotated(SDL::Surface *s, int x, int y, float deg) const;
+ 	// Resized around the hotspot
+-	void BlitScaled(SDL::Surface *s, int x, int y, double scale) const;
++	void BlitScaled(SDL::Surface *s, int x, int y, float scale) const;
+ 	// Part r of the frame, ignoring the hotspot. Clipped to the frame so it never shows its neighbours
+ 	void BlitPart(SDL::Surface *s, int x, int y, Rect r) const;
+-	void BlitRotatedPart(SDL::Surface *s, int x, int y, Rect r, SDL_Point center, double clockwise_deg) const;
++	void BlitRotatedPart(SDL::Surface *s, int x, int y, Rect r, SDL_Point center, float clockwise_deg) const;
+ };
+--- a/engine/picture_bank.cpp
++++ b/engine/picture_bank.cpp
+@@ -9,13 +9,13 @@
+ 
+ #include "core/debug.h"
+ #include "engine/graphics.h"
+-#include <json.h>
++#include "psp_json.h"
+ #include "core/asset_path.h"
+ #include "png_region.h"
+ #include "perf.h"
+ #include <SDL2/SDL_image.h>
+ 
+-using json = nlohmann::json;
++using json = PspJson;
+ 
+ // Builds a frame stored as a mirror or right angle turn of another one, so the duplicate pixels are not shipped
+ SDL_Surface* SDL::deriveFrame(SDL_Surface* src, SDL_Rect r, const std::string& op) {
+--- a/engine/sdl_surface.cpp
++++ b/engine/sdl_surface.cpp
+@@ -13,6 +13,7 @@
+ #include "engine/graphics.h"
+ #include "engine/errors.h"
+ #include "perf.h"
++#include "rotated_sprite.h"
+ #if PSP_WATER_PROBE
+ #include "water_probe.h"
+ #endif
+@@ -348,7 +349,7 @@
+ 	SDL_RenderCopy(renderer(), texture, &s, &d);
+ }
+ 
+-void Surface::BltRotated(int x, int y, Surface* src, Rect* r, SDL_Point center, double clockwise_deg) {
++void Surface::BltRotated(int x, int y, Surface* src, Rect* r, SDL_Point center, float clockwise_deg) {
+ 	Target();
+ 	SDL_Rect s = r ? SDL_Rect{r->left, r->top, r->right - r->left, r->bottom - r->top} : SDL_Rect{0, 0, src->w_, src->h_};
+ 	SDL_Rect d{x, y, s.w, s.h};
+@@ -359,7 +360,8 @@
+ 	}
+ 	auto* texture = src->Get(&s);
+ 	s = src->spriteSource(s);
+-	SDL_RenderCopyEx(renderer(), texture, &s, &d, clockwise_deg, &center, SDL_FLIP_NONE);
++	if (renderRotatedSprite(renderer(), texture, s, d, center, clockwise_deg) < 0)
++		throw std::runtime_error(SDL_GetError());
+ }
+ 
+ void Surface::BltStretched(const SDL_Rect& dst, Surface* src, const SDL_Rect& r) {
+--- a/engine/sdl_surface.h
++++ b/engine/sdl_surface.h
+@@ -37,7 +37,7 @@
+ 
+ 	void BltPixels(int x, int y, Surface* src, const SDL_Rect& pixels);
+ 	void BltFast(int x, int y, Surface *src, Rect *r);
+-	void BltRotated(int x, int y, Surface *src, Rect *r, SDL_Point center, double clockwise_deg);
++	void BltRotated(int x, int y, Surface *src, Rect *r, SDL_Point center, float clockwise_deg);
+ 	void BltStretched(const SDL_Rect &dst, Surface *src, const SDL_Rect &r);
+ 	// color is 0xAABBGGRR, written as is without blending
+ 	void FillRect(Rect *r, unsigned int color);
+--- a/engine/sound_bank.cpp
++++ b/engine/sound_bank.cpp
+@@ -4,9 +4,9 @@
+ #include "engine/sound.h"
+ #include "core/debug.h"
+ #include "engine/sound_bank.h"
+-#include <json.h>
++#include "psp_json.h"
+ 
+-using json = nlohmann::json;
++using json = PspJson;
+ 
+ bool SoundBank::loadSFX(const char* file_name) {
+ 	if (!audio.sound()) return true;
+--- a/entities/ball.cpp
++++ b/entities/ball.cpp
+@@ -91,23 +91,23 @@
+ }
+ 
+ // Counterclockwise degrees, the right side spans -90..90 and the left side 90..270
+-static double angleOf(int d) { return d <= BBLIM_RIGHT ? (d - BBDIR_RIGHT) * 22.5 : 180 + (d - BBDIR_LEFT) * 22.5; }
+-
+-double Ball::gunAngle() const {
+-	double a = angleOf(weapon_dir);
++static float angleOf(int d) { return d <= BBLIM_RIGHT ? (d - BBDIR_RIGHT) * 22.5f : 180 + (d - BBDIR_LEFT) * 22.5f; }
++
++float Ball::gunAngle() const {
++	float a = angleOf(weapon_dir);
+ 	// The exact aim goes stale while a vehicle locks the direction
+ 	bool locked = status == STATE_LOCKED_VEHICLE && locked_dir;
+-	bool precise = !locked && weapon_dir == dir && std::abs(aim_angle_ - a) <= 11.25;
++	bool precise = !locked && weapon_dir == dir && std::abs(aim_angle_ - a) <= 11.25f;
+ 	return precise ? aim_angle_ : a;
+ }
+ 
+ GunPose Ball::gunPose() const {
+ 	// Hand drawn sprites cover 45 degree steps, the rest of the aim rotates them around the grip
+-	double a = gunAngle();
++	float a = gunAngle();
+ 	bool right = weapon_dir <= BBLIM_RIGHT;
+ 	// Sprites 0..4 run from down to up on the right, 5..9 from up to down on the left
+ 	int step = std::clamp(static_cast<int>(std::lround(right ? (a + 90) / 45 : (a - 90) / 45)), 0, 4);
+-	double drawn = right ? -90 + 45 * step : 90 + 45 * step;
++	float drawn = right ? -90 + 45 * step : 90 + 45 * step;
+ 	return {right ? step : 5 + step, a - drawn, a};
+ }
+ 
+@@ -534,13 +534,13 @@
+ 	// The pivot is the gun height, the feet are at y. No aim returns to horizontal
+ 	int vx, vy;
+ 	ctrl->aim(x - level().camera.offset, y - 12, vx, vy);
+-	double t = std::atan2(-vy, std::abs(vx));
+-	int s = static_cast<int>(std::lround(t / (std::numbers::pi / 8)));
++	float t = std::atan2(-static_cast<float>(vy), static_cast<float>(std::abs(vx)));
++	int s = static_cast<int>(std::lround(t / (std::numbers::pi_v<float> / 8)));
+ 	bool right = dir <= BBLIM_RIGHT;
+ 	// Straight up or down keeps the facing, so the body does not flip while aiming there
+ 	if (std::abs(s) < 4 && vx != 0) right = vx > 0;
+ 	dir = right ? BBDIR_RIGHT + s : BBDIR_LEFT - s;
+-	double deg = t * 180 / std::numbers::pi;
++	float deg = t * 180 / std::numbers::pi_v<float>;
+ 	// Mirrored by the aim itself, then kept in the facing's range so near vertical aim stays on its side
+ 	aim_angle_ = vx < 0 ? 180 - deg : deg;
+ 	if (right && aim_angle_ > 180) aim_angle_ -= 360;
+--- a/entities/ball.h
++++ b/entities/ball.h
+@@ -104,9 +104,9 @@
+ 
+    private:
+ 	// Drawn and fired angle of the gun, in degrees counterclockwise from the right
+-	double gunAngle() const;
++	float gunAngle() const;
+ 	GunPose gunPose() const;
+-	double aim_angle_ = 0;
++	float aim_angle_ = 0;
+ 	bool switch_held_ = false;
+ 	int looping_sound_ = -1;
+ 	// Indexed by weapon id
+--- a/entities/bonus.h
++++ b/entities/bonus.h
+@@ -43,7 +43,7 @@
+ 
+ 		Flipbook corners = assets().pics.misc.anim(local_phase ? "bonus_corners_on" : "bonus_corners_off");
+ 
+-		int d = static_cast<int>(8 * std::sin(phi * std::numbers::pi / 180));
++		int d = static_cast<int>(8 * std::sin(phi * std::numbers::pi_v<float> / 180));
+ 
+ 		draw(x - CORNER_DIST - d, y - CORNER_DIST - d, corners[3]);
+ 		draw(x + CORNER_DIST + d, y - CORNER_DIST - d, corners[2]);
+--- a/entities/bubble.cpp
++++ b/entities/bubble.cpp
+@@ -11,7 +11,7 @@
+ 
+ 	y += dy;
+ 
+-	x = xbase + static_cast<int>(10 * std::cos(phi * std::numbers::pi / 180));
++	x = xbase + static_cast<int>(10 * std::cos(phi * std::numbers::pi_v<float> / 180));
+ 
+ 	if (xbase < level().camera.offset - 10 || y < -10 || level().terrain.solid_wall(x, y)) destroyed = true;
+ }
+--- a/entities/enemies/enemy_bisou_shaman.cpp
++++ b/entities/enemies/enemy_bisou_shaman.cpp
+@@ -214,7 +214,7 @@
+ 					ddx = xc - x;
+ 					ddy = yc - (y - 72);
+ 
+-					int dist = static_cast<int>(sqrt(((ddx * ddx) + (ddy * ddy))));
++					int dist = static_cast<int>(std::sqrt(static_cast<float>(((ddx * ddx) + (ddy * ddy)))));
+ 
+ 					ddx = (ddx * 6) / dist;
+ 					ddy = (ddy * 6) / dist;
+--- a/entities/enemies/enemy_diabolo.cpp
++++ b/entities/enemies/enemy_diabolo.cpp
+@@ -103,7 +103,7 @@
+ 				status = STATE_SHOOT;
+ 				attack_type = 2;
+ 				dx = ((dif_x * -8) / dif_y);
+-				dy = static_cast<int>(-8 + dx * 0.25);
++				dy = static_cast<int>(-8 + dx * 0.25f);
+ 				onKneeStrike();
+ 				return;
+ 			} else if ((dir == FACING_LEFT) && (dif_y < 0) && (dif_x < 0) && (dif_y - dif_x < 0)) {
+@@ -114,7 +114,7 @@
+ 				status = STATE_SHOOT;
+ 				attack_type = 2;
+ 				dx = ((dif_x * -8) / dif_y);
+-				dy = static_cast<int>(-8 + dx * 0.25);
++				dy = static_cast<int>(-8 + dx * 0.25f);
+ 				debug << "dx: " << dx << "  dy: " << dy << "\n";
+ 				onKneeStrike();
+ 				return;
+--- a/entities/enemies/enemy_lara.cpp
++++ b/entities/enemies/enemy_lara.cpp
+@@ -119,7 +119,7 @@
+ 					int aim_x = session().targeted_player->x + 20 - x + 60;
+ 					int aim_y = session().targeted_player->y - y + 144;
+ 
+-					int dist = static_cast<int>(sqrt((aim_x * aim_x) + (aim_y * aim_y)));
++					int dist = static_cast<int>(std::sqrt(static_cast<float>((aim_x * aim_x) + (aim_y * aim_y))));
+ 
+ 					aim_x = (aim_x * LARA_SHOT_SPEED) / dist;
+ 					aim_y = (aim_y * LARA_SHOT_SPEED) / dist;
+@@ -141,7 +141,7 @@
+ 					int aim_x = session().targeted_player->x + 20 - x + 58;
+ 					int aim_y = session().targeted_player->y - y + 154;
+ 
+-					int dist = static_cast<int>(sqrt((aim_x * aim_x) + (aim_y * aim_y)));
++					int dist = static_cast<int>(std::sqrt(static_cast<float>((aim_x * aim_x) + (aim_y * aim_y))));
+ 
+ 					aim_x = (aim_x * LARA_SHOT_SPEED) / dist;
+ 					aim_y = (aim_y * LARA_SHOT_SPEED) / dist;
+@@ -163,7 +163,7 @@
+ 					int aim_x = session().targeted_player->x + 20 - x + 57;
+ 					int aim_y = session().targeted_player->y - y + 165;
+ 
+-					int dist = static_cast<int>(sqrt((aim_x * aim_x) + (aim_y * aim_y)));
++					int dist = static_cast<int>(std::sqrt(static_cast<float>((aim_x * aim_x) + (aim_y * aim_y))));
+ 
+ 					aim_x = (aim_x * LARA_SHOT_SPEED) / dist;
+ 					aim_y = (aim_y * LARA_SHOT_SPEED) / dist;
+@@ -186,7 +186,7 @@
+ 					int aim_x = session().targeted_player->x + 20 - x + 53;
+ 					int aim_y = session().targeted_player->y - y + 175;
+ 
+-					int dist = static_cast<int>(sqrt((aim_x * aim_x) + (aim_y * aim_y)));
++					int dist = static_cast<int>(std::sqrt(static_cast<float>((aim_x * aim_x) + (aim_y * aim_y))));
+ 
+ 					aim_x = (aim_x * LARA_SHOT_SPEED) / dist;
+ 					aim_y = (aim_y * LARA_SHOT_SPEED) / dist;
+@@ -210,7 +210,7 @@
+ 					int aim_x = session().targeted_player->x + 20 - x + 59;
+ 					int aim_y = session().targeted_player->y - y + 129;
+ 
+-					int dist = static_cast<int>(sqrt((aim_x * aim_x) + (aim_y * aim_y)));
++					int dist = static_cast<int>(std::sqrt(static_cast<float>((aim_x * aim_x) + (aim_y * aim_y))));
+ 
+ 					aim_x = (aim_x * LARA_SHOT_SPEED) / dist;
+ 					aim_y = (aim_y * LARA_SHOT_SPEED) / dist;
+@@ -234,7 +234,7 @@
+ 					int aim_x = session().targeted_player->x - x + 60;
+ 					int aim_y = session().targeted_player->y - y + 144;
+ 
+-					int dist = static_cast<int>(sqrt((aim_x * aim_x) + (aim_y * aim_y)));
++					int dist = static_cast<int>(std::sqrt(static_cast<float>((aim_x * aim_x) + (aim_y * aim_y))));
+ 
+ 					aim_x = (aim_x * LARA_SHOT_SPEED) / dist;
+ 					aim_y = (aim_y * LARA_SHOT_SPEED) / dist;
+--- a/entities/enemies/enemy_luigi.cpp
++++ b/entities/enemies/enemy_luigi.cpp
+@@ -85,7 +85,7 @@
+ 			wait_for_attack = 0;
+ 			attack_delay = 10 + rnd() % 50;
+ 			speed = dif_x * -9 / dif_y;
+-			dy = static_cast<int>(-9 + speed * 0.25);
++			dy = static_cast<int>(-9 + speed * 0.25f);
+ 			anim_step = 0;
+ 			anim_tick = 0;
+ 			status = STATE_JUMP;
+@@ -97,7 +97,7 @@
+ 			wait_for_attack = 0;
+ 			attack_delay = 10 + rnd() % 50;
+ 			speed = dif_x * 9 / dif_y;
+-			dy = static_cast<int>(-9 + speed * 0.25);
++			dy = static_cast<int>(-9 + speed * 0.25f);
+ 			anim_step = 0;
+ 			anim_tick = 0;
+ 			status = STATE_JUMP;
+--- a/entities/enemies/enemy_mario_swatter.cpp
++++ b/entities/enemies/enemy_mario_swatter.cpp
+@@ -85,7 +85,7 @@
+ 				wait_for_attack = 0;
+ 				attack_delay = 50 + rnd() % 250;
+ 				speed = ((dif_x * -9) / dif_y);
+-				dy = static_cast<int>(-9 + speed * 0.25);
++				dy = static_cast<int>(-9 + speed * 0.25f);
+ 				status = STATE_JUMP;
+ 				grav_tick = 0;	// Otherwise jump heights vary
+ 				onJump();
+@@ -96,7 +96,7 @@
+ 				wait_for_attack = 0;
+ 				attack_delay = 50 + rnd() % 250;
+ 				speed = ((dif_x * 9) / dif_y);
+-				dy = static_cast<int>(-9 + speed * 0.25);
++				dy = static_cast<int>(-9 + speed * 0.25f);
+ 				status = STATE_JUMP;
+ 				grav_tick = 0;	// Otherwise jump heights vary
+ 				onJump();
+--- a/entities/enemies/enemy_smurf_stork.cpp
++++ b/entities/enemies/enemy_smurf_stork.cpp
+@@ -20,7 +20,7 @@
+ 
+ 	x += 4;
+ 
+-	y = base_y + static_cast<int>(100 * std::sin((x - base_x) / 4 * std::numbers::pi / 180));
++	y = base_y + static_cast<int>(100 * std::sin((x - base_x) / 4 * std::numbers::pi_v<float> / 180));
+ 
+ 	if (x > level().camera.offset + 750 && level().rules.flags[0] < 3) {
+ 		level().rules.flags[0] = 3;
+--- a/entities/go_arrow.h
++++ b/entities/go_arrow.h
+@@ -77,7 +77,7 @@
+ 		update_anim();
+ 
+ 		theta_ = (theta_ + 3) % 360;
+-		int x = static_cast<int>(100 * std::sin(theta_ * std::numbers::pi / 180));
++		int x = static_cast<int>(100 * std::sin(theta_ * std::numbers::pi_v<float> / 180));
+ 
+ 		if (x < 0) {
+ 			x = -x;
+--- a/entities/shots/shot_bb.cpp
++++ b/entities/shots/shot_bb.cpp
+@@ -5,10 +5,10 @@
+ #include <cmath>
+ #include <numbers>
+ 
+-void ShotBB::setAngle(double deg, double speed) {
++void ShotBB::setAngle(float deg, float speed) {
+ 	angle_ = deg;
+-	dir = static_cast<int>(std::lround((deg + 90) / 22.5)) & 15;
+-	double a = deg * std::numbers::pi / 180;
++	dir = static_cast<int>(std::lround((deg + 90) / 22.5f)) & 15;
++	float a = deg * std::numbers::pi_v<float> / 180;
+ 	vx_ = std::cos(a) * speed;
+ 	vy_ = -std::sin(a) * speed;
+ 	fx_ = x;
+--- a/entities/shots/shot_bb.h
++++ b/entities/shots/shot_bb.h
+@@ -23,23 +23,23 @@
+ 	};
+ 
+ 	// Exact direction in degrees counterclockwise from the right
+-	void setAngle(double deg, double speed);
++	void setAngle(float deg, float speed);
+ 
+    protected:
+ 	void moveAlongAngle();
+ 	// For sprites drawn pointing down, turned to the shot angle
+ 	void drawAlongAngle() const { drawRotated(x, y, pic, angle_ + 90); }
+ 	void colAlongAngle();
+-	void push(double ddx, double ddy) {
++	void push(float ddx, float ddy) {
+ 		fx_ += ddx;
+ 		fy_ += ddy;
+ 	}
+-	void accelerate(double dvx, double dvy) {
++	void accelerate(float dvx, float dvy) {
+ 		vx_ += dvx;
+ 		vy_ += dvy;
+ 	}
+-	double vy() const { return vy_; }
++	float vy() const { return vy_; }
+ 
+    private:
+-	double fx_ = 0, fy_ = 0, vx_ = 0, vy_ = 0, angle_ = 0;
++	float fx_ = 0, fy_ = 0, vx_ = 0, vy_ = 0, angle_ = 0;
+ };
+--- a/entities/shots/shot_bb_laser.cpp
++++ b/entities/shots/shot_bb_laser.cpp
+@@ -6,16 +6,16 @@
+ 
+ static const int BEAM_HALF_WIDTH = 3;
+ 
+-void ShotBBLaser::aim(double angle) {
++void ShotBBLaser::aim(float angle) {
+ 	angle_ = angle;
+-	double a = angle * std::numbers::pi / 180;
++	float a = angle * std::numbers::pi_v<float> / 180;
+ 	ux_ = std::cos(a);
+ 	uy_ = -std::sin(a);
+ 	// Splatters only come in 8 directions
+ 	dir = static_cast<int>(std::lround((angle + 90) / 45)) & 7;
+ 
+ 	// Stops at the first wall or past the screen, in 8 px steps
+-	double px = x, py = y + BEAM_HALF_WIDTH;
++	float px = x, py = y + BEAM_HALF_WIDTH;
+ 	length_ = 0;
+ 	while (px > level().camera.offset - 5 && px < level().camera.offset + 645 && py > -5 && py < 485 &&
+ 		   !level().terrain.solid_wall(static_cast<int>(px), static_cast<int>(py))) {
+@@ -52,7 +52,7 @@
+ 	if (!s->col_on) return false;
+ 	if (s->x2 < x1 || s->x1 > x2 || s->y2 < y1 || s->y1 > y2) return false;
+ 	for (int d = 0; d <= length_; d += 4) {
+-		double px = x + ux_ * d, py = y + BEAM_HALF_WIDTH + uy_ * d;
++		float px = x + ux_ * d, py = y + BEAM_HALF_WIDTH + uy_ * d;
+ 		if (px >= s->x1 - BEAM_HALF_WIDTH && px <= s->x2 + BEAM_HALF_WIDTH && py >= s->y1 - BEAM_HALF_WIDTH && py <= s->y2 + BEAM_HALF_WIDTH) return true;
+ 	}
+ 	return false;
+--- a/entities/shots/shot_bb_laser.h
++++ b/entities/shots/shot_bb_laser.h
+@@ -16,14 +16,14 @@
+ 	inline void onHit() override{};
+ 
+ 	// Degrees counterclockwise from the right, the beam runs from x, y + 3 to the first wall
+-	void aim(double angle);
++	void aim(float angle);
+ 	void render() override;
+ 	void update() override;
+ 	bool collision(const Sprite* s) const override;
+ 
+    private:
+-	double ux_ = 1;
+-	double uy_ = 0;
+-	double angle_ = 0;
++	float ux_ = 1;
++	float uy_ = 0;
++	float angle_ = 0;
+ 	int length_ = 0;
+ };
+--- a/entities/shots/shot_bb_lf.cpp
++++ b/entities/shots/shot_bb_lf.cpp
+@@ -10,7 +10,7 @@
+ 	}
+ }
+ 
+-void ShotBBLF::aim(double angle) {
++void ShotBBLF::aim(float angle) {
+ 	anim_step = 0;
+ 	anim_tick = 0;
+ 	delay = 0;
+@@ -27,8 +27,8 @@
+ 
+ 	// A puff leaves along the aim with a little sideways scatter
+ 	setAngle(angle, 3 + rnd() % 3);
+-	double a = angle * std::numbers::pi / 180;
+-	double across = 1 - rnd() % 3;
++	float a = angle * std::numbers::pi_v<float> / 180;
++	float across = 1 - rnd() % 3;
+ 	accelerate(std::sin(a) * across, std::cos(a) * across);
+ }
+ 
+--- a/entities/shots/shot_bb_lf.h
++++ b/entities/shots/shot_bb_lf.h
+@@ -12,7 +12,7 @@
+ 	int deg;
+ 
+ 	// Degrees counterclockwise from the right
+-	void aim(double angle);
++	void aim(float angle);
+ 
+ 	inline int damage() const override { return deg; };
+ 
+--- a/entities/shots/shot_bb_shotgun.cpp
++++ b/entities/shots/shot_bb_shotgun.cpp
+@@ -16,7 +16,7 @@
+ };
+ }  // namespace
+ 
+-void ShotBBShotgun::aim(double deg) {
++void ShotBBShotgun::aim(float deg) {
+ 	auto& [n_delay_big, n_d_big, n_d_small] = level().shared<ShotgunSpread>();
+ 	n_delay_big = (n_delay_big + 1) % 6;
+ 	n_d_big = (n_d_big + 1) % 7;
+@@ -24,7 +24,7 @@
+ 
+ 	// Each pellet jitters along the aim and slowly drifts across it
+ 	setAngle(deg, 15 + d_big[n_d_big]);
+-	double a = deg * std::numbers::pi / 180;
++	float a = deg * std::numbers::pi_v<float> / 180;
+ 	drift_x_ = std::sin(a) * d_small[n_d_small];
+ 	drift_y_ = std::cos(a) * d_small[n_d_small];
+ 	drift_delay_ = delay_big[n_delay_big];
+--- a/entities/shots/shot_bb_shotgun.h
++++ b/entities/shots/shot_bb_shotgun.h
+@@ -18,13 +18,13 @@
+ 	inline int enflame() const override { return 0; };
+ 
+ 	// Degrees counterclockwise from the right
+-	void aim(double deg);
++	void aim(float deg);
+ 	void update() override;
+ 	void render() override { drawAlongAngle(); }
+ 
+    private:
+-	double drift_x_ = 0;
+-	double drift_y_ = 0;
++	float drift_x_ = 0;
++	float drift_y_ = 0;
+ 	int drift_delay_ = 1;
+ 	int drift_tick_ = 0;
+ };
+--- a/entities/shots/shot_bisou_heart.cpp
++++ b/entities/shots/shot_bisou_heart.cpp
+@@ -10,7 +10,7 @@
+ 	phi += 5;
+ 	phi %= 360;
+ 
+-	x = xbase + static_cast<int>(10 * std::cos(phi * std::numbers::pi / 180));
++	x = xbase + static_cast<int>(10 * std::cos(phi * std::numbers::pi_v<float> / 180));
+ 
+ 	if (!ok) {
+ 		anim_tick += 1;
+--- a/entities/weapons.cpp
++++ b/entities/weapons.cpp
+@@ -111,7 +111,7 @@
+ // Draws around the grip, so a rotated gun stays in the hand
+ struct Pen {
+ 	int gx, gy;
+-	double rot, turn;
++	float rot, turn;
+ 
+ 	void put(int px, int py, const Picture* pic) const {
+ 		if (rot == 0) return ::draw(px, py, pic);
+--- a/entities/weapons.h
++++ b/entities/weapons.h
+@@ -9,8 +9,8 @@
+ 
+ struct GunPose {
+ 	int sector;		  // Hand drawn sprite nearest the aim
+-	double residual;  // Left to rotate that sprite by
+-	double angle;
++	float residual;  // Left to rotate that sprite by
++	float angle;
+ };
+ 
+ struct WeaponStats {
+--- a/level/backgrounds/background_battle_cruiser.cpp
++++ b/level/backgrounds/background_battle_cruiser.cpp
+@@ -33,13 +33,13 @@
+ 
+ 			pic = assets().pics.level.anim("cruiser_attack_right")[2 + attack_step];
+ 			std::unique_ptr<Sprite> s =
+-				std::make_unique<ShotCruiser>((dif_x * SHOT_SPEED) / dif_y, static_cast<int>(SHOT_SPEED - (dif_x * SHOT_SPEED * 0.25) / dif_y),
++				std::make_unique<ShotCruiser>((dif_x * SHOT_SPEED) / dif_y, static_cast<int>(SHOT_SPEED - (dif_x * SHOT_SPEED * 0.25f) / dif_y),
+ 											  assets().pics.level.anim("cruiser_shot")[2 + attack_step]);
+ 			s->x = x - 8 * attack_step;
+ 			s->y = y + 6;
+ 			level().entities.animated_bgs.emplace_back(std::move(s));
+ 
+-			s = std::make_unique<ShotCruiser>(-(dif_x * SHOT_SPEED) / dif_y, static_cast<int>(-SHOT_SPEED + (dif_x * SHOT_SPEED * 0.25) / dif_y),
++			s = std::make_unique<ShotCruiser>(-(dif_x * SHOT_SPEED) / dif_y, static_cast<int>(-SHOT_SPEED + (dif_x * SHOT_SPEED * 0.25f) / dif_y),
+ 											  assets().pics.level.anim("cruiser_shot")[1 - attack_step]);
+ 			s->x = x_opponent - 8 * attack_step;
+ 			s->y = y_opponent - 6;
+--- a/level/backgrounds/background_poke_crate_platform_2.cpp
++++ b/level/backgrounds/background_poke_crate_platform_2.cpp
+@@ -16,6 +16,6 @@
+ 
+ 	const int oldY = y + 28;
+ 	anim_step = (anim_step + 2) % 360;
+-	y = 80 - static_cast<int>(60 * std::cos(anim_step * std::numbers::pi / 180));
++	y = 80 - static_cast<int>(60 * std::cos(anim_step * std::numbers::pi_v<float> / 180));
+ 	moveDorkDeck(3, x, oldY, y + 28);
+ }
+--- a/level/backgrounds/background_rock_hyperspace.cpp
++++ b/level/backgrounds/background_rock_hyperspace.cpp
+@@ -36,15 +36,15 @@
+ 
+ 	switch (rock_layer) {
+ 		case 0:
+-			y = y_base + static_cast<int>(11 * std::cos(delta * std::numbers::pi / 180));
++			y = y_base + static_cast<int>(11 * std::cos(delta * std::numbers::pi_v<float> / 180));
+ 			break;
+ 
+ 		case 1:
+-			y = y_base + static_cast<int>(8 * std::cos(delta * std::numbers::pi / 180));
++			y = y_base + static_cast<int>(8 * std::cos(delta * std::numbers::pi_v<float> / 180));
+ 			break;
+ 
+ 		case 2:
+-			y = y_base + static_cast<int>(8 * std::cos(delta * std::numbers::pi / 180));
++			y = y_base + static_cast<int>(8 * std::cos(delta * std::numbers::pi_v<float> / 180));
+ 			break;
+ 	}
+ 
+--- a/level/effects.cpp
++++ b/level/effects.cpp
+@@ -1,13 +1,11 @@
+ #include "level/effects.h"
+-
+-#include <cmath>
+-#include <numbers>
+ 
+ #include "engine/graphics.h"
+ #include "entities/ball.h"
+ #include "entities/enemies/enemy.h"
+ #include "level/world.h"
+ #include "perf.h"
++#include "water_offsets.h"
+ #if PSP_WATER_PROBE
+ #include "water_probe.h"
+ #endif
+@@ -132,7 +130,7 @@
+ 		r.top = y;
+ 		r.bottom = y + stride;
+ 
+-		int x = static_cast<int>(5 * std::sin(phi * std::numbers::pi / 180));
++		int x = waterOffsets[phi];
+ 		int xt = x;
+ 
+ 		if (x < 0) {
+--- a/level/hud.h
++++ b/level/hud.h
+@@ -61,7 +61,7 @@
+ 		int dx = location == Location::Left ? 36 : -36;
+ 		for (int id = 0; id < NB_WEAPONS; id++) {
+ 			if (id == player->weapon_id || !player->carries(id)) continue;
+-			WeaponIcon(player, id)->BlitScaled(graphics.back(), x, 50, 0.5);
++			WeaponIcon(player, id)->BlitScaled(graphics.back(), x, 50, 0.5f);
+ 			x += dx;
+ 		}
+ 	}
+--- a/level/weather_snow.cpp
++++ b/level/weather_snow.cpp
+@@ -1,27 +1,9 @@
+ #include "level/weather_snow.h"
+-#include <array>
+-#include <cmath>
+-#include <cstdint>
+-#include <numbers>
++
++#include "snow_offsets.h"
+ 
+ namespace {
+ constexpr int angleCount = 360;
+-constexpr std::array widths{10, 14, 18};
+-
+-const auto& snowOffsets() {
+-	// Use the original libm expression once for each angle and snowflake width.
+-	// Integer offsets preserve the exact truncation used by the collision checks.
+-	static const auto offsets = [] {
+-		std::array<std::array<std::int8_t, angleCount>, widths.size()> result{};
+-		for (int angle = 0; angle < angleCount; ++angle) {
+-			const auto cosine = std::cos(angle * std::numbers::pi / 180);
+-			for (std::size_t i = 0; i < widths.size(); ++i)
+-				result[i][angle] = static_cast<int>(widths[i] * cosine);
+-		}
+-		return result;
+-	}();
+-	return offsets;
+-}
+ }
+ 
+ void WeatherSnow::update() {
+@@ -30,7 +12,7 @@
+ 
+ 	xbase -= 2;
+ 
+-	x = xbase + snowOffsets()[(xwide - widths.front()) / 4][phi];
++	x = xbase + snowOffsets[angleCount * ((xwide - 10) / 4) + phi];
+ 	y += dy;
+ 
+ 	if (y > -25 && y < -10 && level().terrain.solid_wall(x, 0)) {
+--- a/level/world.h
++++ b/level/world.h
+@@ -199,13 +199,13 @@
+ 	if (pic != nullptr) pic->BlitTo(graphics.back(), x - level().camera.offset, y);
+ }
+ 
+-inline void drawRotated(int x, int y, const Picture* pic, double deg) {
++inline void drawRotated(int x, int y, const Picture* pic, float deg) {
+ 	if (pic != nullptr) pic->BlitRotated(graphics.back(), x - level().camera.offset, y, deg);
+ }
+ 
+ // Counterclockwise as seen on screen, where y points down
+-inline void rotateAround(int& px, int& py, int gx, int gy, double deg) {
+-	double a = deg * std::numbers::pi / 180, c = std::cos(a), s = std::sin(a);
++inline void rotateAround(int& px, int& py, int gx, int gy, float deg) {
++	float a = deg * std::numbers::pi_v<float> / 180, c = std::cos(a), s = std::sin(a);
+ 	int ox = px - gx, oy = py - gy;
+ 	px = gx + static_cast<int>(std::lround(ox * c + oy * s));
+ 	py = gy + static_cast<int>(std::lround(-ox * s + oy * c));

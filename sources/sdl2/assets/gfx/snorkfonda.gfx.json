@@ -1,0 +1,52 @@
+{
+  "sheets": [
+    {"name": "unused_tunnel", "path": "snorkfonda.gfx/unused_tunnel.png", "frames": [
+      {"x": 0, "y": 0, "w": 346, "h": 480, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "airlock_door", "path": "snorkfonda.gfx/airlock_door.png", "frames": [
+      {"x": 0, "y": 0, "w": 53, "h": 222, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "rock_column", "path": "snorkfonda.gfx/rock_column.png", "frames": [
+      {"x": 0, "y": 0, "w": 98, "h": 233, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "rock_column_short", "path": "snorkfonda.gfx/rock_column_short.png", "frames": [
+      {"x": 0, "y": 0, "w": 82, "h": 161, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "rock_curve", "path": "snorkfonda.gfx/rock_curve.png", "frames": [
+      {"x": 0, "y": 0, "w": 96, "h": 217, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "flowers", "path": "snorkfonda.gfx/flowers.png", "frames": [
+      {"x": 0, "y": 0, "w": 70, "h": 112, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "shell", "path": "snorkfonda.gfx/shell.png", "frames": [
+      {"x": 0, "y": 0, "w": 101, "h": 66, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "unused_signpost", "path": "snorkfonda.gfx/unused_signpost.png", "frames": [
+      {"x": 0, "y": 0, "w": 104, "h": 68, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "sea_cucumber_right", "path": "snorkfonda.gfx/sea_cucumber_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 120, "h": 58, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "seaweed_1", "path": "snorkfonda.gfx/seaweed_1.png", "frames": [
+      {"x": 0, "y": 0, "w": 93, "h": 216, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "seaweed_2", "path": "snorkfonda.gfx/seaweed_2.png", "frames": [
+      {"x": 0, "y": 0, "w": 55, "h": 180, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "seaweed_3", "path": "snorkfonda.gfx/seaweed_3.png", "frames": [
+      {"x": 0, "y": 0, "w": 55, "h": 180, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "seaweed_4", "path": "snorkfonda.gfx/seaweed_4.png", "frames": [
+      {"x": 0, "y": 0, "w": 93, "h": 216, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "seaweed_5", "path": "snorkfonda.gfx/seaweed_5.png", "frames": [
+      {"x": 0, "y": 0, "w": 55, "h": 96, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "seaweed_6", "path": "snorkfonda.gfx/seaweed_6.png", "frames": [
+      {"x": 0, "y": 0, "w": 55, "h": 96, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "sea_cucumber_left", "frames": [
+      {"from": "sea_cucumber_right", "frame": 0, "op": "flip_h", "xSpot": 0, "ySpot": 0}
+    ]}
+  ]
+}

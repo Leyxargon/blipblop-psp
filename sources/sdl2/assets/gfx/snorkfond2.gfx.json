@@ -1,0 +1,12 @@
+{
+  "sheets": [
+    {"name": "screens", "path": "snorkfond2.gfx/screens.png", "frames": [
+      {"x": 0, "y": 0, "w": 640, "h": 480, "xSpot": 0, "ySpot": 0},
+      {"x": 640, "y": 0, "w": 640, "h": 480, "xSpot": 0, "ySpot": 0},
+      {"x": 1280, "y": 0, "w": 640, "h": 480, "xSpot": 0, "ySpot": 0},
+      {"x": 0, "y": 480, "w": 640, "h": 480, "xSpot": 0, "ySpot": 0},
+      {"x": 640, "y": 480, "w": 640, "h": 480, "xSpot": 0, "ySpot": 0},
+      {"x": 1280, "y": 480, "w": 640, "h": 480, "xSpot": 0, "ySpot": 0}
+    ]}
+  ]
+}

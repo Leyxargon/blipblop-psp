@@ -1,0 +1,37 @@
+{
+  "sheets": [
+    {"name": "ledge_1", "path": "bisoufond3.gfx/ledge_1.png", "frames": [
+      {"x": 0, "y": 0, "w": 295, "h": 45, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "ledge_2", "path": "bisoufond3.gfx/ledge_2.png", "frames": [
+      {"x": 0, "y": 0, "w": 295, "h": 45, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "ledge_3", "path": "bisoufond3.gfx/ledge_3.png", "frames": [
+      {"x": 0, "y": 0, "w": 295, "h": 45, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "ledge_4", "path": "bisoufond3.gfx/ledge_4.png", "frames": [
+      {"x": 0, "y": 0, "w": 295, "h": 45, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "ledge_5", "path": "bisoufond3.gfx/ledge_5.png", "frames": [
+      {"x": 0, "y": 0, "w": 295, "h": 45, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "signpost", "path": "bisoufond3.gfx/signpost.png", "frames": [
+      {"x": 0, "y": 0, "w": 107, "h": 157, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "no_parking_sign_1", "path": "bisoufond3.gfx/no_parking_sign_1.png", "frames": [
+      {"x": 0, "y": 0, "w": 26, "h": 157, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "no_parking_sign_2", "path": "bisoufond3.gfx/no_parking_sign_2.png", "frames": [
+      {"x": 0, "y": 0, "w": 26, "h": 157, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "car_wreck", "path": "bisoufond3.gfx/car_wreck.png", "frames": [
+      {"x": 0, "y": 0, "w": 249, "h": 49, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "pole", "path": "bisoufond3.gfx/pole.png", "frames": [
+      {"x": 0, "y": 0, "w": 14, "h": 324, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "graveyard_fence", "path": "bisoufond3.gfx/graveyard_fence.png", "frames": [
+      {"x": 0, "y": 0, "w": 215, "h": 265, "xSpot": 0, "ySpot": 0}
+    ]}
+  ]
+}

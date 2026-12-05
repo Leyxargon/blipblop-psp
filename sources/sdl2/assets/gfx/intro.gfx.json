@@ -1,0 +1,102 @@
+{
+  "sheets": [
+    {"name": "rayman", "path": "intro.gfx/rayman.png", "frames": [
+      {"x": 0, "y": 0, "w": 270, "h": 307, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "loaded_logo", "path": "intro.gfx/loaded_logo.png", "frames": [
+      {"x": 0, "y": 0, "w": 421, "h": 102, "xSpot": 210, "ySpot": 51}
+    ]},
+    {"name": "smurf", "path": "intro.gfx/smurf.png", "frames": [
+      {"x": 0, "y": 0, "w": 303, "h": 480, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "luigi", "path": "intro.gfx/luigi.png", "frames": [
+      {"x": 0, "y": 0, "w": 200, "h": 316, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "lara", "path": "intro.gfx/lara.png", "frames": [
+      {"x": 0, "y": 0, "w": 640, "h": 320, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "mario", "path": "intro.gfx/mario.png", "frames": [
+      {"x": 0, "y": 0, "w": 426, "h": 320, "xSpot": 211, "ySpot": 0}
+    ]},
+    {"name": "they_are_coming", "path": "intro.gfx/they_are_coming.png", "frames": [
+      {"x": 0, "y": 0, "w": 640, "h": 480, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "red_band", "path": "intro.gfx/red_band.png", "frames": [
+      {"x": 0, "y": 0, "w": 640, "h": 80, "xSpot": 0, "ySpot": 0},
+      {"from": "red_band", "frame": 0, "op": "flip_h", "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "word_they", "path": "intro.gfx/word_they.png", "frames": [
+      {"x": 0, "y": 0, "w": 188, "h": 52, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "word_are", "path": "intro.gfx/word_are.png", "frames": [
+      {"x": 0, "y": 0, "w": 138, "h": 52, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "word_coming", "path": "intro.gfx/word_coming.png", "frames": [
+      {"x": 0, "y": 0, "w": 298, "h": 54, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "red_curtain", "path": "intro.gfx/red_curtain.png", "frames": [
+      {"x": 0, "y": 0, "w": 640, "h": 480, "xSpot": 0, "ySpot": 0},
+      {"from": "red_curtain", "frame": 0, "op": "flip_v", "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "smurf_devil", "path": "intro.gfx/smurf_devil.png", "frames": [
+      {"x": 0, "y": 0, "w": 360, "h": 460, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "purple_band", "path": "intro.gfx/purple_band.png", "frames": [
+      {"x": 0, "y": 0, "w": 640, "h": 240, "xSpot": 0, "ySpot": 0},
+      {"from": "purple_band", "frame": 0, "op": "flip_h", "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "word_bad", "path": "intro.gfx/word_bad.png", "frames": [
+      {"x": 0, "y": 0, "w": 59, "h": 22, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "word_evil", "path": "intro.gfx/word_evil.png", "frames": [
+      {"x": 0, "y": 0, "w": 53, "h": 18, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "word_nasty", "path": "intro.gfx/word_nasty.png", "frames": [
+      {"x": 0, "y": 0, "w": 115, "h": 27, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "word_sadistic", "path": "intro.gfx/word_sadistic.png", "frames": [
+      {"x": 0, "y": 0, "w": 88, "h": 13, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "word_vicious", "path": "intro.gfx/word_vicious.png", "frames": [
+      {"x": 0, "y": 0, "w": 105, "h": 18, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "blue_curtain", "path": "intro.gfx/blue_curtain.png", "frames": [
+      {"x": 0, "y": 0, "w": 388, "h": 480, "xSpot": 0, "ySpot": 0},
+      {"from": "blue_curtain", "frame": 0, "op": "flip_v", "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "pikachu_girl", "path": "intro.gfx/pikachu_girl.png", "frames": [
+      {"x": 0, "y": 0, "w": 297, "h": 460, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "dark_red_curtain", "path": "intro.gfx/dark_red_curtain.png", "frames": [
+      {"x": 0, "y": 0, "w": 388, "h": 480, "xSpot": 0, "ySpot": 0},
+      {"from": "dark_red_curtain", "frame": 0, "op": "flip_v", "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "bear", "path": "intro.gfx/bear.png", "frames": [
+      {"x": 0, "y": 0, "w": 344, "h": 480, "xSpot": 343, "ySpot": 0}
+    ]},
+    {"name": "who_can_stop_them", "path": "intro.gfx/who_can_stop_them.png", "frames": [
+      {"x": 0, "y": 0, "w": 640, "h": 480, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "word_who", "path": "intro.gfx/word_who.png", "frames": [
+      {"x": 0, "y": 0, "w": 175, "h": 54, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "word_can", "path": "intro.gfx/word_can.png", "frames": [
+      {"x": 0, "y": 0, "w": 143, "h": 54, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "word_stop_them", "path": "intro.gfx/word_stop_them.png", "frames": [
+      {"x": 0, "y": 0, "w": 478, "h": 54, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "word_rude", "path": "intro.gfx/word_rude.png", "frames": [
+      {"x": 0, "y": 0, "w": 65, "h": 18, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "word_dumb", "path": "intro.gfx/word_dumb.png", "frames": [
+      {"x": 0, "y": 0, "w": 69, "h": 18, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "word_stupid", "path": "intro.gfx/word_stupid.png", "frames": [
+      {"x": 0, "y": 0, "w": 67, "h": 13, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "word_ugly", "path": "intro.gfx/word_ugly.png", "frames": [
+      {"x": 0, "y": 0, "w": 76, "h": 22, "xSpot": 0, "ySpot": 0}
+    ]}
+  ]
+}

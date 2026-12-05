@@ -1,0 +1,845 @@
+{
+  "sheets": [
+    {"name": "sky_feet_right", "path": "bisouenn.gfx/sky_feet_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 32, "h": 29, "xSpot": 16, "ySpot": 27},
+      {"x": 32, "y": 0, "w": 35, "h": 34, "xSpot": 15, "ySpot": 30},
+      {"x": 67, "y": 0, "w": 33, "h": 34, "xSpot": 16, "ySpot": 30},
+      {"x": 100, "y": 0, "w": 30, "h": 31, "xSpot": 17, "ySpot": 28}
+    ]},
+    {"name": "sky_feet_left", "frames": [
+      {"from": "sky_feet_right", "frame": 0, "op": "flip_h", "xSpot": 15, "ySpot": 27},
+      {"from": "sky_feet_right", "frame": 1, "op": "flip_h", "xSpot": 19, "ySpot": 30},
+      {"from": "sky_feet_right", "frame": 2, "op": "flip_h", "xSpot": 18, "ySpot": 30},
+      {"from": "sky_feet_right", "frame": 3, "op": "flip_h", "xSpot": 12, "ySpot": 28}
+    ]},
+    {"name": "sky_walk_right", "path": "bisouenn.gfx/sky_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 36, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 36, "y": 0, "w": 36, "h": 63, "xSpot": 18, "ySpot": 60},
+      {"x": 72, "y": 0, "w": 35, "h": 65, "xSpot": 17, "ySpot": 61},
+      {"x": 107, "y": 0, "w": 36, "h": 62, "xSpot": 18, "ySpot": 60},
+      {"x": 143, "y": 0, "w": 37, "h": 60, "xSpot": 19, "ySpot": 59},
+      {"x": 180, "y": 0, "w": 36, "h": 62, "xSpot": 18, "ySpot": 60},
+      {"x": 216, "y": 0, "w": 35, "h": 64, "xSpot": 17, "ySpot": 61},
+      {"x": 251, "y": 0, "w": 36, "h": 63, "xSpot": 18, "ySpot": 60}
+    ]},
+    {"name": "sky_walk_left", "frames": [
+      {"from": "sky_walk_right", "frame": 0, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "sky_walk_right", "frame": 1, "op": "flip_h", "xSpot": 17, "ySpot": 60},
+      {"from": "sky_walk_right", "frame": 2, "op": "flip_h", "xSpot": 17, "ySpot": 61},
+      {"from": "sky_walk_right", "frame": 3, "op": "flip_h", "xSpot": 17, "ySpot": 60},
+      {"from": "sky_walk_right", "frame": 4, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "sky_walk_right", "frame": 5, "op": "flip_h", "xSpot": 17, "ySpot": 60},
+      {"from": "sky_walk_right", "frame": 6, "op": "flip_h", "xSpot": 17, "ySpot": 61},
+      {"from": "sky_walk_right", "frame": 7, "op": "flip_h", "xSpot": 17, "ySpot": 60}
+    ]},
+    {"name": "sky_die_top_end_right", "path": "bisouenn.gfx/sky_die_top_end_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 55, "h": 28, "xSpot": 26, "ySpot": 22},
+      {"x": 55, "y": 0, "w": 56, "h": 28, "xSpot": 26, "ySpot": 22},
+      {"x": 111, "y": 0, "w": 56, "h": 30, "xSpot": 26, "ySpot": 22},
+      {"x": 167, "y": 0, "w": 61, "h": 31, "xSpot": 27, "ySpot": 22}
+    ]},
+    {"name": "sky_die_top_end_left", "frames": [
+      {"from": "sky_die_top_end_right", "frame": 0, "op": "flip_h", "xSpot": 28, "ySpot": 22},
+      {"from": "sky_die_top_end_right", "frame": 1, "op": "flip_h", "xSpot": 29, "ySpot": 22},
+      {"from": "sky_die_top_end_right", "frame": 2, "op": "flip_h", "xSpot": 29, "ySpot": 22},
+      {"from": "sky_die_top_end_right", "frame": 3, "op": "flip_h", "xSpot": 33, "ySpot": 22}
+    ]},
+    {"name": "sky_die_right", "path": "bisouenn.gfx/sky_die_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 36, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 36, "y": 0, "w": 36, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 72, "y": 0, "w": 38, "h": 60, "xSpot": 19, "ySpot": 59},
+      {"x": 110, "y": 0, "w": 49, "h": 60, "xSpot": 23, "ySpot": 59}
+    ]},
+    {"name": "sky_die_left", "frames": [
+      {"from": "sky_die_right", "frame": 0, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "sky_die_right", "frame": 1, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "sky_die_right", "frame": 2, "op": "flip_h", "xSpot": 18, "ySpot": 59},
+      {"from": "sky_die_right", "frame": 3, "op": "flip_h", "xSpot": 25, "ySpot": 59}
+    ]},
+    {"name": "sky_die_top_right", "path": "bisouenn.gfx/sky_die_top_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 29, "h": 49, "xSpot": 11, "ySpot": 40},
+      {"x": 29, "y": 0, "w": 42, "h": 43, "xSpot": 17, "ySpot": 36},
+      {"x": 71, "y": 0, "w": 50, "h": 35, "xSpot": 21, "ySpot": 25},
+      {"x": 121, "y": 0, "w": 55, "h": 28, "xSpot": 26, "ySpot": 22}
+    ]},
+    {"name": "sky_die_top_left", "frames": [
+      {"from": "sky_die_top_right", "frame": 0, "op": "flip_h", "xSpot": 17, "ySpot": 40},
+      {"from": "sky_die_top_right", "frame": 1, "op": "flip_h", "xSpot": 24, "ySpot": 37},
+      {"from": "sky_die_top_right", "frame": 2, "op": "flip_h", "xSpot": 28, "ySpot": 25},
+      {"from": "sky_die_top_right", "frame": 3, "op": "flip_h", "xSpot": 28, "ySpot": 22}
+    ]},
+    {"name": "sky_rainbow_right", "path": "bisouenn.gfx/sky_rainbow_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 22, "h": 17, "xSpot": 3, "ySpot": 7},
+      {"x": 22, "y": 0, "w": 31, "h": 15, "xSpot": 3, "ySpot": 6},
+      {"x": 53, "y": 0, "w": 44, "h": 16, "xSpot": 3, "ySpot": 4},
+      {"x": 97, "y": 0, "w": 49, "h": 15, "xSpot": 3, "ySpot": 3},
+      {"x": 146, "y": 0, "w": 56, "h": 19, "xSpot": 3, "ySpot": 3},
+      {"x": 202, "y": 0, "w": 59, "h": 23, "xSpot": 3, "ySpot": 3},
+      {"x": 261, "y": 0, "w": 61, "h": 26, "xSpot": 3, "ySpot": 3},
+      {"x": 322, "y": 0, "w": 63, "h": 28, "xSpot": 2, "ySpot": 3},
+      {"x": 385, "y": 0, "w": 68, "h": 31, "xSpot": 3, "ySpot": 3},
+      {"x": 453, "y": 0, "w": 78, "h": 32, "xSpot": 3, "ySpot": 3},
+      {"x": 531, "y": 0, "w": 70, "h": 31, "xSpot": 2, "ySpot": 2},
+      {"x": 601, "y": 0, "w": 70, "h": 31, "xSpot": 2, "ySpot": 2},
+      {"x": 671, "y": 0, "w": 70, "h": 31, "xSpot": 2, "ySpot": 2},
+      {"x": 741, "y": 0, "w": 70, "h": 31, "xSpot": 2, "ySpot": 2},
+      {"x": 811, "y": 0, "w": 68, "h": 31, "xSpot": 2, "ySpot": 2}
+    ]},
+    {"name": "sky_rainbow_left", "frames": [
+      {"from": "sky_rainbow_right", "frame": 0, "op": "flip_h", "xSpot": 18, "ySpot": 7},
+      {"from": "sky_rainbow_right", "frame": 1, "op": "flip_h", "xSpot": 27, "ySpot": 6},
+      {"from": "sky_rainbow_right", "frame": 2, "op": "flip_h", "xSpot": 40, "ySpot": 4},
+      {"from": "sky_rainbow_right", "frame": 3, "op": "flip_h", "xSpot": 45, "ySpot": 3},
+      {"from": "sky_rainbow_right", "frame": 4, "op": "flip_h", "xSpot": 52, "ySpot": 3},
+      {"from": "sky_rainbow_right", "frame": 5, "op": "flip_h", "xSpot": 55, "ySpot": 3},
+      {"from": "sky_rainbow_right", "frame": 6, "op": "flip_h", "xSpot": 57, "ySpot": 3},
+      {"from": "sky_rainbow_right", "frame": 7, "op": "flip_h", "xSpot": 60, "ySpot": 3},
+      {"from": "sky_rainbow_right", "frame": 8, "op": "flip_h", "xSpot": 64, "ySpot": 3},
+      {"from": "sky_rainbow_right", "frame": 9, "op": "flip_h", "xSpot": 74, "ySpot": 3},
+      {"from": "sky_rainbow_right", "frame": 10, "op": "flip_h", "xSpot": 67, "ySpot": 2},
+      {"from": "sky_rainbow_right", "frame": 11, "op": "flip_h", "xSpot": 67, "ySpot": 2},
+      {"from": "sky_rainbow_right", "frame": 12, "op": "flip_h", "xSpot": 67, "ySpot": 2},
+      {"from": "sky_rainbow_right", "frame": 13, "op": "flip_h", "xSpot": 67, "ySpot": 2},
+      {"from": "sky_rainbow_right", "frame": 14, "op": "flip_h", "xSpot": 66, "ySpot": 2}
+    ]},
+    {"name": "star_walk_right", "path": "bisouenn.gfx/star_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 36, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 36, "y": 0, "w": 36, "h": 63, "xSpot": 18, "ySpot": 60},
+      {"x": 72, "y": 0, "w": 35, "h": 65, "xSpot": 17, "ySpot": 61},
+      {"x": 107, "y": 0, "w": 36, "h": 62, "xSpot": 18, "ySpot": 60},
+      {"x": 143, "y": 0, "w": 37, "h": 60, "xSpot": 19, "ySpot": 59},
+      {"x": 180, "y": 0, "w": 36, "h": 62, "xSpot": 18, "ySpot": 59},
+      {"x": 216, "y": 0, "w": 35, "h": 64, "xSpot": 17, "ySpot": 60},
+      {"x": 251, "y": 0, "w": 36, "h": 63, "xSpot": 18, "ySpot": 59}
+    ]},
+    {"name": "star_walk_left", "frames": [
+      {"from": "star_walk_right", "frame": 0, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "star_walk_right", "frame": 1, "op": "flip_h", "xSpot": 17, "ySpot": 60},
+      {"from": "star_walk_right", "frame": 2, "op": "flip_h", "xSpot": 17, "ySpot": 61},
+      {"from": "star_walk_right", "frame": 3, "op": "flip_h", "xSpot": 17, "ySpot": 60},
+      {"from": "star_walk_right", "frame": 4, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "star_walk_right", "frame": 5, "op": "flip_h", "xSpot": 17, "ySpot": 60},
+      {"from": "star_walk_right", "frame": 6, "op": "flip_h", "xSpot": 17, "ySpot": 60},
+      {"from": "star_walk_right", "frame": 7, "op": "flip_h", "xSpot": 17, "ySpot": 59}
+    ]},
+    {"name": "star_feet_right", "path": "bisouenn.gfx/star_feet_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 32, "h": 29, "xSpot": 17, "ySpot": 27},
+      {"x": 32, "y": 0, "w": 35, "h": 34, "xSpot": 16, "ySpot": 30},
+      {"x": 67, "y": 0, "w": 33, "h": 34, "xSpot": 16, "ySpot": 30},
+      {"x": 100, "y": 0, "w": 30, "h": 31, "xSpot": 17, "ySpot": 28},
+      {"x": 130, "y": 0, "w": 33, "h": 29, "xSpot": 17, "ySpot": 26},
+      {"x": 163, "y": 0, "w": 35, "h": 29, "xSpot": 17, "ySpot": 26}
+    ]},
+    {"name": "star_feet_left", "frames": [
+      {"from": "star_feet_right", "frame": 0, "op": "flip_h", "xSpot": 14, "ySpot": 27},
+      {"from": "star_feet_right", "frame": 1, "op": "flip_h", "xSpot": 18, "ySpot": 30},
+      {"from": "star_feet_right", "frame": 2, "op": "flip_h", "xSpot": 16, "ySpot": 30},
+      {"from": "star_feet_right", "frame": 3, "op": "flip_h", "xSpot": 12, "ySpot": 28},
+      {"from": "star_feet_right", "frame": 4, "op": "flip_h", "xSpot": 15, "ySpot": 26},
+      {"from": "star_feet_right", "frame": 5, "op": "flip_h", "xSpot": 17, "ySpot": 26}
+    ]},
+    {"name": "star_die_top_end_right", "path": "bisouenn.gfx/star_die_top_end_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 55, "h": 28, "xSpot": 26, "ySpot": 22},
+      {"x": 55, "y": 0, "w": 56, "h": 28, "xSpot": 26, "ySpot": 22},
+      {"x": 111, "y": 0, "w": 56, "h": 30, "xSpot": 26, "ySpot": 22},
+      {"x": 167, "y": 0, "w": 61, "h": 31, "xSpot": 27, "ySpot": 22}
+    ]},
+    {"name": "star_die_top_end_left", "frames": [
+      {"from": "star_die_top_end_right", "frame": 0, "op": "flip_h", "xSpot": 28, "ySpot": 22},
+      {"from": "star_die_top_end_right", "frame": 1, "op": "flip_h", "xSpot": 29, "ySpot": 22},
+      {"from": "star_die_top_end_right", "frame": 2, "op": "flip_h", "xSpot": 29, "ySpot": 22},
+      {"from": "star_die_top_end_right", "frame": 3, "op": "flip_h", "xSpot": 33, "ySpot": 22}
+    ]},
+    {"name": "star_die_right", "path": "bisouenn.gfx/star_die_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 36, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 36, "y": 0, "w": 36, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 72, "y": 0, "w": 38, "h": 60, "xSpot": 19, "ySpot": 59},
+      {"x": 110, "y": 0, "w": 49, "h": 60, "xSpot": 23, "ySpot": 59}
+    ]},
+    {"name": "star_die_left", "frames": [
+      {"from": "star_die_right", "frame": 0, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "star_die_right", "frame": 1, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "star_die_right", "frame": 2, "op": "flip_h", "xSpot": 18, "ySpot": 59},
+      {"from": "star_die_right", "frame": 3, "op": "flip_h", "xSpot": 25, "ySpot": 59}
+    ]},
+    {"name": "star_die_top_right", "path": "bisouenn.gfx/star_die_top_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 29, "h": 49, "xSpot": 11, "ySpot": 40},
+      {"x": 29, "y": 0, "w": 42, "h": 43, "xSpot": 17, "ySpot": 36},
+      {"x": 71, "y": 0, "w": 50, "h": 35, "xSpot": 21, "ySpot": 25},
+      {"x": 121, "y": 0, "w": 55, "h": 28, "xSpot": 26, "ySpot": 22}
+    ]},
+    {"name": "star_die_top_left", "frames": [
+      {"from": "star_die_top_right", "frame": 0, "op": "flip_h", "xSpot": 17, "ySpot": 40},
+      {"from": "star_die_top_right", "frame": 1, "op": "flip_h", "xSpot": 24, "ySpot": 37},
+      {"from": "star_die_top_right", "frame": 2, "op": "flip_h", "xSpot": 28, "ySpot": 25},
+      {"from": "star_die_top_right", "frame": 3, "op": "flip_h", "xSpot": 28, "ySpot": 22}
+    ]},
+    {"name": "star_shot", "path": "bisouenn.gfx/star_shot.png", "frames": [
+      {"x": 0, "y": 0, "w": 21, "h": 19, "xSpot": 10, "ySpot": 9},
+      {"x": 21, "y": 0, "w": 23, "h": 20, "xSpot": 11, "ySpot": 10},
+      {"x": 44, "y": 0, "w": 21, "h": 21, "xSpot": 10, "ySpot": 10},
+      {"x": 65, "y": 0, "w": 22, "h": 22, "xSpot": 11, "ySpot": 11},
+      {"x": 87, "y": 0, "w": 21, "h": 21, "xSpot": 10, "ySpot": 10},
+      {"x": 108, "y": 0, "w": 20, "h": 23, "xSpot": 10, "ySpot": 11},
+      {"from": "star_shot", "frame": 0, "op": "rot90cw", "xSpot": 10, "ySpot": 10},
+      {"from": "star_shot", "frame": 1, "op": "rot90cw", "xSpot": 10, "ySpot": 11},
+      {"from": "star_shot", "frame": 2, "op": "rot90cw", "xSpot": 10, "ySpot": 10},
+      {"from": "star_shot", "frame": 3, "op": "rot90cw", "xSpot": 11, "ySpot": 11},
+      {"from": "star_shot", "frame": 4, "op": "rot90cw", "xSpot": 10, "ySpot": 10},
+      {"from": "star_shot", "frame": 5, "op": "rot90cw", "xSpot": 11, "ySpot": 10},
+      {"from": "star_shot", "frame": 0, "op": "rot180", "xSpot": 11, "ySpot": 9},
+      {"x": 128, "y": 0, "w": 23, "h": 20, "xSpot": 11, "ySpot": 10},
+      {"x": 151, "y": 0, "w": 21, "h": 21, "xSpot": 10, "ySpot": 10},
+      {"x": 172, "y": 0, "w": 22, "h": 22, "xSpot": 11, "ySpot": 11},
+      {"x": 194, "y": 0, "w": 21, "h": 21, "xSpot": 10, "ySpot": 10},
+      {"x": 215, "y": 0, "w": 20, "h": 23, "xSpot": 10, "ySpot": 11},
+      {"from": "star_shot", "frame": 0, "op": "rot90ccw", "xSpot": 9, "ySpot": 10},
+      {"from": "star_shot", "frame": 13, "op": "rot90cw", "xSpot": 10, "ySpot": 11},
+      {"from": "star_shot", "frame": 14, "op": "rot90cw", "xSpot": 10, "ySpot": 10},
+      {"from": "star_shot", "frame": 15, "op": "rot90cw", "xSpot": 11, "ySpot": 11},
+      {"from": "star_shot", "frame": 16, "op": "rot90cw", "xSpot": 10, "ySpot": 10},
+      {"from": "star_shot", "frame": 17, "op": "rot90cw", "xSpot": 11, "ySpot": 10}
+    ]},
+    {"name": "boom_walk_right", "path": "bisouenn.gfx/boom_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 39, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 39, "y": 0, "w": 39, "h": 63, "xSpot": 18, "ySpot": 60},
+      {"x": 78, "y": 0, "w": 38, "h": 65, "xSpot": 17, "ySpot": 61},
+      {"x": 116, "y": 0, "w": 39, "h": 62, "xSpot": 18, "ySpot": 60},
+      {"x": 155, "y": 0, "w": 40, "h": 60, "xSpot": 19, "ySpot": 59},
+      {"x": 195, "y": 0, "w": 39, "h": 62, "xSpot": 18, "ySpot": 60},
+      {"x": 234, "y": 0, "w": 38, "h": 64, "xSpot": 17, "ySpot": 61},
+      {"x": 272, "y": 0, "w": 39, "h": 63, "xSpot": 18, "ySpot": 60}
+    ]},
+    {"name": "boom_walk_left", "frames": [
+      {"from": "boom_walk_right", "frame": 0, "op": "flip_h", "xSpot": 20, "ySpot": 59},
+      {"from": "boom_walk_right", "frame": 1, "op": "flip_h", "xSpot": 20, "ySpot": 60},
+      {"from": "boom_walk_right", "frame": 2, "op": "flip_h", "xSpot": 20, "ySpot": 61},
+      {"from": "boom_walk_right", "frame": 3, "op": "flip_h", "xSpot": 20, "ySpot": 60},
+      {"from": "boom_walk_right", "frame": 4, "op": "flip_h", "xSpot": 20, "ySpot": 59},
+      {"from": "boom_walk_right", "frame": 5, "op": "flip_h", "xSpot": 20, "ySpot": 60},
+      {"from": "boom_walk_right", "frame": 6, "op": "flip_h", "xSpot": 20, "ySpot": 61},
+      {"from": "boom_walk_right", "frame": 7, "op": "flip_h", "xSpot": 20, "ySpot": 60}
+    ]},
+    {"name": "boom_explode_right", "path": "bisouenn.gfx/boom_explode_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 54, "h": 60, "xSpot": 27, "ySpot": 59},
+      {"x": 54, "y": 0, "w": 71, "h": 66, "xSpot": 33, "ySpot": 60},
+      {"x": 125, "y": 0, "w": 92, "h": 75, "xSpot": 43, "ySpot": 65},
+      {"x": 217, "y": 0, "w": 94, "h": 90, "xSpot": 44, "ySpot": 70},
+      {"x": 311, "y": 0, "w": 109, "h": 110, "xSpot": 59, "ySpot": 81},
+      {"x": 420, "y": 0, "w": 123, "h": 112, "xSpot": 68, "ySpot": 83},
+      {"x": 543, "y": 0, "w": 131, "h": 112, "xSpot": 70, "ySpot": 83},
+      {"x": 674, "y": 0, "w": 114, "h": 109, "xSpot": 54, "ySpot": 77},
+      {"x": 788, "y": 0, "w": 75, "h": 72, "xSpot": 35, "ySpot": 50},
+      {"x": 863, "y": 0, "w": 22, "h": 22, "xSpot": 13, "ySpot": 21}
+    ]},
+    {"name": "boom_explode_left", "frames": [
+      {"from": "boom_explode_right", "frame": 0, "op": "flip_h", "xSpot": 26, "ySpot": 59},
+      {"from": "boom_explode_right", "frame": 1, "op": "flip_h", "xSpot": 37, "ySpot": 60},
+      {"from": "boom_explode_right", "frame": 2, "op": "flip_h", "xSpot": 50, "ySpot": 68},
+      {"from": "boom_explode_right", "frame": 3, "op": "flip_h", "xSpot": 50, "ySpot": 76},
+      {"from": "boom_explode_right", "frame": 4, "op": "flip_h", "xSpot": 52, "ySpot": 82},
+      {"from": "boom_explode_right", "frame": 5, "op": "flip_h", "xSpot": 56, "ySpot": 84},
+      {"from": "boom_explode_right", "frame": 6, "op": "flip_h", "xSpot": 59, "ySpot": 85},
+      {"from": "boom_explode_right", "frame": 7, "op": "flip_h", "xSpot": 58, "ySpot": 82},
+      {"from": "boom_explode_right", "frame": 8, "op": "flip_h", "xSpot": 42, "ySpot": 56},
+      {"from": "boom_explode_right", "frame": 9, "op": "flip_h", "xSpot": 14, "ySpot": 21}
+    ]},
+    {"name": "boom_feet_right", "path": "bisouenn.gfx/boom_feet_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 25, "h": 18, "xSpot": 10, "ySpot": 16},
+      {"x": 25, "y": 0, "w": 27, "h": 19, "xSpot": 10, "ySpot": 16},
+      {"x": 52, "y": 0, "w": 27, "h": 19, "xSpot": 10, "ySpot": 16},
+      {"x": 79, "y": 0, "w": 26, "h": 17, "xSpot": 10, "ySpot": 14},
+      {"x": 105, "y": 0, "w": 29, "h": 14, "xSpot": 12, "ySpot": 11},
+      {"x": 134, "y": 0, "w": 31, "h": 12, "xSpot": 13, "ySpot": 9}
+    ]},
+    {"name": "boom_feet_left", "frames": [
+      {"from": "boom_feet_right", "frame": 0, "op": "flip_h", "xSpot": 14, "ySpot": 16},
+      {"from": "boom_feet_right", "frame": 1, "op": "flip_h", "xSpot": 16, "ySpot": 16},
+      {"from": "boom_feet_right", "frame": 2, "op": "flip_h", "xSpot": 16, "ySpot": 16},
+      {"from": "boom_feet_right", "frame": 3, "op": "flip_h", "xSpot": 15, "ySpot": 14},
+      {"from": "boom_feet_right", "frame": 4, "op": "flip_h", "xSpot": 16, "ySpot": 11},
+      {"from": "boom_feet_right", "frame": 5, "op": "flip_h", "xSpot": 17, "ySpot": 9}
+    ]},
+    {"name": "boom_head_right", "path": "bisouenn.gfx/boom_head_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 27, "h": 31, "xSpot": 12, "ySpot": 13},
+      {"x": 27, "y": 0, "w": 31, "h": 30, "xSpot": 14, "ySpot": 13},
+      {"x": 58, "y": 0, "w": 36, "h": 31, "xSpot": 18, "ySpot": 16},
+      {"x": 94, "y": 0, "w": 33, "h": 27, "xSpot": 16, "ySpot": 15},
+      {"x": 127, "y": 0, "w": 38, "h": 28, "xSpot": 17, "ySpot": 19},
+      {"x": 165, "y": 0, "w": 37, "h": 20, "xSpot": 17, "ySpot": 11}
+    ]},
+    {"name": "boom_head_left", "frames": [
+      {"from": "boom_head_right", "frame": 0, "op": "flip_h", "xSpot": 14, "ySpot": 13},
+      {"from": "boom_head_right", "frame": 1, "op": "flip_h", "xSpot": 16, "ySpot": 13},
+      {"from": "boom_head_right", "frame": 2, "op": "flip_h", "xSpot": 17, "ySpot": 16},
+      {"from": "boom_head_right", "frame": 3, "op": "flip_h", "xSpot": 16, "ySpot": 15},
+      {"from": "boom_head_right", "frame": 4, "op": "flip_h", "xSpot": 20, "ySpot": 19},
+      {"from": "boom_head_right", "frame": 5, "op": "flip_h", "xSpot": 19, "ySpot": 11}
+    ]},
+    {"name": "boom_belly_right", "path": "bisouenn.gfx/boom_belly_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 14, "h": 22, "xSpot": 13, "ySpot": 19},
+      {"x": 14, "y": 0, "w": 18, "h": 22, "xSpot": 12, "ySpot": 20},
+      {"x": 32, "y": 0, "w": 24, "h": 21, "xSpot": 13, "ySpot": 19},
+      {"x": 56, "y": 0, "w": 24, "h": 17, "xSpot": 14, "ySpot": 16},
+      {"x": 80, "y": 0, "w": 24, "h": 15, "xSpot": 15, "ySpot": 14},
+      {"x": 104, "y": 0, "w": 24, "h": 11, "xSpot": 15, "ySpot": 9}
+    ]},
+    {"name": "boom_belly_left", "frames": [
+      {"from": "boom_belly_right", "frame": 0, "op": "flip_h", "xSpot": 0, "ySpot": 20},
+      {"from": "boom_belly_right", "frame": 1, "op": "flip_h", "xSpot": 4, "ySpot": 20},
+      {"from": "boom_belly_right", "frame": 2, "op": "flip_h", "xSpot": 7, "ySpot": 19},
+      {"from": "boom_belly_right", "frame": 3, "op": "flip_h", "xSpot": 10, "ySpot": 15},
+      {"from": "boom_belly_right", "frame": 4, "op": "flip_h", "xSpot": 10, "ySpot": 13},
+      {"from": "boom_belly_right", "frame": 5, "op": "flip_h", "xSpot": 10, "ySpot": 9}
+    ]},
+    {"name": "cloud_fly_right", "path": "bisouenn.gfx/cloud_fly_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 68, "h": 57, "xSpot": 35, "ySpot": 39},
+      {"x": 68, "y": 0, "w": 66, "h": 58, "xSpot": 34, "ySpot": 40},
+      {"x": 134, "y": 0, "w": 65, "h": 59, "xSpot": 33, "ySpot": 41}
+    ]},
+    {"name": "cloud_fly_left", "frames": [
+      {"from": "cloud_fly_right", "frame": 0, "op": "flip_h", "xSpot": 32, "ySpot": 39},
+      {"from": "cloud_fly_right", "frame": 1, "op": "flip_h", "xSpot": 31, "ySpot": 40},
+      {"from": "cloud_fly_right", "frame": 2, "op": "flip_h", "xSpot": 31, "ySpot": 41}
+    ]},
+    {"name": "cloud_die_fall_right", "path": "bisouenn.gfx/cloud_die_fall_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 53, "h": 43, "xSpot": 25, "ySpot": 41},
+      {"x": 53, "y": 0, "w": 53, "h": 48, "xSpot": 26, "ySpot": 43}
+    ]},
+    {"name": "cloud_die_fall_left", "frames": [
+      {"from": "cloud_die_fall_right", "frame": 0, "op": "flip_h", "xSpot": 27, "ySpot": 41},
+      {"from": "cloud_die_fall_right", "frame": 1, "op": "flip_h", "xSpot": 26, "ySpot": 43}
+    ]},
+    {"name": "cloud_die_end_right", "path": "bisouenn.gfx/cloud_die_end_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 55, "h": 40, "xSpot": 25, "ySpot": 38},
+      {"x": 55, "y": 0, "w": 57, "h": 37, "xSpot": 25, "ySpot": 35},
+      {"x": 112, "y": 0, "w": 59, "h": 36, "xSpot": 25, "ySpot": 31},
+      {"x": 171, "y": 0, "w": 58, "h": 34, "xSpot": 25, "ySpot": 30},
+      {"x": 229, "y": 0, "w": 68, "h": 34, "xSpot": 31, "ySpot": 30},
+      {"x": 297, "y": 0, "w": 60, "h": 35, "xSpot": 27, "ySpot": 30},
+      {"x": 357, "y": 0, "w": 62, "h": 35, "xSpot": 29, "ySpot": 30}
+    ]},
+    {"name": "cloud_die_end_left", "frames": [
+      {"from": "cloud_die_end_right", "frame": 0, "op": "flip_h", "xSpot": 29, "ySpot": 38},
+      {"from": "cloud_die_end_right", "frame": 1, "op": "flip_h", "xSpot": 31, "ySpot": 35},
+      {"from": "cloud_die_end_right", "frame": 2, "op": "flip_h", "xSpot": 33, "ySpot": 31},
+      {"from": "cloud_die_end_right", "frame": 3, "op": "flip_h", "xSpot": 32, "ySpot": 30},
+      {"from": "cloud_die_end_right", "frame": 4, "op": "flip_h", "xSpot": 36, "ySpot": 30},
+      {"from": "cloud_die_end_right", "frame": 5, "op": "flip_h", "xSpot": 32, "ySpot": 30},
+      {"from": "cloud_die_end_right", "frame": 6, "op": "flip_h", "xSpot": 32, "ySpot": 30}
+    ]},
+    {"name": "cloud_shot_grow", "path": "bisouenn.gfx/cloud_shot_grow.png", "frames": [
+      {"x": 0, "y": 0, "w": 7, "h": 5, "xSpot": 3, "ySpot": 2},
+      {"x": 7, "y": 0, "w": 20, "h": 14, "xSpot": 10, "ySpot": 7},
+      {"x": 27, "y": 0, "w": 35, "h": 24, "xSpot": 17, "ySpot": 12}
+    ]},
+    {"name": "cloud_shot_float", "path": "bisouenn.gfx/cloud_shot_float.png", "frames": [
+      {"x": 0, "y": 0, "w": 49, "h": 34, "xSpot": 24, "ySpot": 17},
+      {"x": 49, "y": 0, "w": 51, "h": 34, "xSpot": 25, "ySpot": 17},
+      {"x": 100, "y": 0, "w": 51, "h": 34, "xSpot": 25, "ySpot": 17}
+    ]},
+    {"name": "cloud_shot_lightning", "path": "bisouenn.gfx/cloud_shot_lightning.png", "frames": [
+      {"x": 0, "y": 0, "w": 44, "h": 100, "xSpot": 25, "ySpot": 0},
+      {"x": 44, "y": 0, "w": 44, "h": 100, "xSpot": 25, "ySpot": 0},
+      {"x": 88, "y": 0, "w": 44, "h": 100, "xSpot": 25, "ySpot": 0},
+      {"x": 132, "y": 0, "w": 44, "h": 100, "xSpot": 25, "ySpot": 0}
+    ]},
+    {"name": "cloud_stunned_right", "path": "bisouenn.gfx/cloud_stunned_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 50, "h": 42, "xSpot": 22, "ySpot": 40}
+    ]},
+    {"name": "cloud_stunned_left", "frames": [
+      {"from": "cloud_stunned_right", "frame": 0, "op": "flip_h", "xSpot": 27, "ySpot": 40}
+    ]},
+    {"name": "zombie_walk_right", "path": "bisouenn.gfx/zombie_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 39, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 39, "y": 0, "w": 39, "h": 63, "xSpot": 18, "ySpot": 60},
+      {"x": 78, "y": 0, "w": 38, "h": 65, "xSpot": 17, "ySpot": 61},
+      {"x": 116, "y": 0, "w": 39, "h": 62, "xSpot": 18, "ySpot": 60},
+      {"x": 155, "y": 0, "w": 40, "h": 60, "xSpot": 19, "ySpot": 59},
+      {"x": 195, "y": 0, "w": 39, "h": 62, "xSpot": 18, "ySpot": 60},
+      {"x": 234, "y": 0, "w": 38, "h": 64, "xSpot": 17, "ySpot": 61},
+      {"x": 272, "y": 0, "w": 39, "h": 63, "xSpot": 18, "ySpot": 60}
+    ]},
+    {"name": "zombie_walk_left", "frames": [
+      {"from": "zombie_walk_right", "frame": 0, "op": "flip_h", "xSpot": 20, "ySpot": 59},
+      {"from": "zombie_walk_right", "frame": 1, "op": "flip_h", "xSpot": 20, "ySpot": 60},
+      {"from": "zombie_walk_right", "frame": 2, "op": "flip_h", "xSpot": 20, "ySpot": 61},
+      {"from": "zombie_walk_right", "frame": 3, "op": "flip_h", "xSpot": 20, "ySpot": 60},
+      {"from": "zombie_walk_right", "frame": 4, "op": "flip_h", "xSpot": 20, "ySpot": 59},
+      {"from": "zombie_walk_right", "frame": 5, "op": "flip_h", "xSpot": 20, "ySpot": 60},
+      {"from": "zombie_walk_right", "frame": 6, "op": "flip_h", "xSpot": 20, "ySpot": 61},
+      {"from": "zombie_walk_right", "frame": 7, "op": "flip_h", "xSpot": 20, "ySpot": 60}
+    ]},
+    {"name": "zombie_severed_right", "path": "bisouenn.gfx/zombie_severed_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 39, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 39, "y": 0, "w": 39, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 78, "y": 0, "w": 40, "h": 60, "xSpot": 19, "ySpot": 59},
+      {"x": 118, "y": 0, "w": 49, "h": 60, "xSpot": 23, "ySpot": 59}
+    ]},
+    {"name": "zombie_severed_left", "path": "bisouenn.gfx/zombie_severed_left.png", "frames": [
+      {"from": "zombie_severed_right", "frame": 0, "op": "flip_h", "xSpot": 20, "ySpot": 59},
+      {"from": "zombie_severed_right", "frame": 1, "op": "flip_h", "xSpot": 20, "ySpot": 59},
+      {"x": 0, "y": 0, "w": 40, "h": 60, "xSpot": 20, "ySpot": 59},
+      {"from": "zombie_severed_right", "frame": 3, "op": "flip_h", "xSpot": 25, "ySpot": 59}
+    ]},
+    {"name": "zombie_crawl_right", "path": "bisouenn.gfx/zombie_crawl_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 55, "h": 28, "xSpot": 26, "ySpot": 22},
+      {"x": 55, "y": 0, "w": 55, "h": 31, "xSpot": 25, "ySpot": 25},
+      {"x": 110, "y": 0, "w": 53, "h": 32, "xSpot": 25, "ySpot": 26}
+    ]},
+    {"name": "zombie_crawl_left", "frames": [
+      {"from": "zombie_crawl_right", "frame": 0, "op": "flip_h", "xSpot": 28, "ySpot": 22},
+      {"from": "zombie_crawl_right", "frame": 1, "op": "flip_h", "xSpot": 31, "ySpot": 26},
+      {"from": "zombie_crawl_right", "frame": 2, "op": "flip_h", "xSpot": 30, "ySpot": 27}
+    ]},
+    {"name": "zombie_die_right", "path": "bisouenn.gfx/zombie_die_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 55, "h": 28, "xSpot": 26, "ySpot": 22},
+      {"x": 55, "y": 0, "w": 56, "h": 28, "xSpot": 26, "ySpot": 22},
+      {"x": 111, "y": 0, "w": 56, "h": 30, "xSpot": 26, "ySpot": 22},
+      {"x": 167, "y": 0, "w": 61, "h": 31, "xSpot": 27, "ySpot": 22}
+    ]},
+    {"name": "zombie_die_left", "path": "bisouenn.gfx/zombie_die_left.png", "frames": [
+      {"from": "zombie_die_right", "frame": 0, "op": "flip_h", "xSpot": 28, "ySpot": 22},
+      {"from": "zombie_die_right", "frame": 1, "op": "flip_h", "xSpot": 29, "ySpot": 22},
+      {"x": 0, "y": 0, "w": 56, "h": 30, "xSpot": 29, "ySpot": 22},
+      {"from": "zombie_die_right", "frame": 3, "op": "flip_h", "xSpot": 33, "ySpot": 22}
+    ]},
+    {"name": "zombie_feet_right", "path": "bisouenn.gfx/zombie_feet_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 32, "h": 29, "xSpot": 16, "ySpot": 26},
+      {"x": 32, "y": 0, "w": 35, "h": 34, "xSpot": 15, "ySpot": 30},
+      {"x": 67, "y": 0, "w": 33, "h": 37, "xSpot": 16, "ySpot": 33},
+      {"x": 100, "y": 0, "w": 29, "h": 32, "xSpot": 17, "ySpot": 28}
+    ]},
+    {"name": "zombie_feet_left", "path": "bisouenn.gfx/zombie_feet_left.png", "frames": [
+      {"x": 0, "y": 0, "w": 32, "h": 29, "xSpot": 15, "ySpot": 26},
+      {"x": 32, "y": 0, "w": 35, "h": 34, "xSpot": 19, "ySpot": 30},
+      {"x": 67, "y": 0, "w": 33, "h": 37, "xSpot": 16, "ySpot": 33},
+      {"x": 100, "y": 0, "w": 29, "h": 32, "xSpot": 11, "ySpot": 28}
+    ]},
+    {"name": "zombie_fall_right", "path": "bisouenn.gfx/zombie_fall_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 40, "h": 49, "xSpot": 16, "ySpot": 40},
+      {"x": 40, "y": 0, "w": 42, "h": 43, "xSpot": 17, "ySpot": 37},
+      {"x": 82, "y": 0, "w": 50, "h": 35, "xSpot": 22, "ySpot": 25},
+      {"x": 132, "y": 0, "w": 55, "h": 28, "xSpot": 26, "ySpot": 22}
+    ]},
+    {"name": "zombie_fall_left", "frames": [
+      {"from": "zombie_fall_right", "frame": 0, "op": "flip_h", "xSpot": 23, "ySpot": 40},
+      {"from": "zombie_fall_right", "frame": 1, "op": "flip_h", "xSpot": 24, "ySpot": 37},
+      {"from": "zombie_fall_right", "frame": 2, "op": "flip_h", "xSpot": 27, "ySpot": 25},
+      {"from": "zombie_fall_right", "frame": 3, "op": "flip_h", "xSpot": 28, "ySpot": 22}
+    ]},
+    {"name": "shaman_teleport_right", "path": "bisouenn.gfx/shaman_teleport_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 60, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 60, "y": 0, "w": 60, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 120, "y": 0, "w": 60, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 180, "y": 0, "w": 60, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 240, "y": 0, "w": 60, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 300, "y": 0, "w": 60, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 360, "y": 0, "w": 60, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 420, "y": 0, "w": 60, "h": 60, "xSpot": 18, "ySpot": 60}
+    ]},
+    {"name": "shaman_teleport_left", "path": "bisouenn.gfx/shaman_teleport_left.png", "frames": [
+      {"x": 0, "y": 0, "w": 60, "h": 60, "xSpot": 41, "ySpot": 59},
+      {"from": "shaman_teleport_right", "frame": 1, "op": "flip_h", "xSpot": 41, "ySpot": 59},
+      {"from": "shaman_teleport_right", "frame": 2, "op": "flip_h", "xSpot": 41, "ySpot": 59},
+      {"from": "shaman_teleport_right", "frame": 3, "op": "flip_h", "xSpot": 41, "ySpot": 59},
+      {"from": "shaman_teleport_right", "frame": 4, "op": "flip_h", "xSpot": 41, "ySpot": 59},
+      {"from": "shaman_teleport_right", "frame": 5, "op": "flip_h", "xSpot": 41, "ySpot": 59},
+      {"from": "shaman_teleport_right", "frame": 6, "op": "flip_h", "xSpot": 41, "ySpot": 59},
+      {"from": "shaman_teleport_right", "frame": 7, "op": "flip_h", "xSpot": 41, "ySpot": 59}
+    ]},
+    {"name": "shaman_die_right", "path": "bisouenn.gfx/shaman_die_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 57, "h": 66, "xSpot": 19, "ySpot": 65},
+      {"x": 57, "y": 0, "w": 56, "h": 72, "xSpot": 23, "ySpot": 71},
+      {"x": 113, "y": 0, "w": 52, "h": 79, "xSpot": 26, "ySpot": 78},
+      {"x": 165, "y": 0, "w": 44, "h": 71, "xSpot": 23, "ySpot": 69},
+      {"x": 209, "y": 0, "w": 47, "h": 71, "xSpot": 24, "ySpot": 69},
+      {"x": 256, "y": 0, "w": 58, "h": 71, "xSpot": 24, "ySpot": 69},
+      {"x": 314, "y": 0, "w": 58, "h": 71, "xSpot": 24, "ySpot": 69},
+      {"x": 372, "y": 0, "w": 56, "h": 72, "xSpot": 24, "ySpot": 70},
+      {"x": 428, "y": 0, "w": 55, "h": 62, "xSpot": 24, "ySpot": 60},
+      {"x": 483, "y": 0, "w": 67, "h": 56, "xSpot": 24, "ySpot": 54},
+      {"x": 550, "y": 0, "w": 67, "h": 56, "xSpot": 24, "ySpot": 54},
+      {"x": 617, "y": 0, "w": 67, "h": 56, "xSpot": 24, "ySpot": 54},
+      {"x": 684, "y": 0, "w": 67, "h": 56, "xSpot": 24, "ySpot": 54}
+    ]},
+    {"name": "shaman_die_left", "frames": [
+      {"from": "shaman_die_right", "frame": 0, "op": "flip_h", "xSpot": 37, "ySpot": 65},
+      {"from": "shaman_die_right", "frame": 1, "op": "flip_h", "xSpot": 32, "ySpot": 71},
+      {"from": "shaman_die_right", "frame": 2, "op": "flip_h", "xSpot": 25, "ySpot": 78},
+      {"from": "shaman_die_right", "frame": 3, "op": "flip_h", "xSpot": 20, "ySpot": 69},
+      {"from": "shaman_die_right", "frame": 4, "op": "flip_h", "xSpot": 22, "ySpot": 69},
+      {"from": "shaman_die_right", "frame": 5, "op": "flip_h", "xSpot": 33, "ySpot": 69},
+      {"from": "shaman_die_right", "frame": 6, "op": "flip_h", "xSpot": 33, "ySpot": 69},
+      {"from": "shaman_die_right", "frame": 7, "op": "flip_h", "xSpot": 31, "ySpot": 70},
+      {"from": "shaman_die_right", "frame": 8, "op": "flip_h", "xSpot": 30, "ySpot": 60},
+      {"from": "shaman_die_right", "frame": 9, "op": "flip_h", "xSpot": 42, "ySpot": 54},
+      {"from": "shaman_die_right", "frame": 10, "op": "flip_h", "xSpot": 42, "ySpot": 54},
+      {"from": "shaman_die_right", "frame": 11, "op": "flip_h", "xSpot": 42, "ySpot": 54},
+      {"from": "shaman_die_right", "frame": 12, "op": "flip_h", "xSpot": 42, "ySpot": 54}
+    ]},
+    {"name": "shaman_staff_right", "path": "bisouenn.gfx/shaman_staff_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 36, "h": 72, "xSpot": 18, "ySpot": 71},
+      {"x": 36, "y": 0, "w": 38, "h": 77, "xSpot": 18, "ySpot": 76},
+      {"x": 74, "y": 0, "w": 40, "h": 86, "xSpot": 18, "ySpot": 85}
+    ]},
+    {"name": "shaman_staff_left", "frames": [
+      {"from": "shaman_staff_right", "frame": 0, "op": "flip_h", "xSpot": 17, "ySpot": 71},
+      {"from": "shaman_staff_right", "frame": 1, "op": "flip_h", "xSpot": 19, "ySpot": 76},
+      {"from": "shaman_staff_right", "frame": 2, "op": "flip_h", "xSpot": 21, "ySpot": 85}
+    ]},
+    {"name": "shaman_ball_appear_right", "path": "bisouenn.gfx/shaman_ball_appear_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 10, "h": 5, "xSpot": 5, "ySpot": 2},
+      {"x": 10, "y": 0, "w": 19, "h": 12, "xSpot": 11, "ySpot": 6},
+      {"x": 29, "y": 0, "w": 30, "h": 18, "xSpot": 16, "ySpot": 9},
+      {"x": 59, "y": 0, "w": 40, "h": 25, "xSpot": 23, "ySpot": 12},
+      {"x": 99, "y": 0, "w": 50, "h": 32, "xSpot": 29, "ySpot": 15}
+    ]},
+    {"name": "shaman_ball_appear_left", "frames": [
+      {"from": "shaman_ball_appear_right", "frame": 0, "op": "flip_h", "xSpot": 4, "ySpot": 2},
+      {"from": "shaman_ball_appear_right", "frame": 1, "op": "flip_h", "xSpot": 7, "ySpot": 6},
+      {"from": "shaman_ball_appear_right", "frame": 2, "op": "flip_h", "xSpot": 12, "ySpot": 9},
+      {"from": "shaman_ball_appear_right", "frame": 3, "op": "flip_h", "xSpot": 14, "ySpot": 12},
+      {"from": "shaman_ball_appear_right", "frame": 4, "op": "flip_h", "xSpot": 20, "ySpot": 15}
+    ]},
+    {"name": "shaman_ball_fly_right", "path": "bisouenn.gfx/shaman_ball_fly_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 62, "h": 39, "xSpot": 39, "ySpot": 20},
+      {"x": 62, "y": 0, "w": 66, "h": 41, "xSpot": 39, "ySpot": 21},
+      {"x": 128, "y": 0, "w": 66, "h": 40, "xSpot": 40, "ySpot": 20},
+      {"x": 194, "y": 0, "w": 64, "h": 40, "xSpot": 41, "ySpot": 20},
+      {"x": 258, "y": 0, "w": 63, "h": 40, "xSpot": 40, "ySpot": 20}
+    ]},
+    {"name": "shaman_ball_fly_left", "frames": [
+      {"from": "shaman_ball_fly_right", "frame": 0, "op": "flip_h", "xSpot": 22, "ySpot": 20},
+      {"from": "shaman_ball_fly_right", "frame": 1, "op": "flip_h", "xSpot": 27, "ySpot": 21},
+      {"from": "shaman_ball_fly_right", "frame": 2, "op": "flip_h", "xSpot": 27, "ySpot": 21},
+      {"from": "shaman_ball_fly_right", "frame": 3, "op": "flip_h", "xSpot": 24, "ySpot": 20},
+      {"from": "shaman_ball_fly_right", "frame": 4, "op": "flip_h", "xSpot": 24, "ySpot": 20}
+    ]},
+    {"name": "shaman_ball_explode_right", "path": "bisouenn.gfx/shaman_ball_explode_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 54, "h": 47, "xSpot": 30, "ySpot": 23},
+      {"x": 54, "y": 0, "w": 52, "h": 47, "xSpot": 31, "ySpot": 24},
+      {"x": 106, "y": 0, "w": 43, "h": 60, "xSpot": 25, "ySpot": 29},
+      {"x": 149, "y": 0, "w": 39, "h": 60, "xSpot": 26, "ySpot": 30},
+      {"x": 188, "y": 0, "w": 27, "h": 49, "xSpot": 13, "ySpot": 22}
+    ]},
+    {"name": "shaman_ball_explode_left", "frames": [
+      {"from": "shaman_ball_explode_right", "frame": 0, "op": "flip_h", "xSpot": 24, "ySpot": 22},
+      {"from": "shaman_ball_explode_right", "frame": 1, "op": "flip_h", "xSpot": 22, "ySpot": 24},
+      {"from": "shaman_ball_explode_right", "frame": 2, "op": "flip_h", "xSpot": 18, "ySpot": 28},
+      {"from": "shaman_ball_explode_right", "frame": 3, "op": "flip_h", "xSpot": 14, "ySpot": 29},
+      {"from": "shaman_ball_explode_right", "frame": 4, "op": "flip_h", "xSpot": 14, "ySpot": 23}
+    ]},
+    {"name": "shaman_column_grow", "path": "bisouenn.gfx/shaman_column_grow.png", "frames": [
+      {"x": 0, "y": 0, "w": 55, "h": 88, "xSpot": 28, "ySpot": 85},
+      {"x": 55, "y": 0, "w": 34, "h": 60, "xSpot": 16, "ySpot": 57},
+      {"x": 89, "y": 0, "w": 27, "h": 46, "xSpot": 13, "ySpot": 43},
+      {"x": 116, "y": 0, "w": 20, "h": 31, "xSpot": 10, "ySpot": 29},
+      {"x": 136, "y": 0, "w": 9, "h": 15, "xSpot": 4, "ySpot": 13}
+    ]},
+    {"name": "shaman_column_burn", "path": "bisouenn.gfx/shaman_column_burn.png", "frames": [
+      {"x": 0, "y": 0, "w": 69, "h": 110, "xSpot": 36, "ySpot": 107},
+      {"x": 69, "y": 0, "w": 64, "h": 113, "xSpot": 33, "ySpot": 109},
+      {"x": 133, "y": 0, "w": 67, "h": 113, "xSpot": 33, "ySpot": 108},
+      {"x": 200, "y": 0, "w": 73, "h": 114, "xSpot": 39, "ySpot": 109},
+      {"x": 273, "y": 0, "w": 76, "h": 114, "xSpot": 40, "ySpot": 111},
+      {"x": 349, "y": 0, "w": 72, "h": 110, "xSpot": 37, "ySpot": 107}
+    ]},
+    {"name": "shaman_glow_right", "path": "bisouenn.gfx/shaman_glow_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 15, "h": 16, "xSpot": 11, "ySpot": 15},
+      {"x": 15, "y": 0, "w": 22, "h": 16, "xSpot": 14, "ySpot": 15},
+      {"x": 37, "y": 0, "w": 23, "h": 16, "xSpot": 15, "ySpot": 15},
+      {"x": 60, "y": 0, "w": 20, "h": 16, "xSpot": 13, "ySpot": 15},
+      {"x": 80, "y": 0, "w": 20, "h": 16, "xSpot": 13, "ySpot": 15},
+      {"x": 100, "y": 0, "w": 19, "h": 16, "xSpot": 12, "ySpot": 15},
+      {"x": 119, "y": 0, "w": 18, "h": 16, "xSpot": 12, "ySpot": 15},
+      {"x": 137, "y": 0, "w": 18, "h": 16, "xSpot": 13, "ySpot": 15},
+      {"x": 155, "y": 0, "w": 17, "h": 16, "xSpot": 13, "ySpot": 15},
+      {"x": 172, "y": 0, "w": 21, "h": 17, "xSpot": 15, "ySpot": 16},
+      {"x": 193, "y": 0, "w": 21, "h": 17, "xSpot": 15, "ySpot": 16}
+    ]},
+    {"name": "shaman_glow_left", "frames": [
+      {"from": "shaman_glow_right", "frame": 0, "op": "flip_h", "xSpot": 3, "ySpot": 15},
+      {"from": "shaman_glow_right", "frame": 1, "op": "flip_h", "xSpot": 7, "ySpot": 15},
+      {"from": "shaman_glow_right", "frame": 2, "op": "flip_h", "xSpot": 7, "ySpot": 15},
+      {"from": "shaman_glow_right", "frame": 3, "op": "flip_h", "xSpot": 6, "ySpot": 15},
+      {"from": "shaman_glow_right", "frame": 4, "op": "flip_h", "xSpot": 6, "ySpot": 15},
+      {"from": "shaman_glow_right", "frame": 5, "op": "flip_h", "xSpot": 6, "ySpot": 15},
+      {"from": "shaman_glow_right", "frame": 6, "op": "flip_h", "xSpot": 5, "ySpot": 15},
+      {"from": "shaman_glow_right", "frame": 7, "op": "flip_h", "xSpot": 4, "ySpot": 15},
+      {"from": "shaman_glow_right", "frame": 8, "op": "flip_h", "xSpot": 3, "ySpot": 15},
+      {"from": "shaman_glow_right", "frame": 9, "op": "flip_h", "xSpot": 5, "ySpot": 16},
+      {"from": "shaman_glow_right", "frame": 10, "op": "flip_h", "xSpot": 5, "ySpot": 16}
+    ]},
+    {"name": "heart_walk_right", "path": "bisouenn.gfx/heart_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 75, "h": 85, "xSpot": 35, "ySpot": 50},
+      {"x": 75, "y": 0, "w": 77, "h": 86, "xSpot": 36, "ySpot": 50},
+      {"x": 152, "y": 0, "w": 81, "h": 87, "xSpot": 38, "ySpot": 50},
+      {"x": 233, "y": 0, "w": 86, "h": 88, "xSpot": 40, "ySpot": 50}
+    ]},
+    {"name": "heart_walk_left", "frames": [
+      {"from": "heart_walk_right", "frame": 0, "op": "flip_h", "xSpot": 39, "ySpot": 50},
+      {"from": "heart_walk_right", "frame": 1, "op": "flip_h", "xSpot": 40, "ySpot": 50},
+      {"from": "heart_walk_right", "frame": 2, "op": "flip_h", "xSpot": 42, "ySpot": 50},
+      {"from": "heart_walk_right", "frame": 3, "op": "flip_h", "xSpot": 45, "ySpot": 50}
+    ]},
+    {"name": "heart_die_right", "path": "bisouenn.gfx/heart_die_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 75, "h": 85, "xSpot": 35, "ySpot": 50},
+      {"x": 75, "y": 0, "w": 75, "h": 85, "xSpot": 35, "ySpot": 50},
+      {"x": 150, "y": 0, "w": 75, "h": 85, "xSpot": 35, "ySpot": 50},
+      {"x": 225, "y": 0, "w": 75, "h": 85, "xSpot": 35, "ySpot": 50},
+      {"x": 300, "y": 0, "w": 81, "h": 80, "xSpot": 38, "ySpot": 43},
+      {"x": 381, "y": 0, "w": 81, "h": 76, "xSpot": 38, "ySpot": 39}
+    ]},
+    {"name": "heart_die_left", "frames": [
+      {"from": "heart_die_right", "frame": 0, "op": "flip_h", "xSpot": 39, "ySpot": 50},
+      {"from": "heart_die_right", "frame": 1, "op": "flip_h", "xSpot": 39, "ySpot": 50},
+      {"from": "heart_die_right", "frame": 2, "op": "flip_h", "xSpot": 39, "ySpot": 50},
+      {"from": "heart_die_right", "frame": 3, "op": "flip_h", "xSpot": 39, "ySpot": 50},
+      {"from": "heart_die_right", "frame": 4, "op": "flip_h", "xSpot": 42, "ySpot": 43},
+      {"from": "heart_die_right", "frame": 5, "op": "flip_h", "xSpot": 42, "ySpot": 39}
+    ]},
+    {"name": "heart_head_right", "path": "bisouenn.gfx/heart_head_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 41, "h": 39, "xSpot": 24, "ySpot": 30},
+      {"x": 41, "y": 0, "w": 38, "h": 42, "xSpot": 18, "ySpot": 29},
+      {"x": 79, "y": 0, "w": 35, "h": 43, "xSpot": 13, "ySpot": 28},
+      {"x": 114, "y": 0, "w": 34, "h": 44, "xSpot": 11, "ySpot": 27},
+      {"x": 148, "y": 0, "w": 37, "h": 35, "xSpot": 14, "ySpot": 27},
+      {"x": 185, "y": 0, "w": 38, "h": 36, "xSpot": 15, "ySpot": 27},
+      {"x": 223, "y": 0, "w": 44, "h": 37, "xSpot": 19, "ySpot": 27}
+    ]},
+    {"name": "heart_head_left", "frames": [
+      {"from": "heart_head_right", "frame": 0, "op": "flip_h", "xSpot": 16, "ySpot": 30},
+      {"from": "heart_head_right", "frame": 1, "op": "flip_h", "xSpot": 19, "ySpot": 30},
+      {"from": "heart_head_right", "frame": 2, "op": "flip_h", "xSpot": 20, "ySpot": 29},
+      {"from": "heart_head_right", "frame": 3, "op": "flip_h", "xSpot": 22, "ySpot": 30},
+      {"from": "heart_head_right", "frame": 4, "op": "flip_h", "xSpot": 22, "ySpot": 30},
+      {"from": "heart_head_right", "frame": 5, "op": "flip_h", "xSpot": 22, "ySpot": 30},
+      {"from": "heart_head_right", "frame": 6, "op": "flip_h", "xSpot": 24, "ySpot": 30}
+    ]},
+    {"name": "heart_shot", "path": "bisouenn.gfx/heart_shot.png", "frames": [
+      {"x": 0, "y": 0, "w": 5, "h": 5, "xSpot": 2, "ySpot": 2},
+      {"x": 5, "y": 0, "w": 7, "h": 7, "xSpot": 3, "ySpot": 3},
+      {"x": 12, "y": 0, "w": 9, "h": 9, "xSpot": 4, "ySpot": 4}
+    ]},
+    {"name": "unused_heart_shot_mirrored", "frames": [
+      {"from": "heart_shot", "frame": 0, "op": "flip_h", "xSpot": 2, "ySpot": 2},
+      {"from": "heart_shot", "frame": 1, "op": "flip_h", "xSpot": 3, "ySpot": 2},
+      {"from": "heart_shot", "frame": 2, "op": "flip_h", "xSpot": 3, "ySpot": 3}
+    ]},
+    {"name": "jedi_walk_right", "path": "bisouenn.gfx/jedi_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 36, "h": 64, "xSpot": 18, "ySpot": 59},
+      {"x": 36, "y": 0, "w": 35, "h": 64, "xSpot": 17, "ySpot": 60},
+      {"x": 71, "y": 0, "w": 36, "h": 65, "xSpot": 18, "ySpot": 61},
+      {"x": 107, "y": 0, "w": 39, "h": 62, "xSpot": 21, "ySpot": 60},
+      {"x": 146, "y": 0, "w": 42, "h": 62, "xSpot": 24, "ySpot": 59},
+      {"x": 188, "y": 0, "w": 39, "h": 63, "xSpot": 21, "ySpot": 60},
+      {"x": 227, "y": 0, "w": 36, "h": 64, "xSpot": 18, "ySpot": 61},
+      {"x": 263, "y": 0, "w": 36, "h": 64, "xSpot": 18, "ySpot": 60}
+    ]},
+    {"name": "jedi_walk_left", "frames": [
+      {"from": "jedi_walk_right", "frame": 0, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "jedi_walk_right", "frame": 1, "op": "flip_h", "xSpot": 17, "ySpot": 60},
+      {"from": "jedi_walk_right", "frame": 2, "op": "flip_h", "xSpot": 17, "ySpot": 61},
+      {"from": "jedi_walk_right", "frame": 3, "op": "flip_h", "xSpot": 17, "ySpot": 60},
+      {"from": "jedi_walk_right", "frame": 4, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "jedi_walk_right", "frame": 5, "op": "flip_h", "xSpot": 17, "ySpot": 60},
+      {"from": "jedi_walk_right", "frame": 6, "op": "flip_h", "xSpot": 17, "ySpot": 61},
+      {"from": "jedi_walk_right", "frame": 7, "op": "flip_h", "xSpot": 17, "ySpot": 60}
+    ]},
+    {"name": "jedi_die_right", "path": "bisouenn.gfx/jedi_die_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 36, "h": 64, "xSpot": 18, "ySpot": 59},
+      {"x": 36, "y": 0, "w": 36, "h": 64, "xSpot": 18, "ySpot": 59},
+      {"x": 72, "y": 0, "w": 36, "h": 64, "xSpot": 18, "ySpot": 59},
+      {"x": 108, "y": 0, "w": 36, "h": 64, "xSpot": 18, "ySpot": 59},
+      {"x": 144, "y": 0, "w": 36, "h": 64, "xSpot": 18, "ySpot": 59},
+      {"x": 180, "y": 0, "w": 36, "h": 64, "xSpot": 18, "ySpot": 59},
+      {"x": 216, "y": 0, "w": 36, "h": 64, "xSpot": 18, "ySpot": 59},
+      {"x": 252, "y": 0, "w": 36, "h": 62, "xSpot": 18, "ySpot": 57},
+      {"x": 288, "y": 0, "w": 34, "h": 62, "xSpot": 18, "ySpot": 57},
+      {"x": 322, "y": 0, "w": 34, "h": 64, "xSpot": 18, "ySpot": 59},
+      {"x": 356, "y": 0, "w": 34, "h": 70, "xSpot": 18, "ySpot": 65},
+      {"x": 390, "y": 0, "w": 31, "h": 74, "xSpot": 18, "ySpot": 69},
+      {"x": 421, "y": 0, "w": 32, "h": 82, "xSpot": 18, "ySpot": 77},
+      {"x": 453, "y": 0, "w": 33, "h": 88, "xSpot": 18, "ySpot": 83},
+      {"x": 486, "y": 0, "w": 30, "h": 90, "xSpot": 18, "ySpot": 85},
+      {"x": 516, "y": 0, "w": 25, "h": 41, "xSpot": 18, "ySpot": 36},
+      {"x": 541, "y": 0, "w": 27, "h": 37, "xSpot": 18, "ySpot": 32},
+      {"x": 568, "y": 0, "w": 27, "h": 35, "xSpot": 18, "ySpot": 30},
+      {"x": 595, "y": 0, "w": 27, "h": 32, "xSpot": 17, "ySpot": 27},
+      {"x": 622, "y": 0, "w": 27, "h": 26, "xSpot": 16, "ySpot": 21},
+      {"x": 649, "y": 0, "w": 33, "h": 20, "xSpot": 17, "ySpot": 15}
+    ]},
+    {"name": "jedi_die_left", "frames": [
+      {"from": "jedi_die_right", "frame": 0, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "jedi_die_right", "frame": 1, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "jedi_die_right", "frame": 2, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "jedi_die_right", "frame": 3, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "jedi_die_right", "frame": 4, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "jedi_die_right", "frame": 5, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "jedi_die_right", "frame": 6, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "jedi_die_right", "frame": 7, "op": "flip_h", "xSpot": 17, "ySpot": 57},
+      {"from": "jedi_die_right", "frame": 8, "op": "flip_h", "xSpot": 15, "ySpot": 57},
+      {"from": "jedi_die_right", "frame": 9, "op": "flip_h", "xSpot": 15, "ySpot": 59},
+      {"from": "jedi_die_right", "frame": 10, "op": "flip_h", "xSpot": 15, "ySpot": 65},
+      {"from": "jedi_die_right", "frame": 11, "op": "flip_h", "xSpot": 12, "ySpot": 69},
+      {"from": "jedi_die_right", "frame": 12, "op": "flip_h", "xSpot": 13, "ySpot": 77},
+      {"from": "jedi_die_right", "frame": 13, "op": "flip_h", "xSpot": 14, "ySpot": 83},
+      {"from": "jedi_die_right", "frame": 14, "op": "flip_h", "xSpot": 11, "ySpot": 85},
+      {"from": "jedi_die_right", "frame": 15, "op": "flip_h", "xSpot": 6, "ySpot": 36},
+      {"from": "jedi_die_right", "frame": 16, "op": "flip_h", "xSpot": 8, "ySpot": 31},
+      {"from": "jedi_die_right", "frame": 17, "op": "flip_h", "xSpot": 8, "ySpot": 30},
+      {"from": "jedi_die_right", "frame": 18, "op": "flip_h", "xSpot": 8, "ySpot": 27},
+      {"from": "jedi_die_right", "frame": 19, "op": "flip_h", "xSpot": 8, "ySpot": 20},
+      {"from": "jedi_die_right", "frame": 20, "op": "flip_h", "xSpot": 8, "ySpot": 14}
+    ]},
+    {"name": "jedi_sword_spin", "path": "bisouenn.gfx/jedi_sword_spin.png", "frames": [
+      {"x": 0, "y": 0, "w": 45, "h": 45, "xSpot": 22, "ySpot": 21},
+      {"x": 45, "y": 0, "w": 54, "h": 33, "xSpot": 28, "ySpot": 15},
+      {"x": 99, "y": 0, "w": 58, "h": 20, "xSpot": 30, "ySpot": 9},
+      {"x": 157, "y": 0, "w": 58, "h": 6, "xSpot": 31, "ySpot": 3},
+      {"from": "jedi_sword_spin", "frame": 2, "op": "flip_v", "xSpot": 30, "ySpot": 10},
+      {"from": "jedi_sword_spin", "frame": 1, "op": "flip_v", "xSpot": 29, "ySpot": 19},
+      {"from": "jedi_sword_spin", "frame": 0, "op": "flip_v", "xSpot": 26, "ySpot": 25},
+      {"x": 215, "y": 0, "w": 32, "h": 54, "xSpot": 17, "ySpot": 31},
+      {"x": 247, "y": 0, "w": 19, "h": 59, "xSpot": 10, "ySpot": 33},
+      {"from": "jedi_sword_spin", "frame": 3, "op": "rot90cw", "xSpot": 3, "ySpot": 32},
+      {"from": "jedi_sword_spin", "frame": 8, "op": "flip_h", "xSpot": 8, "ySpot": 33},
+      {"from": "jedi_sword_spin", "frame": 7, "op": "flip_h", "xSpot": 14, "ySpot": 31},
+      {"from": "jedi_sword_spin", "frame": 0, "op": "rot180", "xSpot": 18, "ySpot": 27},
+      {"from": "jedi_sword_spin", "frame": 1, "op": "rot180", "xSpot": 20, "ySpot": 20},
+      {"from": "jedi_sword_spin", "frame": 2, "op": "rot180", "xSpot": 23, "ySpot": 11},
+      {"from": "jedi_sword_spin", "frame": 3, "op": "flip_h", "xSpot": 24, "ySpot": 3},
+      {"from": "jedi_sword_spin", "frame": 2, "op": "flip_h", "xSpot": 25, "ySpot": 9},
+      {"from": "jedi_sword_spin", "frame": 1, "op": "flip_h", "xSpot": 24, "ySpot": 14},
+      {"from": "jedi_sword_spin", "frame": 0, "op": "flip_h", "xSpot": 19, "ySpot": 20},
+      {"from": "jedi_sword_spin", "frame": 7, "op": "rot180", "xSpot": 14, "ySpot": 24},
+      {"from": "jedi_sword_spin", "frame": 8, "op": "rot180", "xSpot": 8, "ySpot": 25},
+      {"from": "jedi_sword_spin", "frame": 3, "op": "transverse", "xSpot": 3, "ySpot": 22},
+      {"from": "jedi_sword_spin", "frame": 8, "op": "flip_v", "xSpot": 11, "ySpot": 25},
+      {"from": "jedi_sword_spin", "frame": 7, "op": "flip_v", "xSpot": 16, "ySpot": 26}
+    ]},
+    {"name": "jedi_sword_right", "path": "bisouenn.gfx/jedi_sword_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 45, "h": 45, "xSpot": 7, "ySpot": 37},
+      {"x": 45, "y": 0, "w": 54, "h": 33, "xSpot": 7, "ySpot": 25},
+      {"x": 99, "y": 0, "w": 58, "h": 20, "xSpot": 8, "ySpot": 15},
+      {"x": 157, "y": 0, "w": 58, "h": 8, "xSpot": 8, "ySpot": 2},
+      {"x": 215, "y": 0, "w": 58, "h": 20, "xSpot": 9, "ySpot": 4}
+    ]},
+    {"name": "jedi_sword_left", "frames": [
+      {"from": "jedi_sword_right", "frame": 0, "op": "flip_h", "xSpot": 37, "ySpot": 37},
+      {"from": "jedi_sword_right", "frame": 1, "op": "flip_h", "xSpot": 45, "ySpot": 25},
+      {"from": "jedi_sword_right", "frame": 2, "op": "flip_h", "xSpot": 49, "ySpot": 15},
+      {"from": "jedi_sword_right", "frame": 3, "op": "flip_h", "xSpot": 49, "ySpot": 2},
+      {"from": "jedi_sword_right", "frame": 4, "op": "flip_h", "xSpot": 48, "ySpot": 4}
+    ]},
+    {"name": "sky_star_charred_right", "path": "bisouenn.gfx/sky_star_charred_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 36, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 36, "y": 0, "w": 38, "h": 62, "xSpot": 18, "ySpot": 61},
+      {"x": 74, "y": 0, "w": 36, "h": 67, "xSpot": 18, "ySpot": 66},
+      {"x": 110, "y": 0, "w": 35, "h": 74, "xSpot": 18, "ySpot": 73},
+      {"x": 145, "y": 0, "w": 26, "h": 73, "xSpot": 13, "ySpot": 72},
+      {"x": 171, "y": 0, "w": 19, "h": 56, "xSpot": 10, "ySpot": 55},
+      {"x": 190, "y": 0, "w": 19, "h": 47, "xSpot": 9, "ySpot": 46}
+    ]},
+    {"name": "sky_star_charred_left", "frames": [
+      {"from": "sky_star_charred_right", "frame": 0, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "sky_star_charred_right", "frame": 1, "op": "flip_h", "xSpot": 18, "ySpot": 61},
+      {"from": "sky_star_charred_right", "frame": 2, "op": "flip_h", "xSpot": 18, "ySpot": 66},
+      {"from": "sky_star_charred_right", "frame": 3, "op": "flip_h", "xSpot": 18, "ySpot": 73},
+      {"from": "sky_star_charred_right", "frame": 4, "op": "flip_h", "xSpot": 14, "ySpot": 72},
+      {"from": "sky_star_charred_right", "frame": 5, "op": "flip_h", "xSpot": 10, "ySpot": 55},
+      {"from": "sky_star_charred_right", "frame": 6, "op": "flip_h", "xSpot": 10, "ySpot": 46}
+    ]},
+    {"name": "shaman_charred_right", "path": "bisouenn.gfx/shaman_charred_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 60, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 60, "y": 0, "w": 52, "h": 60, "xSpot": 17, "ySpot": 59},
+      {"x": 112, "y": 0, "w": 49, "h": 63, "xSpot": 16, "ySpot": 62},
+      {"x": 161, "y": 0, "w": 39, "h": 69, "xSpot": 15, "ySpot": 68},
+      {"x": 200, "y": 0, "w": 35, "h": 76, "xSpot": 13, "ySpot": 75},
+      {"x": 235, "y": 0, "w": 27, "h": 72, "xSpot": 13, "ySpot": 71},
+      {"from": "sky_star_charred_right", "frame": 5, "op": "copy", "xSpot": 10, "ySpot": 55},
+      {"from": "sky_star_charred_right", "frame": 6, "op": "copy", "xSpot": 9, "ySpot": 46}
+    ]},
+    {"name": "shaman_charred_left", "frames": [
+      {"from": "shaman_charred_right", "frame": 0, "op": "flip_h", "xSpot": 41, "ySpot": 59},
+      {"from": "shaman_charred_right", "frame": 1, "op": "flip_h", "xSpot": 34, "ySpot": 59},
+      {"from": "shaman_charred_right", "frame": 2, "op": "flip_h", "xSpot": 31, "ySpot": 62},
+      {"from": "shaman_charred_right", "frame": 3, "op": "flip_h", "xSpot": 21, "ySpot": 68},
+      {"from": "shaman_charred_right", "frame": 4, "op": "flip_h", "xSpot": 19, "ySpot": 75},
+      {"from": "shaman_charred_right", "frame": 5, "op": "flip_h", "xSpot": 14, "ySpot": 71},
+      {"from": "sky_star_charred_right", "frame": 5, "op": "flip_h", "xSpot": 11, "ySpot": 55},
+      {"from": "sky_star_charred_right", "frame": 6, "op": "flip_h", "xSpot": 11, "ySpot": 46}
+    ]},
+    {"name": "jedi_charred_right", "path": "bisouenn.gfx/jedi_charred_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 36, "h": 64, "xSpot": 18, "ySpot": 59},
+      {"x": 36, "y": 0, "w": 36, "h": 64, "xSpot": 18, "ySpot": 59},
+      {"x": 72, "y": 0, "w": 36, "h": 64, "xSpot": 18, "ySpot": 59},
+      {"x": 108, "y": 0, "w": 36, "h": 62, "xSpot": 18, "ySpot": 59},
+      {"x": 144, "y": 0, "w": 30, "h": 59, "xSpot": 17, "ySpot": 58},
+      {"x": 174, "y": 0, "w": 31, "h": 61, "xSpot": 17, "ySpot": 58},
+      {"x": 205, "y": 0, "w": 35, "h": 74, "xSpot": 16, "ySpot": 63},
+      {"x": 240, "y": 0, "w": 23, "h": 68, "xSpot": 10, "ySpot": 60}
+    ]},
+    {"name": "jedi_charred_left", "frames": [
+      {"from": "jedi_charred_right", "frame": 0, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "jedi_charred_right", "frame": 1, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "jedi_charred_right", "frame": 2, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "jedi_charred_right", "frame": 3, "op": "flip_h", "xSpot": 17, "ySpot": 59},
+      {"from": "jedi_charred_right", "frame": 4, "op": "flip_h", "xSpot": 11, "ySpot": 57},
+      {"from": "jedi_charred_right", "frame": 5, "op": "flip_h", "xSpot": 12, "ySpot": 57},
+      {"from": "jedi_charred_right", "frame": 6, "op": "flip_h", "xSpot": 17, "ySpot": 64},
+      {"from": "jedi_charred_right", "frame": 7, "op": "flip_h", "xSpot": 12, "ySpot": 60}
+    ]},
+    {"name": "zombie_charred_right", "path": "bisouenn.gfx/zombie_charred_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 39, "h": 60, "xSpot": 18, "ySpot": 59},
+      {"x": 39, "y": 0, "w": 39, "h": 60, "xSpot": 17, "ySpot": 59},
+      {"x": 78, "y": 0, "w": 36, "h": 58, "xSpot": 17, "ySpot": 57},
+      {"x": 114, "y": 0, "w": 36, "h": 58, "xSpot": 16, "ySpot": 57},
+      {"x": 150, "y": 0, "w": 34, "h": 58, "xSpot": 14, "ySpot": 57},
+      {"x": 184, "y": 0, "w": 34, "h": 74, "xSpot": 14, "ySpot": 73},
+      {"x": 218, "y": 0, "w": 24, "h": 73, "xSpot": 11, "ySpot": 72}
+    ]},
+    {"name": "zombie_charred_left", "frames": [
+      {"from": "zombie_charred_right", "frame": 0, "op": "flip_h", "xSpot": 20, "ySpot": 59},
+      {"from": "zombie_charred_right", "frame": 1, "op": "flip_h", "xSpot": 20, "ySpot": 59},
+      {"from": "zombie_charred_right", "frame": 2, "op": "flip_h", "xSpot": 20, "ySpot": 57},
+      {"from": "zombie_charred_right", "frame": 3, "op": "flip_h", "xSpot": 19, "ySpot": 57},
+      {"from": "zombie_charred_right", "frame": 4, "op": "flip_h", "xSpot": 19, "ySpot": 57},
+      {"from": "zombie_charred_right", "frame": 5, "op": "flip_h", "xSpot": 19, "ySpot": 73},
+      {"from": "zombie_charred_right", "frame": 6, "op": "flip_h", "xSpot": 13, "ySpot": 72}
+    ]},
+    {"name": "zombie_charred_top_right", "path": "bisouenn.gfx/zombie_charred_top_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 55, "h": 28, "xSpot": 28, "ySpot": 23},
+      {"x": 55, "y": 0, "w": 55, "h": 28, "xSpot": 28, "ySpot": 23},
+      {"x": 110, "y": 0, "w": 51, "h": 28, "xSpot": 26, "ySpot": 23},
+      {"x": 161, "y": 0, "w": 45, "h": 33, "xSpot": 24, "ySpot": 29},
+      {"x": 206, "y": 0, "w": 36, "h": 37, "xSpot": 18, "ySpot": 34},
+      {"x": 242, "y": 0, "w": 27, "h": 40, "xSpot": 13, "ySpot": 38},
+      {"x": 269, "y": 0, "w": 19, "h": 38, "xSpot": 9, "ySpot": 35},
+      {"x": 288, "y": 0, "w": 16, "h": 35, "xSpot": 7, "ySpot": 32}
+    ]},
+    {"name": "zombie_charred_top_left", "frames": [
+      {"from": "zombie_charred_top_right", "frame": 0, "op": "flip_h", "xSpot": 26, "ySpot": 23},
+      {"from": "zombie_charred_top_right", "frame": 1, "op": "flip_h", "xSpot": 25, "ySpot": 23},
+      {"from": "zombie_charred_top_right", "frame": 2, "op": "flip_h", "xSpot": 24, "ySpot": 23},
+      {"from": "zombie_charred_top_right", "frame": 3, "op": "flip_h", "xSpot": 21, "ySpot": 28},
+      {"from": "zombie_charred_top_right", "frame": 4, "op": "flip_h", "xSpot": 19, "ySpot": 34},
+      {"from": "zombie_charred_top_right", "frame": 5, "op": "flip_h", "xSpot": 13, "ySpot": 36},
+      {"from": "zombie_charred_top_right", "frame": 6, "op": "flip_h", "xSpot": 8, "ySpot": 34},
+      {"from": "zombie_charred_top_right", "frame": 7, "op": "flip_h", "xSpot": 8, "ySpot": 31}
+    ]},
+    {"name": "sib_get_up", "path": "bisouenn.gfx/sib_get_up.png", "frames": [
+      {"x": 0, "y": 0, "w": 47, "h": 49, "xSpot": 33, "ySpot": 47},
+      {"x": 47, "y": 0, "w": 44, "h": 49, "xSpot": 30, "ySpot": 47},
+      {"x": 91, "y": 0, "w": 39, "h": 49, "xSpot": 25, "ySpot": 47},
+      {"x": 130, "y": 0, "w": 31, "h": 49, "xSpot": 17, "ySpot": 47},
+      {"x": 161, "y": 0, "w": 28, "h": 49, "xSpot": 14, "ySpot": 47}
+    ]},
+    {"name": "sib_run_right", "path": "bisouenn.gfx/sib_run_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 28, "h": 49, "xSpot": 13, "ySpot": 47},
+      {"x": 28, "y": 0, "w": 28, "h": 48, "xSpot": 13, "ySpot": 46},
+      {"x": 56, "y": 0, "w": 28, "h": 47, "xSpot": 13, "ySpot": 45}
+    ]}
+  ]
+}

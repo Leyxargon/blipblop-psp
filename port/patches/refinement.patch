@@ -1,0 +1,3070 @@
+--- a/cinematics/cine_player.cpp
++++ b/cinematics/cine_player.cpp
+@@ -3,6 +3,7 @@
+ #include <charconv>
+ #include <string_view>
+ #include "cinematics/cine_player.h"
++#include "interface_perf.h"
+ #include "core/debug.h"
+ #include "engine/input.h"
+ #include "core/app.h"
+@@ -33,7 +34,8 @@
+ 	delta_vol = 0;
+ }
+ 
+-Task<bool> CINEPlayer::playScene(const char* file, SDL::Surface* back, bool anyInputSkips) {
++Task<bool> CINEPlayer::playScene(const char* file, SDL::Surface* back, bool anyInputSkips, bool useInterfaceGe) {
++	useInterfaceGe_ = useInterfaceGe;
+ 	bool skiped = false;
+ 	struct RestoreView {
+ 		PspView::Layer previous = PspView::layer();
+@@ -347,46 +349,64 @@
+ }
+ 
+ void CINEPlayer::drawScene() {
++	if (useInterfaceGe_) PspScreenPerf::begin(PspScreenPerf::Scene::Ending);
+ 	Rect r;
+ 
+ 	back_surf->FillRect(nullptr, 0xFF000000);
+-
++	const bool ge = useInterfaceGe_ && back_surf == graphics.back() &&
++	    clip_x1 == 0 && clip_y1 == 0 && clip_x2 == 640 && clip_y2 == 480;
++	// The initial opaque 1:1 backgrounds can go into the staging image
++	// that is already transferred before GE composition. Keep atlas space
++	// for the overlaid sprites, whose visible tiles otherwise evict the base.
++	bool begun = false;
+ 	for (int i = 0; i < NB_OBJ; i++) {
+ 		if (obj[i].show) {
+ 			switch (obj[i].id) {
+ 				case OBJ_SPRITE:
++					if (ge && !begun && !obj[i].pic->opaqueCinematicBackdrop()) {
++						graphics.BeginInterfaceGe();
++						begun = true;
++					}
+ 					drawSprite(i);
+ 					break;
+ 			}
+ 		}
+ 	}
+ 
+-	r.left = 0;
+-	r.right = clip_x1;
+-	r.top = 0;
+-	r.bottom = 480;
+-	back_surf->FillRect(&r, 0);
+-
+-	r.left = clip_x2;
+-	r.right = 640;
+-	r.top = 0;
+-	r.bottom = 480;
+-	back_surf->FillRect(&r, 0);
+-
+-	r.left = 0;
+-	r.right = 640;
+-	r.top = 0;
+-	r.bottom = clip_y1;
+-	back_surf->FillRect(&r, 0);
+-
+-	r.left = 0;
+-	r.right = 640;
+-	r.top = clip_y2;
+-	r.bottom = 480;
+-	back_surf->FillRect(&r, 0);
++	if (!ge) {
++		r.left = 0;
++		r.right = clip_x1;
++		r.top = 0;
++		r.bottom = 480;
++		back_surf->FillRect(&r, 0);
++
++		r.left = clip_x2;
++		r.right = 640;
++		r.top = 0;
++		r.bottom = 480;
++		back_surf->FillRect(&r, 0);
++
++		r.left = 0;
++		r.right = 640;
++		r.top = 0;
++		r.bottom = clip_y1;
++		back_surf->FillRect(&r, 0);
++
++		r.left = 0;
++		r.right = 640;
++		r.top = clip_y2;
++		r.bottom = 480;
++		back_surf->FillRect(&r, 0);
++	}
+ 
+ 	for (int i = 0; i < NB_OBJ; i++) {
+-		if (obj[i].show && obj[i].id == OBJ_TEXT) drawText(i);
++		if (obj[i].show && obj[i].id == OBJ_TEXT) {
++			if (ge && !begun) {
++				graphics.BeginInterfaceGe();
++				begun = true;
++			}
++			drawText(i);
++		}
+ 	}
+ 
+ 	graphics.Flip();
+--- a/cinematics/cine_player.h
++++ b/cinematics/cine_player.h
+@@ -67,6 +67,7 @@
+ 
+ 	int line_num;
+ 	bool finished;
++	bool useInterfaceGe_ = false;
+ 	int frame_to_draw;
+ 
+ 	int clip_x1;
+@@ -95,5 +96,6 @@
+ 
+    public:
+ 	void loadPBK(const char* f);
+-	Task<bool> playScene(const char* file, SDL::Surface* back, bool anyInputSkips = false);
++	void releasePictures() { pbk = {}; }
++	Task<bool> playScene(const char* file, SDL::Surface* back, bool anyInputSkips = false, bool useInterfaceGe = false);
+ };
+--- a/cinematics/rpg_player.cpp
++++ b/cinematics/rpg_player.cpp
+@@ -1,3 +1,4 @@
++#include "native_view.h"
+ #include <fstream>
+ #include "cinematics/rpg_player.h"
+ #include "engine/input.h"
+@@ -124,7 +125,7 @@
+ bool RPGPlayer::drawScene(SDL::Surface* surf) {
+ 	bool not_finished = true;
+ 
+-	if (in.anyKeyPressed()) {
++	if (in.heldCode(DEV_ALL, false) >= 0) {
+ 		// The caller waits for the release once the dialog is over
+ 		if (in.scanKey(SDLK_ESCAPE)) {
+ 			while (updateScene())
+@@ -165,13 +166,18 @@
+ 		halfTone(surf, &r);
+ 	}
+ 
+-	if (const Picture* p = portrait(0)) p->PasteTo(surf, 0, 120);
+-
+-	if (const Picture* p = portrait(1)) p->PasteTo(surf, 540, 300);
+-
+-	if (ntxt[0] != -1) assets().fonts.rpg.printMW(surf, 120, 135, texts()[ntxt[0]], 640);
+-
+-	if (ntxt[1] != -1) assets().fonts.rpg.printMW(surf, 20, 315, texts()[ntxt[1]], 535);
++	const auto previous = PspView::layer();
++	const auto upper = PspView::map({0, 120, 100, 100});
++	const auto lower = PspView::map({540, 300, 100, 100});
++	const auto upperText = PspView::map({120, 135, 520, 0});
++	const auto lowerText = PspView::map({20, 315, 515, 0});
++	PspView::select(PspView::Layer::NativeUi);
++	if (const Picture* p = portrait(0)) p->PasteTo(surf, upper.x, upper.y);
++	if (const Picture* p = portrait(1)) p->PasteTo(surf, lower.x, lower.y);
++	auto& font = assets().fonts.gameplay_rpg;
++	if (ntxt[0] != -1) font.printMW(surf, upperText.x, upperText.y, texts()[ntxt[0]], upperText.x + upperText.w);
++	if (ntxt[1] != -1) font.printMW(surf, lowerText.x, lowerText.y, texts()[ntxt[1]], lowerText.x + lowerText.w);
++	PspView::select(previous);
+ 
+ 	return not_finished;
+ }
+--- a/core/app.cpp
++++ b/core/app.cpp
+@@ -1,57 +1,146 @@
+ #include "core/app.h"
+ 
+-#include <filesystem>
+-#include <string>
++#include <fstream>
++#include <sstream>
+ 
+ #include "core/debug.h"
+ #include "engine/input.h"
+-
+-#ifdef __EMSCRIPTEN__
+-#include <emscripten.h>
+-#endif
++#include "engine/sound.h"
++#include "savedata.h"
++#include "savedata_notice.h"
++#include "localization.h"
++#include "platform.h"
+ 
+ Assets& assets() { return App::current().assets; }
++int PspLocale::language() { return settings().lang; }
+ 
+-// IndexedDB starts empty on a first visit, the preloaded files are the defaults
+-static void restoreDefaultSaves() {
+-#ifdef __EMSCRIPTEN__
+-	for (const char* f : {CONFIG_FILE, HISCORES_FILE}) {
+-		std::error_code ec;
+-		std::filesystem::copy_file(std::string("config_defaults/") + std::filesystem::path(f).filename().string(), f,
+-								   std::filesystem::copy_options::skip_existing, ec);
+-	}
+-#endif
++namespace {
++PspSavedata::LoadResult slot = PspSavedata::LoadResult::Unavailable;
++PspSavedata::Profile persisted;
++
++PspSavedata::Profile serialize(const App& app) {
++	std::ostringstream settings, scores;
++	app.settings.write(settings, in);
++	app.hi_scores.write(scores);
++	return {std::move(settings).str(), std::move(scores).str()};
++}
+ }
+ 
+ bool App::load() {
+-	restoreDefaultSaves();
+-	// Tests run with the default controls whatever the local settings say
+-	if (in.isTestRun())
+-		settings.setDefaults(in, true);
+-	else
+-		settings.load(CONFIG_FILE, in);
+-
+-	if (!hi_scores.load(HISCORES_FILE)) {
+-		debug << "Cannot load hi-scores file. Use default hi-scores\n";
+-		hi_scores.init();
+-	} else {
+-		debug << "Using " << HISCORES_FILE << " as hiscores file\n";
++	settings.setDefaults(in, true);
++	hi_scores.init();
++	if (!in.isTestRun()) {
++		PspSavedata::Profile profile;
++		slot = PspSavedata::load(profile, PspSavedata::Mode::Automatic);
++		if (slot == PspSavedata::LoadResult::Ready) {
++			if (!applyProfile(profile)) slot = PspSavedata::LoadResult::Unavailable;
++		} else if (slot == PspSavedata::LoadResult::Missing) {
++			std::ifstream settingsFile(CONFIG_FILE), scoresFile(HISCORES_FILE);
++			const bool settingsImported = settingsFile && settings.read(settingsFile, in);
++			const bool scoresImported = scoresFile && hi_scores.read(scoresFile);
++			if (settingsImported || scoresImported) debug << "PSP savedata importing legacy profile\n";
++		}
++		startupLoad_ = slot;
++		persisted = serialize(*this);
+ 	}
+ 
+-	const char* texts_file = settings.lang == LANG_UK ? "uk.dat" : "fr.dat";
+-	if (!texts.load(texts_file)) {
+-		debug << "Cannot open " << texts_file << "\n";
++	return setLanguage(settings.lang);
++}
++
++bool App::setLanguage(int language) {
++	if (languageReady_ && settings.lang == language) return true;
++	const char* file = language == LANG_IT ? "it.dat" : "uk.dat";
++	TextData catalog;
++	PictureBank interface;
++	if (!catalog.load(file) ||
++	    (!assets.pics.inter.empty() && !interface.loadGFX("inter.gfx", language, false))) {
++		debug << "Cannot prepare localization " << file << '\n';
+ 		return false;
+ 	}
++	texts = std::move(catalog);
++	if (!interface.empty()) {
++		assets.pics.inter = std::move(interface);
++		assets.pics.inter.warmMenu();
++	}
++	settings.lang = language;
++	languageReady_ = true;
++	debug << "PSP locale active " << (language == LANG_IT ? "it" : "en") << '\n';
+ 	return true;
+ }
+ 
+-void App::save() const {
+-	// Test runs start from the repo, saving would rewrite the tracked config files
+-	if (in.isTestRun()) return;
+-	if (!hi_scores.save(HISCORES_FILE)) debug << "Cannot save hi-scores\n";
+-	settings.save(CONFIG_FILE, in);
+-#ifdef __EMSCRIPTEN__
+-	EM_ASM(FS.syncfs(false, function(err){}););
+-#endif
++bool App::needsLanguageChoice() const {
++	return !in.isTestRun() && startupLoad_ == PspSavedata::LoadResult::Missing;
+ }
++
++void App::finishLanguageChoice(int language) {
++	if (!setLanguage(language)) pspFatal("Cannot initialize the chosen language.");
++	// A canceled first SAVE keeps the language in memory and will not trigger a retry by itself.
++	persisted = serialize(*this);
++	saveProfile();
++}
++
++bool App::applyProfile(const PspSavedata::Profile& profile) {
++	std::istringstream settingsStream(profile.settings), scoresStream(profile.scores);
++	HiScores candidate;
++	if (!candidate.read(scoresStream) ||
++	    !settings.read(settingsStream, in, [this](int language) { return setLanguage(language); })) {
++		debug << "PSP savedata profile fields invalid\n";
++		return false;
++	}
++	hi_scores = std::move(candidate);
++	return true;
++}
++
++bool App::loadProfile() {
++	if (in.isTestRun()) return false;
++	PspSavedata::Profile profile;
++	if (PspSavedata::load(profile, PspSavedata::Mode::Manual) != PspSavedata::LoadResult::Ready ||
++	    !applyProfile(profile)) return false;
++	slot = PspSavedata::LoadResult::Ready;
++	persisted = serialize(*this);
++	pauseOptionsDirty_ = false;
++	audio.setMusicVolume(settings.music_volume);
++	audio.setEffectsVolume(settings.sound_fx_volume);
++	return true;
++}
++
++bool App::saveProfile() {
++	return writeProfile(PspSavedata::Mode::Manual);
++}
++
++void App::autosaveProfile() {
++	writeProfile(PspSavedata::Mode::Automatic);
++}
++
++void App::autosavePauseOptions() {
++	if (pauseOptionsDirty_) autosaveProfile();
++}
++
++std::string_view App::startupProfileNotice() const {
++	switch (startupLoad_) {
++		case PspSavedata::LoadResult::Ready: return PspLocale::text(PspLocale::Key::savedata_loaded);
++		case PspSavedata::LoadResult::Unavailable: return PspLocale::text(PspLocale::Key::savedata_load_failed);
++		case PspSavedata::LoadResult::Missing: return {};
++	}
++	return {};
++}
++
++bool App::writeProfile(PspSavedata::Mode mode) {
++	if (in.isTestRun() || slot == PspSavedata::LoadResult::Unavailable) return false;
++	const bool automatic = mode == PspSavedata::Mode::Automatic;
++	if (automatic && !settings.autosave) return false;
++	auto profile = serialize(*this);
++	if (automatic && profile == persisted) {
++		pauseOptionsDirty_ = false;
++		return false;
++	}
++	if (!PspSavedata::save(profile, slot == PspSavedata::LoadResult::Ready, mode)) {
++		debug << "PSP profile changes remain unsaved\n";
++		if (automatic) PspSavedataNotice::showSaveFailure();
++		return false;
++	}
++	persisted = std::move(profile);
++	pauseOptionsDirty_ = false;
++	slot = PspSavedata::LoadResult::Ready;
++	return true;
++}
+--- a/core/app.h
++++ b/core/app.h
+@@ -4,6 +4,7 @@
+ #include "core/config.h"
+ #include "core/hi_scores.h"
+ #include "core/text_data.h"
++#include "savedata.h"
+ 
+ // Services that live as long as the program
+ struct App {
+@@ -14,7 +15,24 @@
+ 
+ 	// False when the texts of the chosen language are missing
+ 	bool load();
+-	void save() const;
++	bool loadProfile();
++	bool setLanguage(int language);
++	bool needsLanguageChoice() const;
++	void finishLanguageChoice(int language);
++	bool saveProfile();
++	void autosaveProfile();
++	void deferPauseOptionsSave() { pauseOptionsDirty_ = true; }
++	void autosavePauseOptions();
++	std::string_view startupProfileNotice() const;
++
++private:
++	bool languageReady_ = false;
++	bool pauseOptionsDirty_ = false;
++	PspSavedata::LoadResult startupLoad_ = PspSavedata::LoadResult::Missing;
++	bool applyProfile(const PspSavedata::Profile& profile);
++	bool writeProfile(PspSavedata::Mode mode);
++
++public:
+ 
+ 	static App& current() {
+ 		static App app;
+--- a/core/assets.h
++++ b/core/assets.h
+@@ -13,11 +13,13 @@
+ 		PictureBank blop;
+ 		PictureBank bb;
+ 		PictureBank misc;
++		PictureBank go_arrow;
+ 		PictureBank enemies;
+ 		PictureBank level;
+ 		PictureBank rpg;
+ 		PictureBank rpg_bb;
+ 		PictureBank inter;
++		PictureBank controls;
+ 	} pics;
+ 
+ 	struct {
+@@ -39,6 +41,14 @@
+ 		Font ammo_used;
+ 		Font cool;
+ 		Font rpg;
++		Font gameplay_rpg;
++		Font gameplay_cool;
++		Font small_menu;
++		Font small_menus;
++		Font small_cool;
++		Font small_rpg;
++		Font small_score_blip;
++		Font small_score_blop;
+ 		Font menu;
+ 		Font menus;
+ 	} fonts;
+--- a/core/config.cpp
++++ b/core/config.cpp
+@@ -15,17 +15,20 @@
+ static const char* ALIAS_NAMES[NB_ACTIONS] = {"UP", "DOWN", "LEFT", "RIGHT", "FIRE", "JUMP", "SUPER", "NEXT_WEAPON", "PREV_WEAPON"};
+ static const std::pair<const char*, int> SCHEMES[] = {{"keyboard", SCHEME_KEYBOARD}, {"mouse", SCHEME_MOUSE}, {"controller", SCHEME_PAD}};
+ 
+-void Settings::load(const char* file, Input& input) {
++bool Settings::read(std::istream& stream, Input& input, const std::function<bool(int)>& prepareLanguage) {
++	json data = json::parse(stream, nullptr, false);
++	if (!data.is_object()) return false;
++	const auto& locale = data.contains("language") ? data["language"] : json();
++	const int language = locale.is_number_integer() && locale == LANG_IT ? LANG_IT : LANG_UK;
++	if (prepareLanguage && !prepareLanguage(language)) return false;
+ 	setDefaults(input, true);
+-
+-	std::ifstream stream(file);
+-	json data = json::parse(stream, nullptr, false);
+-	if (!data.is_object()) return;
++	lang = language;
+ 
+ 	auto flag = [&](const char* key, bool def) { return data.contains(key) && data[key].is_boolean() ? data[key].get<bool>() : def; };
+ 	vsync = flag("vsync", vsync);
+ 	fullscreen = flag("fullscreen", fullscreen);
+ 	psp_analog = flag("psp_analog", true);
++	autosave = flag("autosave", true);
+ 	auto volume = [&](const char* key) -> int {
+ 		if (!data.contains(key)) return 10;
+ 		const auto& value = data[key];
+@@ -60,14 +63,17 @@
+ 			}
+ 		}
+ 	}
++	return true;
+ }
+ 
+-void Settings::save(const char* file, const Input& input) const {
++void Settings::write(std::ostream& out, const Input& input) const {
+ 	json data;
+ 
+ 	data["vsync"] = vsync;
+ 	data["fullscreen"] = fullscreen;
+ 	data["psp_analog"] = psp_analog;
++	data["autosave"] = autosave;
++	data["language"] = lang;
+ 	data["music_volume"] = music_volume;
+ 	data["sound_fx_volume"] = sound_fx_volume;
+ 
+@@ -77,7 +83,6 @@
+ 	}
+ 
+ 	// Binary keeps LF on Windows, so saving does not rewrite the tracked file
+-	std::ofstream out(file, std::ios::binary);
+ 	out << data.dump(2) << '\n';
+ }
+ 
+@@ -85,6 +90,7 @@
+ 	if (reset_lang) {
+ 		lang = LANG_UK;
+ 		psp_analog = true;
++		autosave = true;
+ 		music_volume = sound_fx_volume = 10;
+ 	}
+ 
+--- a/core/config.h
++++ b/core/config.h
+@@ -1,9 +1,12 @@
+ #pragma once
++#include <iosfwd>
++#include <functional>
+ 
+ class Input;
+ 
+ #define LANG_FR 0
+ #define LANG_UK 1
++#define LANG_IT 2
+ 
+ #define CONFIG_FILE "config/settings.json"
+ #define HISCORES_FILE "config/hiscores.json"
+@@ -15,10 +18,11 @@
+ 	int lang = LANG_UK;
+ 	bool cheat = false;
+ 	bool psp_analog = true;
++	bool autosave = true;
+ 	int music_volume = 10;
+ 	int sound_fx_volume = 10;
+ 
+-	void load(const char* file, Input& input);
+-	void save(const char* file, const Input& input) const;
++	bool read(std::istream& stream, Input& input, const std::function<bool(int)>& prepareLanguage = {});
++	void write(std::ostream& out, const Input& input) const;
+ 	void setDefaults(Input& input, bool reset_lang = false);
+ };
+--- a/core/game.cpp
++++ b/core/game.cpp
+@@ -45,12 +45,14 @@
+ #include "psp_json.h"
+ #include "core/asset_path.h"
+ #include "perf.h"
++#include "interface_perf.h"
+ #include "world_profile.h"
+ #include "platform.h"
+ #include "gameplay_ge.h"
+ #include "native_view.h"
+ #include "decor_tiles.h"
+ #include "asset_io.h"
++#include "localization.h"
+ 
+ using json = PspJson;
+ 
+@@ -129,7 +131,8 @@
+ 		const Part& part = parts_[i];
+ 		if (part.type == PART_LEVEL) {
+ 			debugCurrentLevel_ = i;
+-			letsgo = co_await playLevel(part.file.c_str(), part.lvl);
++			letsgo = co_await playLevel(part.file.c_str(), part.lvl,
++			                            i + 1 < std::ssize(parts_) && parts_[i + 1].type == PART_LEVEL);
+ 			debugCurrentLevel_ = -1;
+ 
+ 			if (debugNextLevel_ >= 0 && !in.quitRequested()) {
+@@ -162,17 +165,22 @@
+ 		co_await nextFrame();
+ 	}
+ 
++	// releaseLevel has completed the last gameplay frame. Keep the player
++	// totals and session membership for the final summary and high scores.
++	releaseGame();
++
+ 	if (letsgo && !in.quitRequested()) {
+ 		MusicBank mbk;
+ 		MusicBank mbk2;
+ 		PictureBank pbk;
+ 
+-		pbk.loadGFX("theend.gfx");
++		if (!pbk.loadGFX("theend.gfx")) pspFatal("Cannot load ending pictures.");
+ 		mbk.open("credits.mbk");
+ 		mbk2.open("end.mbk", false);
+ 		cine.loadPBK("end.gfx");
+ 		mbk.play(1);
+-		co_await cine.playScene("end.cin", graphics.back());
++		co_await cine.playScene("end.cin", graphics.back(), false, true);
++		cine.releasePictures();
+ 		mbk.stop();
+ 
+ 		pbk.pic("cow_crush")->PasteTo(graphics.back(), 0, 0);
+@@ -201,10 +209,10 @@
+ 
+ 		mbk.stop();
+ 
+-		co_await showPE(false);
+-	}
+-
+-	releaseGame();
++		co_await showPE(false, false, true);
++	}
++
++	session().players.clear();
+     if (in.quitRequested()) {
+         player1.reset();
+         player2.reset();
+@@ -226,7 +234,7 @@
+ 	player2.reset();
+ }
+ 
+-Task<bool> Game::playLevel(const char* level_name, int type) {
++Task<bool> Game::playLevel(const char* level_name, int type, bool nextLevelWithoutBriefing) {
+ 	// Restored after a bonus level
+ 	int p1_life = 0;
+ 	bool p1_bringBack = false;
+@@ -363,24 +371,24 @@
+ 	}
+ 
+ 	if (briefing) {
+-		drawBriefing("Press a button to start");
++		drawBriefing(nullptr);
+ 		debug << "PSP briefing waiting for input\n";
+ 
+ 		assets().music.inter.play(2);
+-		co_await in.waitClean();
+-		while (!checkDebugLevelJump() && !in.anyKeyPressed() && !in.quitRequested()) co_await nextFrame();
++		// The previous screen may have left X down. Require a new edge.
++		co_await nextFrame();
++		while (!checkDebugLevelJump() && !in.pressedCode(PSP_MENU_CONFIRM) && !in.quitRequested())
++			co_await nextFrame();
+ 		if (debugNextLevel_ >= 0) {
+ 			abortDebugLevel();
+ 			co_return true;
+ 		}
++		if (!in.quitRequested()) in.consumeGameplayCodeUntilRelease(PSP_MENU_CONFIRM);
+ 	}
+ 
+ 	if (!in.quitRequested()) {
+         if (briefing) {
+-            drawBriefing("Loading");
+-        } else {
+-            drawLoading();
+-            graphics.Flip();
++            drawBriefing(PspLocale::text(PspLocale::Key::briefing_loading));
+         }
+         if (!assets().music.level.prepare())
+             pspFatal("Cannot prepare level music.");
+@@ -479,7 +487,7 @@
+ 	if (debugNextLevel_ >= 0) PspAssets::transition(PspAssets::Transition::Diagnostic);
+ 	else if (in.quitRequested()) PspAssets::transition(PspAssets::Transition::Exit);
+ 	PspAssets::checkpoint("finish.presented");
+-	drawLoading();
++	if (level_done && !players_dead && !in.quitRequested() && nextLevelWithoutBriefing) drawLoading();
+ 	graphics.Flip();
+ 
+ 	releaseLevel();
+@@ -588,7 +596,11 @@
+ 					   [&](const char* f) {
+ 						   return rpg.attachFile(f);
+ 					   }) &&
+-				  load("gfx_rpg", "gfx/", "RPG GFX", false, [](const char* f) { return assets().pics.rpg.loadGFX(f); });
++				  load("gfx_rpg", "gfx/", "RPG GFX", false, [](const char* f) {
++					  std::string bank(f);
++					  bank.insert(bank.find_last_of('/') + 1, "native_");
++					  return assets().pics.rpg.loadGFX(bank.c_str());
++				  });
+ 	if (!loaded) return false;
+ 	PspAssets::checkpoint("load.banks");
+ 
+@@ -862,7 +874,9 @@
+ 	if (!level().camera.frozen) level().camera.follow(session().players, true, static_cast<int>(level().terrain.width));
+ 
+     mark(PspPerf::Phase::SimEvents);
++#if PSP_DEV_TOOLS
+ 	updateCheat();
++#endif
+ 
+ 	effects_.update();
+ 
+@@ -1008,8 +1022,6 @@
+ }
+ 
+ void Game::releaseGame() {
+-	session().players.clear();
+-
+ 	auto& data = assets();
+ 	data.pics.blip = {};
+ 	data.pics.blop = {};
+@@ -1017,6 +1029,8 @@
+     GoreSplatter::releasePool();
+ 	data.pics.misc = {};
+ 	data.pics.rpg_bb = {};
++	data.fonts.gameplay_rpg = {};
++	data.fonts.gameplay_cool = {};
+ 	data.fonts.score_blip = {};
+ 	data.fonts.score_blop = {};
+ 	data.fonts.ammo = {};
+@@ -1034,6 +1048,10 @@
+ 	debug << "Loading global game files...\n";
+ 	debug << "---------------------------------------------------------------\n";
+ 
++	if (!assets().fonts.gameplay_rpg.load("native_rpg.lft", true) ||
++	    !assets().fonts.gameplay_cool.load("native_cool.lft", true))
++		return false;
++
+ 	if (!assets().pics.blip.loadGFX("blip.gfx")) return false;
+ 
+ 	debug << "Successfully loaded <blip.gfx>\n";
+@@ -1046,12 +1064,12 @@
+ 
+ 	debug << "Successfully loaded <bb.gfx>\n";
+ 
+-	if (!assets().pics.misc.loadGFX("misc.gfx")) return false;
++	if (!assets().pics.misc.loadGFX("misc.gfx") || !assets().pics.go_arrow.loadGFX("native_go.gfx")) return false;
+ 
+     GoreSplatter::preparePictures(assets().pics.misc.anim("gore_drop"));
+ 	debug << "Successfully loaded <misc.gfx>\n";
+ 
+-	if (!assets().pics.rpg_bb.loadGFX("rpg_bb.gfx")) return false;
++	if (!assets().pics.rpg_bb.loadGFX("native_rpg_bb.gfx")) return false;
+ 
+ 	debug << "Successfully loaded <rpg_bb.gfx>\n";
+ 
+@@ -1272,7 +1290,7 @@
+ 	}
+ 
+ 	rpg.stopPlay();
+-	co_await in.waitClean();
++	co_await in.waitClean(false);
+ 	PspPerf::dialogue(false);
+ 	session().rpg_to_play = -1;
+ 	update_regulator_.Skip();
+@@ -1318,52 +1336,62 @@
+ 
+ void Game::drawTimer() {
+ 	if (level().rules.flags[FLAG_TIMER] > 0) {
++		const auto layer = PspView::layer();
++		PspView::select(PspView::Layer::Timer);
+ 		assets().fonts.cool.printC(graphics.back(), 320, 20, texts()[TXT_TIME]);
+ 		assets().fonts.cool.printC(graphics.back(), 320, 50, std::to_string(level().rules.flags[FLAG_TIMER]));
++		PspView::select(layer);
+ 	}
+ }
+ 
+ Task<> Game::updateMenu() {
+ 	if (in.scanKey(SDLK_ESCAPE)) {
++		struct PauseMusic {
++			PauseMusic() { audio.setMusicPaused(true); }
++			~PauseMusic() { audio.setMusicPaused(false); }
++		} pauseMusic;
+ 		MenuGame menu;
+-		int r;
++		int result = 0;
+ 		debug << "Pause menu\n";
+ 
++		const bool phase = session().phase, slow = slow_phase;
+ 		drawAll(false);
+-		graphics.Flip();
+-		drawAll(false);
+-		graphics.Flip();
+-
+-		menu.Draw(graphics.back());
+-		graphics.Flip();
+-
++		session().phase = phase;
++		slow_phase = slow;
++		graphics.CapturePauseBackdrop();
++
++		const auto redraw = [&] {
++			PspScreenPerf::begin(menu.isOptions() ? PspScreenPerf::Scene::PauseOptions : PspScreenPerf::Scene::Pause);
++			if (!menu.guideVisible()) graphics.DrawPauseBackdrop(menu.optionsPanelActive());
++			menu.Draw(graphics.back());
++			graphics.Flip();
++		};
++		redraw();
++		co_await in.waitClean(false);
++
++		while (!in.quitRequested() && !checkDebugLevelJump()) {
++			const bool changed = in.pressedKey(SDLK_UP) || in.pressedKey(SDLK_DOWN) ||
++				in.pressedCode(SDLK_LEFT) || in.pressedCode(SDLK_RIGHT) ||
++				in.pressedCode(PSP_MENU_CONFIRM) || in.pressedCode(PSP_MENU_BACK);
++			result = menu.Update();
++			if (result) break;
++			if (changed) redraw();
++			else SDL_Delay(8);
++			co_await nextFrame();
++		}
++
++		graphics.ReleasePauseBackdrop();
++		if (debugNextLevel_ >= 0 || in.quitRequested()) co_return;
++
++		// Do not pass the menu inputs to the players on resume.
+ 		co_await in.waitClean();
+-
+-		while (!checkDebugLevelJump() && !(r = menu.Update()) && !in.quitRequested()) {
+-			if (!menu.guideVisible()) drawAll(false);
+-			menu.Draw(graphics.back());
+-
+-			graphics.Flip();
+-
+-			co_await nextFrame();
+-		}
+-
+-		if (debugNextLevel_ >= 0) co_return;
+-
+-		// The key that closed the menu must not reach the players
+-		co_await in.waitClean();
+-
+-		if (r == 2) skipped = true;
+-
+-		drawAll(false);
+-		graphics.Flip();
+-		drawAll(false);
+-		graphics.Flip();
++		if (result == 2) skipped = true;
+ 
+ 		update_regulator_.Skip();
+ 	}
+ }
+ 
++#if PSP_DEV_TOOLS
+ void Game::updateCheat() {
+ 	if (wait_cheat < 20) wait_cheat += 1;
+ 
+@@ -1415,6 +1443,8 @@
+ 		wait_cheat = 0;
+ 	}
+ }
++
++#endif
+ 
+ template <class T>
+ void Game::UpdateCollection(const T& xs) {
+--- a/core/game.h
++++ b/core/game.h
+@@ -87,7 +87,6 @@
+ 	// Enemies aim at it when no player is alive
+ 	Character dummy_player_;
+ 	size_t targeted_idx_ = 0;
+-	int attract_step_ = 0;
+ 
+ 	bool show_fps = false;
+ 	bool show_lists = false;
+@@ -108,7 +107,7 @@
+ 
+ 	Task<> playGame(int player_count, int player_idx);
+ 
+-	Task<bool> playLevel(const char* level_name, int type);
++	Task<bool> playLevel(const char* level_name, int type, bool nextLevelWithoutBriefing);
+ 
+ 	bool loadLevel(const char* level_name);
+ 
+@@ -152,7 +151,7 @@
+ 	void drawDebugInfos();
+ 
+ 	void cleanLists();
+-	Task<> showPE(bool bonus, bool bonus_failed = false);
++	Task<> showPE(bool bonus, bool bonus_failed = false, bool final = false);
+ 	void drawLoading();
+ 	Task<> getHiscore();
+ 	Task<> showGameOver();
+--- a/core/game_screens.cpp
++++ b/core/game_screens.cpp
+@@ -3,10 +3,13 @@
+ #include "native_view.h"
+ #include "platform.h"
+ #include "perf.h"
++#include "interface_perf.h"
+ #include "high_score_osk.h"
++#include "localization.h"
+ 
+ #include "cinematics/cine_player.h"
+ #include "core/app.h"
++#include "core/startup.h"
+ #include "core/debug.h"
+ #include "engine/half_tone.h"
+ #include "engine/input.h"
+@@ -14,6 +17,9 @@
+ #include "menus/character_selection.h"
+ #include "menus/join_screen.h"
+ #include "menus/title_screen.h"
++
++using PspLocale::Key;
++using PspLocale::text;
+ 
+ namespace {
+ struct PlayerTotals {
+@@ -60,19 +66,19 @@
+ 	}
+ 
+ 	void draw(int timer) {
+-		if (life_up > 0) assets().fonts.rpg.printC(graphics.back(), xbase + 105, 270, "LIFE UP");
++		if (life_up > 0) assets().fonts.small_rpg.printScreen(graphics.back(), xbase + 105, 270, text(Key::results_life), Font::Align::Center);
+ 
+ 		auto line = [&](int y, const char* label, int value) {
+-			assets().fonts.rpg.print(graphics.back(), xbase, y, label);
+-			fnt->printR(graphics.back(), xbase + 210, y, std::to_string(value).c_str());
++			assets().fonts.small_rpg.printScreen(graphics.back(), xbase, y, label);
++			fnt->printScreen(graphics.back(), xbase + 210, y, std::to_string(value), Font::Align::Right);
+ 		};
+-		if (perfect > 0) line(180, "PERFECT", c_perfect);
+-		if (obj > 0) line(200, "Objective", c_obj);
+-		line(220, "Casualties", c_killed);
+-		assets().fonts.rpg.printR(graphics.back(), xbase + 220, 220, "%");
+-		if (timer > 0) line(240, "Time left", c_time);
+-		line(300, "BONUS", total_bonus);
+-		line(320, "SCORE", total);
++		if (perfect > 0) line(180, text(Key::results_perfect), c_perfect);
++		if (obj > 0) line(200, text(Key::results_objective), c_obj);
++		line(220, text(Key::results_casualties), c_killed);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xbase + 220, 220, "%", Font::Align::Right);
++		if (timer > 0) line(240, text(Key::results_time_left), c_time);
++		line(300, text(Key::results_bonus), total_bonus);
++		line(320, text(Key::results_score), total);
+ 
+ 		if (total / 500000 > player->mod_life) {
+ 			player->mod_life = total / 500000;
+@@ -81,82 +87,70 @@
+ 		}
+ 	}
+ };
+-Task<> getName(Player* hero, int player_num) {
+-	const std::string title = "PLAYER " + std::to_string(player_num) + " GOT A HIGH SCORE!";
++Task<> getName(Player* hero) {
+ 	std::string name;
++	const auto draw = [&](int x) {
++		const auto previous = PspView::layer();
++		PspView::select(PspView::Layer::Menu);
++		graphics.StartInterfaceFrame();
++		auto* back = graphics.back();
++		assets().pics.inter.pic("title")->PasteTo(back, 0, 0);
++		graphics.BeginInterfaceGe();
++		auto& fonts = assets().fonts;
++		constexpr auto center = Font::Align::Center;
++		fonts.small_menu.printScreen(back, 320 - x, 159, text(Key::record_title), center);
++		fonts.small_rpg.printScreen(back, 320 + x, 209, text(Key::record_message), center);
++		fonts.small_rpg.printScreen(back, 320 + x, 249, text(Key::record_prompt), center);
++		if (!name.empty()) fonts.small_menu.printScreen(back, 320, 288 + x, name, center);
++		PspView::select(previous);
++		graphics.Flip();
++	};
++
++	int x = 640;
++	while (!in.quitRequested() && x > 0) {
++		x -= 20;
++		draw(x);
++		if (x > 0) co_await nextFrame();
++	}
++
++	// START from the previous screen cannot confirm this freshly presented frame.
++	co_await nextFrame();
++	while (!in.quitRequested() && !in.pressedCode(SDLK_ESCAPE)) co_await nextFrame();
++	while (!in.quitRequested() && in.scanCode(SDLK_ESCAPE)) co_await nextFrame();
++
++	bool native = false;
++	bool accepted = false;
++	if (!in.quitRequested()) co_await readHighScoreName(name, native, accepted);
+ 	int key = -1;
+-	int x = 640;
+-
+-	while (!in.quitRequested() && x >= 40) {
+-		x -= 20;
+-
+-		assets().pics.inter.pic("title")->PasteTo(graphics.back(), 0, 0);
+-
+-		assets().fonts.menu.printC(graphics.back(), 320 - x, 160, title);
+-		assets().fonts.menu.printC(graphics.back(), 320 + x, 210, "PLEASE ENTER YOUR NAME :");
+-
+-		graphics.Flip();
+-
+-		co_await nextFrame();
+-	}
+-
+-	co_await in.waitClean();
+-	bool native = false;
+-	if (!in.quitRequested()) co_await readHighScoreName(name, native);
+ 	while (!native && !in.quitRequested() && key != SDLK_RETURN) {
+ 		co_await in.waitClean();
+ 		key = co_await in.waitKey();
+ 		if (in.scanKey(SDLK_RETURN)) key = SDLK_RETURN;
+ 
+ 		std::string key_tmp = keyToString(key, settings().lang == LANG_FR);
+-
+ 		if (key == SDLK_SPACE && name.size() < 19) name += ' ';
+-		if (key == SDLK_BACKSPACE && !name.empty()) {
+-			name.pop_back();
+-		} else if (key_tmp.size() == 1 && name.size() < 19) {
+-			name += key_tmp[0];
+-		}
+-
+-		assets().pics.inter.pic("title")->PasteTo(graphics.back(), 0, 0);
+-		assets().fonts.menu.printC(graphics.back(), 320 - x, 160, title);
+-		assets().fonts.menu.printC(graphics.back(), 320 + x, 210, "PLEASE ENTER YOUR NAME :");
+-		assets().fonts.menu.printC(graphics.back(), 320, 260, name);
+-		graphics.Flip();
+-
++		if (key == SDLK_BACKSPACE && !name.empty()) name.pop_back();
++		else if (key_tmp.size() == 1 && name.size() < 19) name += key_tmp[0];
++		draw(0);
+ 		co_await nextFrame();
+ 	}
+ 
+ 	while (!in.quitRequested() && x < 640) {
+ 		x += 20;
+-
+-		assets().pics.inter.pic("title")->PasteTo(graphics.back(), 0, 0);
+-
+-		assets().fonts.menu.printC(graphics.back(), 320 - x, 160, title);
+-		assets().fonts.menu.printC(graphics.back(), 320 + x, 210, "PLEASE ENTER YOUR NAME :");
+-		assets().fonts.menu.printC(graphics.back(), 320, 260 + x, name);
+-
+-		graphics.Flip();
+-
+-		co_await nextFrame();
+-	}
+-
++		draw(x);
++		co_await nextFrame();
++	}
++
++	if (in.quitRequested() || (native && !accepted)) co_return;
+ 	hiScores().add(hero->getScore(), name);
+-	App::current().save();
+-}
+-
+-Task<> showMainScreen() {
+-	Chrono t;
+-
+-	while (!in.anyKeyPressed() && !in.quitRequested() && t.elapsed() <= 5000) {
+-		assets().pics.inter.pic("title")->PasteTo(graphics.back(), 0, 0);
+-		graphics.Flip();
+-
+-		co_await nextFrame();
+-	}
+-}
++	App::current().autosaveProfile();
++}
++
+ }  // namespace
+ 
+-Task<> Game::showPE(bool bonus, bool bonus_failed) {
++Task<> Game::showPE(bool bonus, bool bonus_failed, bool final) {
++	const auto previousLayer = PspView::layer();
++	PspView::select(PspView::Layer::Overlay);
+ 	PlayerTotals totals[2];
+ 	totals[0].player = player1.get();
+ 	totals[1].player = player2.get();
+@@ -194,7 +188,7 @@
+ 
+ 	for (auto& t : totals) {
+ 		if (t.calc == 4) continue;
+-		t.fnt = t.player->id_ball == ID_BLIP ? &assets().fonts.score_blip : &assets().fonts.score_blop;
++		t.fnt = t.player->id_ball == ID_BLIP ? &assets().fonts.small_score_blip : &assets().fonts.small_score_blop;
+ 		if (session().enemies_created > 0) t.killed = (100 * t.player->getKilled()) / session().enemies_created;
+ 		if (!bonus || (level().rules.flags[FLAG_TIMER] > 0 && !players_dead)) t.obj = 50000;
+ 		if (t.obj > 0 && t.player->perfect) t.perfect = 50000;
+@@ -203,24 +197,18 @@
+ 	}
+ 	if (bonus_failed) level().rules.flags[FLAG_TIMER] = 0;
+ 
+-	int tally_tick = 0;
+-
+-	// Runs at least once so the screen shows even when no player is left to tally
++	// Advance every displayed step, as in the original held-button mode.
+ 	do {
+ 		if (checkDebugLevelJump()) break;
+-		tally_tick += 1;
+-		tally_tick %= 3;
+-
+-		if (in.anyKeyPressed()) tally_tick = 0;
+-
+-		if (tally_tick == 0) {
+-			for (auto& t : totals) t.step(level().rules.flags[FLAG_TIMER]);
+-		}
+-
++		for (auto& t : totals) t.step(level().rules.flags[FLAG_TIMER]);
++
++		PspScreenPerf::begin(final ? PspScreenPerf::Scene::FinalResults : PspScreenPerf::Scene::Results);
+ 		restoreBackdrop();
+ 		halfTone(back, &r);
+-
+-		assets().fonts.cool.printC(graphics.back(), 320, 120, bonus_failed ? "BONUS STAGE FAILED!" : "LEVEL COMPLETE!");
++		graphics.BeginInterfaceGe();
++
++		assets().fonts.small_cool.printScreen(graphics.back(), 320, 120,
++		                        bonus_failed ? text(Key::results_failed) : text(Key::results_complete), Font::Align::Center);
+ 
+ 		for (auto& t : totals) {
+ 			if (t.fnt) t.draw(level().rules.flags[FLAG_TIMER]);
+@@ -244,14 +232,15 @@
+ 	restoreBackdrop();
+ 	debug << "PSP results finished\n";
+ 	PspAssets::checkpoint("results.end");
+-}
+-
+-void Game::drawLoading() { assets().fonts.cool.printC(graphics.back(), 320, 205, "LOADING"); }
++	PspView::select(previousLayer);
++}
++
++void Game::drawLoading() { graphics.DrawProfileNotice(text(Key::loading_title), false); }
+ 
+ Task<> Game::getHiscore() {
+-	if (player1 != nullptr && hiScores().isGood(player1->getScore())) co_await getName(player1.get(), 1);
+-
+-	if (player2 != nullptr && hiScores().isGood(player2->getScore())) co_await getName(player2.get(), 2);
++	if (player1 != nullptr && hiScores().isGood(player1->getScore())) co_await getName(player1.get());
++
++	if (player2 != nullptr && hiScores().isGood(player2->getScore())) co_await getName(player2.get());
+ }
+ 
+ Task<> Game::showGameOver() {
+@@ -275,14 +264,17 @@
+ 
+ 	Chrono scores_timer;
+ 	while (!in.quitRequested() && !in.anyKeyPressed() && (scores_timer.elapsed() <= 10000)) {
++		PspScreenPerf::begin(PspScreenPerf::Scene::HighScores);
++		graphics.StartInterfaceFrame();
+ 		assets().pics.inter.pic("title")->PasteTo(graphics.back(), 0, 0);
++		graphics.BeginInterfaceGe();
+ 
+ 		for (int i = 0; i < HS_NB_SCORES; i++) {
+ 			if (x[i] > 0) x[i] -= 20;
+ 
+-			assets().fonts.cool.printR(graphics.back(), 300 - x[i], 160 + 30 * i, std::to_string(hiScores().getScore(i)).c_str());
+-
+-			assets().fonts.cool.print(graphics.back(), 320 + x[i], 160 + 30 * i, hiScores().getName(i));
++			assets().fonts.small_cool.printScreen(graphics.back(), 300 - x[i], 160 + 30 * i, std::to_string(hiScores().getScore(i)), Font::Align::Right);
++
++			assets().fonts.small_cool.printScreen(graphics.back(), 320 + x[i], 160 + 30 * i, hiScores().getName(i));
+ 		}
+ 
+ 		graphics.Flip();
+@@ -290,14 +282,17 @@
+ 	}
+ 
+ 	while (!in.quitRequested() && x[HS_NB_SCORES - 1] < 350) {
++		PspScreenPerf::begin(PspScreenPerf::Scene::HighScores);
++		graphics.StartInterfaceFrame();
+ 		assets().pics.inter.pic("title")->PasteTo(graphics.back(), 0, 0);
++		graphics.BeginInterfaceGe();
+ 
+ 		for (int i = 0; i < HS_NB_SCORES; i++) {
+ 			if (i == 0 || x[i - 1] >= 160) x[i] += 20;
+ 
+-			assets().fonts.cool.printR(graphics.back(), 300 - x[i], 160 + 30 * i, std::to_string(hiScores().getScore(i)).c_str());
+-
+-			assets().fonts.cool.print(graphics.back(), 320 + x[i], 160 + 30 * i, hiScores().getName(i));
++			assets().fonts.small_cool.printScreen(graphics.back(), 300 - x[i], 160 + 30 * i, std::to_string(hiScores().getScore(i)), Font::Align::Right);
++
++			assets().fonts.small_cool.printScreen(graphics.back(), 320 + x[i], 160 + 30 * i, hiScores().getName(i));
+ 		}
+ 
+ 		graphics.Flip();
+@@ -308,86 +303,126 @@
+ }
+ 
+ Task<> Game::go() {
++	auto& app = App::current();
++	if (app.needsLanguageChoice()) {
++		debug << "PSP first language selection\n";
++		int language = settings().lang;
++		co_await in.waitClean();
++		while (!in.quitRequested()) {
++			if (in.pressedCode(PSP_MENU_CONFIRM)) {
++				app.finishLanguageChoice(language);
++				break;
++			}
++			if (in.pressedKey(SDLK_UP) || in.pressedKey(SDLK_LEFT)) language = LANG_UK;
++			if (in.pressedKey(SDLK_DOWN) || in.pressedKey(SDLK_RIGHT)) language = LANG_IT;
++
++			graphics.StartInterfaceFrame();
++			auto* back = graphics.back();
++			back->FillRect(nullptr, 0xff000000);
++			PspView::select(PspView::Layer::Menu);
++			graphics.BeginInterfaceGe();
++			auto& fonts = assets().fonts;
++			fonts.small_menu.printScreen(back, 320, 145, PspLocale::text(Key::language_first_title, language), Font::Align::Center);
++			for (int choice : {LANG_UK, LANG_IT}) {
++				auto& font = choice == language ? fonts.small_menus : fonts.small_menu;
++				font.printScreen(back, 320, choice == LANG_UK ? 222 : 258,
++				                 PspLocale::languageName(choice), Font::Align::Center);
++			}
++			graphics.Flip();
++			co_await nextFrame();
++		}
++		co_await in.waitClean();
++	}
++	if (in.quitRequested()) co_return;
++	if (!LoadTitleAssets() || !assets().pics.inter.loadGFX("inter.gfx"))
++		pspFatal("Cannot load interface.");
++	if (!assets().pics.controls.loadGFX("psp_controls.gfx"))
++		pspFatal("Cannot load PSP controls glyphs.");
++	logPspMemory("interface loaded");
++
+ 	TitleScreen menu;
+ 	int r;
+ 
+ 	{
+ 		graphics.back()->FillRect(nullptr, 0);
+-		assets().fonts.cool.printC(graphics.back(), 320, 240, "PLEASE WAIT");
+ 		graphics.Flip();
+ 	}
+ 
+-	{
+-		CINEPlayer cine;
+-		cine.loadPBK("intro.gfx");
+-		assets().music.interl.play(0);
+-		debug << "PSP intro animation\n";
+-		co_await cine.playScene("intro.cin", graphics.back(), true);
+-	}
+-	logPspMemory("after intro");
++	bool firstIntro = true;
++	while (!in.quitRequested()) {
++		{
++			CINEPlayer cine;
++			cine.loadPBK("intro.gfx");
++			if (firstIntro) assets().music.interl.play(0);
++			debug << "PSP intro animation\n";
++			co_await cine.playScene("intro.cin", graphics.back(), true);
++		}
++		if (in.quitRequested()) co_return;
++		logPspMemory("after intro");
++		firstIntro = false;
++		PspView::select(PspView::Layer::Menu);
++		graphics.StartInterfaceFrame();
++		auto* back = graphics.back();
++		assets().pics.inter.pic("title")->PasteTo(back, 0, 0);
++		graphics.BeginInterfaceGe();
++		assets().fonts.small_menu.printScreen(back, 320, 228,
++			settings().lang == LANG_IT ? "PREMI IL TASTO START" : "PRESS START", Font::Align::Center);
++		graphics.Flip();
++		debug << "PSP press START ready\n";
++
++		Chrono idle;
++		// A fresh sample prevents the START used to skip the intro from opening the menu.
++		co_await nextFrame();
++		while (!in.quitRequested() && !in.pressedCode(SDLK_ESCAPE)) {
++			if (in.anyKeyPressed() || in.mouseMoved()) idle.Reset();
++			if (idle.elapsed() >= 10000) break;
++			co_await nextFrame();
++		}
++		if (in.pressedCode(SDLK_ESCAPE)) break;
++	}
++	if (in.quitRequested()) co_return;
+ 
+ 	debug << "Title menu\n";
++	auto notice = app.startupProfileNotice();
++	PspScreenPerf::begin(PspScreenPerf::Scene::MainMenu);
++	graphics.StartInterfaceFrame();
++	assets().pics.inter.pic("title")->PasteTo(graphics.back(), 0, 0);
++	menu.draw(graphics.back(), notice);
++	graphics.Flip();
++	Chrono noticeShown;
++	if (!notice.empty()) debug << "PSP profile notice presented: " << notice << '\n';
++
++	bool redraw_title = false;
+ 	bool returning_to_title = false;
+-	bool redraw_title = true;
+-	co_await in.waitClean();
+-
+-	Chrono diff_start;
++	co_await nextFrame();
+ 
+ 	do {
+ 		r = RET_CONTINUE;
+ 
+ 		while (!r && !in.quitRequested()) {
+-			if (in.anyKeyPressed() || in.mouseMoved()) {
++			if (in.anyKeyPressed() || in.mouseMoved()) redraw_title = true;
++
++			r = menu.update();
++			if (!notice.empty() && (noticeShown.elapsed() >= 1500 || r || !menu.isMainMenu())) {
++				debug << "PSP startup profile notice cleared elapsed_ms=" << noticeShown.elapsed() << '\n';
++				notice = {};
+ 				redraw_title = true;
+-				diff_start.Reset();
+ 			}
+-
+-			if (diff_start.elapsed() >= 10000 && !menu.guideVisible()) {
+-				switch (attract_step_) {
+-					case 0:
+-					case 2:
+-					case 4:
+-					case 6:
+-						co_await showMainScreen();
+-						break;
+-
+-					case 1:
+-						co_await showHighScores();
+-						break;
+-
+-					case 5:
+-						co_await showCredits();
+-						break;
+-
+-					case 3:
+-					case 7: {
+-						CINEPlayer cine;
+-						cine.loadPBK("intro.gfx");
+-						co_await cine.playScene("intro.cin", graphics.back(), true);
+-						break;
+-					}
++			if (redraw_title && !r) {
++				if (!menu.guideVisible()) {
++					PspScreenPerf::begin(menu.isMainMenu() ? PspScreenPerf::Scene::MainMenu : PspScreenPerf::Scene::Options);
++					graphics.StartInterfaceFrame();
++					assets().pics.inter.pic("title")->PasteTo(graphics.back(), 0, 0);
+ 				}
+-
+-				attract_step_ = (attract_step_ + 1) % 8;
+-				redraw_title = true;
+-
+-				if (in.anyKeyPressed()) {
+-					diff_start.Reset();
+-					co_await in.waitClean();
++				menu.draw(graphics.back(), notice);
++				graphics.Flip();
++				redraw_title = false;
++				if (returning_to_title) {
++					logPspMemory("title restored");
++					App::current().autosavePauseOptions();
++					returning_to_title = false;
+ 				}
+-			} else {
+-				r = menu.update();
+-				if (redraw_title) {
+-					if (!menu.guideVisible()) assets().pics.inter.pic("title")->PasteTo(graphics.back(), 0, 0);
+-					menu.draw(graphics.back());
+-					graphics.Flip();
+-					redraw_title = false;
+-					if (returning_to_title) {
+-						logPspMemory("title restored");
+-						returning_to_title = false;
+-					}
+-				} else SDL_Delay(8);
+-			}
++			} else if (!r) SDL_Delay(8);
+ 
+ 			co_await nextFrame();
+ 		}
+@@ -397,7 +432,6 @@
+ 			// The confirming key would end the table at once
+ 			co_await in.waitClean();
+ 			co_await showHighScores();
+-			diff_start.Reset();
+ 		} else if (r == RET_START_GAME) {
+ 			// Keep the original join flow available for a future multiplayer launch.
+ 			constexpr bool directPspSinglePlayer = true;
+@@ -417,7 +451,6 @@
+ 				}
+ 
+ 				if (joined != JoinScreen::Output::Start) {
+-					diff_start.Reset();
+ 					continue;
+ 				}
+ 				players = join.players();
+@@ -430,6 +463,7 @@
+ 
+ 				auto selected = CharacterSelection::Output::Continue;
+ 				while (selected == CharacterSelection::Output::Continue && !in.quitRequested()) {
++					PspScreenPerf::begin(PspScreenPerf::Scene::Selection);
+ 					selected = select.update();
+ 					graphics.SetDirectSelection(true);
+ 					{
+@@ -459,7 +493,6 @@
+ 				}
+ 			}
+ 
+-			diff_start.Reset();
+ 		}
+ 
+ 		co_await nextFrame();
+@@ -472,7 +505,7 @@
+ void Game::showBriefing(const char* fn) {
+ 	briefing = pbk_briefing.loadGFX(fn) && pbk_briefing.pic("briefing");
+ 	debug << "PSP briefing " << fn << (briefing ? " ready at 480x257\n" : " unavailable\n");
+-	drawBriefing("Loading");
++	drawBriefing(text(Key::briefing_loading));
+ }
+ 
+ void Game::drawBriefing(const char* message) {
+@@ -482,7 +515,21 @@
+ 	if (briefing) pbk_briefing.pic("briefing")->PasteTo(back, 0, 0);
+ 
+ 	PspView::select(PspView::Layer::BriefingText);
+-	assets().fonts.rpg.printC(back, 320, 0, message);
++	auto& font = assets().fonts.rpg;
++	if (message) {
++		font.printC(back, 320, 0, message);
++	} else {
++		const auto* cross = assets().pics.controls.pic("cross");
++		const std::string_view first = text(Key::briefing_press), last = text(Key::briefing_continue);
++		const int gap = font.width(" ");
++		const int iconWidth = cross->xSize();
++		const int x = 320 - (font.width(first) + font.width(last) + 2 * gap + (iconWidth * 4 + 2) / 3) / 2;
++		font.print(back, x, 0, first);
++		const int iconX = PspView::map({x + font.width(first) + gap, 0, 0, 0}).x;
++		font.print(back, x + font.width(first) + 2 * gap + (iconWidth * 4 + 2) / 3, 0, last);
++		PspView::select(PspView::Layer::Briefing);
++		cross->PasteTo(back, iconX, 258);
++	}
+ 	graphics.Flip();
+ }
+ 
+@@ -503,7 +550,7 @@
+ 
+ 	if (theEnd) {
+ 		xcred = 510;
+-		pbk_cred.loadGFX("credits.gfx");
++		if (!pbk_cred.loadGFX("small_credits.gfx")) pspFatal("Cannot load credit illustrations.");
+ 	}
+ 
+ 	update_regulator_.Skip();
+@@ -517,186 +564,186 @@
+ 			}
+ 		}
+ 
+-		{
+-			Rect r;
+-
+-			r.left = 0;
+-			r.right = 640;
+-			r.top = 0;
+-			r.bottom = 480;
+-
+-			graphics.back()->FillRect(&r, 0);
+-		}
+-
++		PspScreenPerf::begin(PspScreenPerf::Scene::Credits);
++		graphics.back()->FillRect(nullptr, 0);
+ 		if (theEnd) {
+-			pbk_cred.anim("pages")[npage]->PasteTo(graphics.back(), 0, 0);
++			const auto previous = PspView::layer();
++			PspView::select(PspView::Layer::FilteredUi);
++			graphics.BeginInterfaceGe();
++			const auto* page = pbk_cred.anim("pages")[npage];
++			constexpr int height = 272;
++			const int width = (page->xSize() * height + page->ySize() / 2) / page->ySize();
++			page->BlitSized(graphics.back(), {0, 0, width, height});
++			PspView::select(previous);
+ 		} else {
+ 			assets().pics.inter.pic("title")->BlitTo(graphics.back(), 0, 0);
+-		}
+-
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y + LINE_GAP, "Credits");
++			graphics.BeginInterfaceGe();
++		}
++
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y + LINE_GAP, "Credits", Font::Align::Center);
+ 
+ 		int y1 = y + LINE_GAP + SECTION_GAP;
+ 
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y1, "CODE");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y1 + TITLE_GAP + LINE_GAP * 0, "Benjamin Karaban");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y1 + TITLE_GAP + LINE_GAP * 1, "Sylvain Bugat");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y1 + TITLE_GAP + LINE_GAP * 3, "2019 REVAMP");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y1 + TITLE_GAP + LINE_GAP * 4, "Guillaume Sanchez");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y1 + TITLE_GAP + LINE_GAP * 6, "Web port");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y1 + TITLE_GAP + LINE_GAP * 7, "Adam Kecskes");
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y1, "CODE", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y1 + TITLE_GAP + LINE_GAP * 0, "Benjamin Karaban", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y1 + TITLE_GAP + LINE_GAP * 1, "Sylvain Bugat", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y1 + TITLE_GAP + LINE_GAP * 3, "2019 REVAMP", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y1 + TITLE_GAP + LINE_GAP * 4, "Guillaume Sanchez", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y1 + TITLE_GAP + LINE_GAP * 6, "Web port", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y1 + TITLE_GAP + LINE_GAP * 7, "Adam Kecskes", Font::Align::Center);
+ 
+ 		int y2 = y1 + 4 * LINE_GAP + SECTION_GAP + TITLE_GAP;
+ 
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y2, "MUSIC AND SOUND");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y2 + LINE_GAP, "DESIGN");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y2 + TITLE_GAP + LINE_GAP, "Gerard Kelly");
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y2, "MUSIC AND SOUND", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y2 + LINE_GAP, "DESIGN", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y2 + TITLE_GAP + LINE_GAP, "Gerard Kelly", Font::Align::Center);
+ 
+ 		int y3 = y2 + 2 * LINE_GAP + SECTION_GAP + TITLE_GAP;
+ 
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y3, "ADDITIONAL MUSIC");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y3 + TITLE_GAP + 0 * LINE_GAP, "El Mobo");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y3 + TITLE_GAP + 1 * LINE_GAP, "Rik Ede");
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y3, "ADDITIONAL MUSIC", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y3 + TITLE_GAP + 0 * LINE_GAP, "El Mobo", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y3 + TITLE_GAP + 1 * LINE_GAP, "Rik Ede", Font::Align::Center);
+ 
+ 		int y4 = y3 + 2 * LINE_GAP + SECTION_GAP + TITLE_GAP;
+ 
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y4, "ARTWORK");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y4 + TITLE_GAP + LINE_GAP * 0, "Laurent Schneider");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y4 + TITLE_GAP + LINE_GAP * 1, "Jérémie Comarmond");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y4 + TITLE_GAP + LINE_GAP * 2, "Jérôme Karaban");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y4 + TITLE_GAP + LINE_GAP * 3, "Didier Colin");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y4 + TITLE_GAP + LINE_GAP * 4, "Sylvain Bugat");
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y4, "ARTWORK", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y4 + TITLE_GAP + LINE_GAP * 0, "Laurent Schneider", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y4 + TITLE_GAP + LINE_GAP * 1, "Jérémie Comarmond", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y4 + TITLE_GAP + LINE_GAP * 2, "Jérôme Karaban", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y4 + TITLE_GAP + LINE_GAP * 3, "Didier Colin", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y4 + TITLE_GAP + LINE_GAP * 4, "Sylvain Bugat", Font::Align::Center);
+ 
+ 		int y5 = y4 + 5 * LINE_GAP + SECTION_GAP + TITLE_GAP;
+ 
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y5, "ADDITIONAL SOUND");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y5 + LINE_GAP, "AND VOCAL EFFECTS");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y5 + TITLE_GAP + 1 * LINE_GAP, "Eric Khodja");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y5 + TITLE_GAP + 2 * LINE_GAP, "Jérôme Karaban");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y5 + TITLE_GAP + 3 * LINE_GAP, "Benjamin Karaban");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y5 + TITLE_GAP + 4 * LINE_GAP, "Vincent Lagarrigue");
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y5, "ADDITIONAL SOUND", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y5 + LINE_GAP, "AND VOCAL EFFECTS", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y5 + TITLE_GAP + 1 * LINE_GAP, "Eric Khodja", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y5 + TITLE_GAP + 2 * LINE_GAP, "Jérôme Karaban", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y5 + TITLE_GAP + 3 * LINE_GAP, "Benjamin Karaban", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y5 + TITLE_GAP + 4 * LINE_GAP, "Vincent Lagarrigue", Font::Align::Center);
+ 
+ 		int y6 = y5 + 5 * LINE_GAP + SECTION_GAP + TITLE_GAP;
+ 
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y6, "STORYLINE");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y6 + TITLE_GAP + 0 * LINE_GAP, "Benjamin Karaban");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y6 + TITLE_GAP + 1 * LINE_GAP, "Eric Khodja");
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y6, "STORYLINE", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y6 + TITLE_GAP + 0 * LINE_GAP, "Benjamin Karaban", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y6 + TITLE_GAP + 1 * LINE_GAP, "Eric Khodja", Font::Align::Center);
+ 
+ 		int y7 = y6 + 2 * LINE_GAP + SECTION_GAP + TITLE_GAP;
+ 
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y7, "ORIGINAL CONCEPT");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y7 + TITLE_GAP + 0 * LINE_GAP, "Laurent Schneider");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y7 + TITLE_GAP + 1 * LINE_GAP, "Jérémie Comarmond");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y7 + TITLE_GAP + 2 * LINE_GAP, "Didier Colin");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y7 + TITLE_GAP + 3 * LINE_GAP, "Sylvain Bugat");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y7 + TITLE_GAP + 4 * LINE_GAP, "Benjamin Karaban");
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y7, "ORIGINAL CONCEPT", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y7 + TITLE_GAP + 0 * LINE_GAP, "Laurent Schneider", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y7 + TITLE_GAP + 1 * LINE_GAP, "Jérémie Comarmond", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y7 + TITLE_GAP + 2 * LINE_GAP, "Didier Colin", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y7 + TITLE_GAP + 3 * LINE_GAP, "Sylvain Bugat", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y7 + TITLE_GAP + 4 * LINE_GAP, "Benjamin Karaban", Font::Align::Center);
+ 
+ 		int y8 = y7 + 5 * LINE_GAP + SECTION_GAP + TITLE_GAP;
+ 
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y8, "BETA TEST");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y8 + TITLE_GAP + 0 * LINE_GAP, "Jérémie Khodja");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y8 + TITLE_GAP + 1 * LINE_GAP, "Julien Areas");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y8 + TITLE_GAP + 2 * LINE_GAP, "Carlos Sédille");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y8 + TITLE_GAP + 3 * LINE_GAP, "Juliette Karaban");
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y8, "BETA TEST", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y8 + TITLE_GAP + 0 * LINE_GAP, "Jérémie Khodja", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y8 + TITLE_GAP + 1 * LINE_GAP, "Julien Areas", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y8 + TITLE_GAP + 2 * LINE_GAP, "Carlos Sédille", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y8 + TITLE_GAP + 3 * LINE_GAP, "Juliette Karaban", Font::Align::Center);
+ 
+ 		int y9 = y8 + 4 * LINE_GAP + SECTION_GAP + TITLE_GAP;
+ 		int y10 = y9;
+ 		int y11 = y10;
+ 
+ 		if (theEnd) {
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y9, "THANKS TO");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y9 + TITLE_GAP + 0 * LINE_GAP, "Arnaud Dubois");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y9 + TITLE_GAP + 1 * LINE_GAP, "Carole Schmitt");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y9 + TITLE_GAP + 2 * LINE_GAP, "Aasterion staff");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y9 + TITLE_GAP + 3 * LINE_GAP, "Aurore Anger");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y9 + TITLE_GAP + 4 * LINE_GAP, "Cécile Baudoncourt");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y9 + TITLE_GAP + 5 * LINE_GAP, "Nicolas Clément");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y9 + TITLE_GAP + 6 * LINE_GAP, "Nathalie Morin");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y9 + TITLE_GAP + 7 * LINE_GAP, "Florent and Thomas");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y9 + TITLE_GAP + 8 * LINE_GAP, "Bruno Singer");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y9 + TITLE_GAP + 9 * LINE_GAP, "Francois Deschamps");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y9 + TITLE_GAP + 10 * LINE_GAP, "Colin Auger");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y9 + TITLE_GAP + 11 * LINE_GAP, "TP122 students");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y9 + TITLE_GAP + 12 * LINE_GAP, "Jeff");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y9 + TITLE_GAP + 13 * LINE_GAP, "Flavy");
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y9, "THANKS TO", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y9 + TITLE_GAP + 0 * LINE_GAP, "Arnaud Dubois", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y9 + TITLE_GAP + 1 * LINE_GAP, "Carole Schmitt", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y9 + TITLE_GAP + 2 * LINE_GAP, "Aasterion staff", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y9 + TITLE_GAP + 3 * LINE_GAP, "Aurore Anger", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y9 + TITLE_GAP + 4 * LINE_GAP, "Cécile Baudoncourt", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y9 + TITLE_GAP + 5 * LINE_GAP, "Nicolas Clément", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y9 + TITLE_GAP + 6 * LINE_GAP, "Nathalie Morin", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y9 + TITLE_GAP + 7 * LINE_GAP, "Florent and Thomas", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y9 + TITLE_GAP + 8 * LINE_GAP, "Bruno Singer", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y9 + TITLE_GAP + 9 * LINE_GAP, "Francois Deschamps", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y9 + TITLE_GAP + 10 * LINE_GAP, "Colin Auger", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y9 + TITLE_GAP + 11 * LINE_GAP, "TP122 students", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y9 + TITLE_GAP + 12 * LINE_GAP, "Jeff", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y9 + TITLE_GAP + 13 * LINE_GAP, "Flavy", Font::Align::Center);
+ 
+ 			y10 = y9 + 14 * LINE_GAP + SECTION_GAP + TITLE_GAP;
+ 
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10, "SPECIAL THANKS TO");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 0 * LINE_GAP, "La Guinguette Pirate");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 1 * LINE_GAP, "TiPunch power!");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 3 * LINE_GAP, "La Pirogue");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 4 * LINE_GAP, "I love you Séverine!");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 6 * LINE_GAP, "Le Montbauron");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 7 * LINE_GAP, "mind the 8 ball!");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 9 * LINE_GAP, "La Fleche d'Or");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 10 * LINE_GAP, "avoid the toilets!");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 12 * LINE_GAP, "Hippochine Restaurant");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 13 * LINE_GAP, "great music!");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 15 * LINE_GAP, "Vitigno Pizzeria");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 16 * LINE_GAP, "pizza! good!");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 18 * LINE_GAP, "Max Linder Theatre");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 19 * LINE_GAP, "THX rules!");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 21 * LINE_GAP, "UNEF");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 22 * LINE_GAP, "cheap beer 4 all!");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 24 * LINE_GAP, "Hayao Myazaki");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 25 * LINE_GAP, "Totoro! To-to-ro!");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 27 * LINE_GAP, "Kevin Smith");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 28 * LINE_GAP, "thirty seven?");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 30 * LINE_GAP, "Peter Jackson");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 31 * LINE_GAP, "Bad Taste rules!");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 33 * LINE_GAP, "Monty Python");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 34 * LINE_GAP, "behind the rabbit?");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 36 * LINE_GAP, "John Boorman");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 37 * LINE_GAP, "Zardoz has spoken!");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 39 * LINE_GAP, "Luc Besson");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 40 * LINE_GAP, "nah... just kidding!");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 42 * LINE_GAP, "Christopher Lambert");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 43 * LINE_GAP, "watch your back!");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 45 * LINE_GAP, "Jeremy Irons");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 46 * LINE_GAP, "lord Profion!");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 48 * LINE_GAP, "Wayne Scott");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 49 * LINE_GAP, "Rambo! Rambo!");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 51 * LINE_GAP, "Les Joyeux Urbains");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 52 * LINE_GAP, "va chez ta mère!");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 54 * LINE_GAP, "Toss");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 55 * LINE_GAP, "da! da! da!");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 57 * LINE_GAP, "Le cassoulet");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 58 * LINE_GAP, "best served at 4 AM");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 60 * LINE_GAP, "Gamedev.net");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 61 * LINE_GAP, "DirectX vs hamsters");
+-
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 64 * LINE_GAP, "THANK");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 65 * LINE_GAP, "YOU");
+-			assets().fonts.rpg.printC(graphics.back(), xcred, y10 + TITLE_GAP + 66 * LINE_GAP, "FOR PLAYING");
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10, "SPECIAL THANKS TO", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 0 * LINE_GAP, "La Guinguette Pirate", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 1 * LINE_GAP, "TiPunch power!", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 3 * LINE_GAP, "La Pirogue", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 4 * LINE_GAP, "I love you Séverine!", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 6 * LINE_GAP, "Le Montbauron", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 7 * LINE_GAP, "mind the 8 ball!", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 9 * LINE_GAP, "La Fleche d'Or", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 10 * LINE_GAP, "avoid the toilets!", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 12 * LINE_GAP, "Hippochine Restaurant", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 13 * LINE_GAP, "great music!", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 15 * LINE_GAP, "Vitigno Pizzeria", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 16 * LINE_GAP, "pizza! good!", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 18 * LINE_GAP, "Max Linder Theatre", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 19 * LINE_GAP, "THX rules!", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 21 * LINE_GAP, "UNEF", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 22 * LINE_GAP, "cheap beer 4 all!", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 24 * LINE_GAP, "Hayao Myazaki", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 25 * LINE_GAP, "Totoro! To-to-ro!", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 27 * LINE_GAP, "Kevin Smith", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 28 * LINE_GAP, "thirty seven?", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 30 * LINE_GAP, "Peter Jackson", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 31 * LINE_GAP, "Bad Taste rules!", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 33 * LINE_GAP, "Monty Python", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 34 * LINE_GAP, "behind the rabbit?", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 36 * LINE_GAP, "John Boorman", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 37 * LINE_GAP, "Zardoz has spoken!", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 39 * LINE_GAP, "Luc Besson", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 40 * LINE_GAP, "nah... just kidding!", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 42 * LINE_GAP, "Christopher Lambert", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 43 * LINE_GAP, "watch your back!", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 45 * LINE_GAP, "Jeremy Irons", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 46 * LINE_GAP, "lord Profion!", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 48 * LINE_GAP, "Wayne Scott", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 49 * LINE_GAP, "Rambo! Rambo!", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 51 * LINE_GAP, "Les Joyeux Urbains", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 52 * LINE_GAP, "va chez ta mère!", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 54 * LINE_GAP, "Toss", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 55 * LINE_GAP, "da! da! da!", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 57 * LINE_GAP, "Le cassoulet", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 58 * LINE_GAP, "best served at 4 AM", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 60 * LINE_GAP, "Gamedev.net", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 61 * LINE_GAP, "DirectX vs hamsters", Font::Align::Center);
++
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 64 * LINE_GAP, "THANK", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 65 * LINE_GAP, "YOU", Font::Align::Center);
++			assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y10 + TITLE_GAP + 66 * LINE_GAP, "FOR PLAYING", Font::Align::Center);
+ 
+ 			y11 = y10 + 72 * LINE_GAP + SECTION_GAP + TITLE_GAP;
+ 		}
+ 
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y11, "LOADED Studio");
+-		assets().fonts.rpg.printC(graphics.back(), xcred, y11 + LINE_GAP, "May 2002");
+-
+-		last_y = y11 + 2 * LINE_GAP;
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y11, "LOADED Studio", Font::Align::Center);
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y11 + LINE_GAP, "May 2002", Font::Align::Center);
++
++		assets().fonts.small_rpg.printScreen(graphics.back(), xcred, y11 + 2 * LINE_GAP, "PSP porting Dec 2026", Font::Align::Center);
++		last_y = y11 + 3 * LINE_GAP;
+ 
+ 		if (t.elapsed() >= 12500 && theEnd) {
+ 			npage++;
+--- a/core/hi_scores.cpp
++++ b/core/hi_scores.cpp
+@@ -1,4 +1,5 @@
+ #include <fstream>
++#include <limits>
+ #include "core/hi_scores.h"
+ #include "psp_json.h"
+ 
+@@ -34,7 +35,7 @@
+ 	}
+ }
+ 
+-bool HiScores::save(const char* file) const {
++void HiScores::write(std::ostream& out) const {
+ 	json result;
+ 	result["items"] = json::array();
+ 	for (int i = 0; i < HS_NB_SCORES; i++) {
+@@ -47,33 +48,41 @@
+ 	}
+ 
+ 	// Binary keeps LF on Windows, so saving does not rewrite the tracked file
+-	std::ofstream out(file, std::ios::binary);
+ 	out << result.dump(2) << '\n';
+-
+-	return true;
+ }
+ 
+-bool HiScores::load(const char* file) {
+-	std::ifstream input(file);
+-	if (!input.good()) {
+-		return false;
+-	}
++bool HiScores::read(std::istream& input) {
+ 
+ 	// Checks instead of exceptions, the release web build is compiled without exception support
+ 	json data = json::parse(input, nullptr, false);
+ 	if (!data.is_object() || !data.contains("items") || !data["items"].is_array()) return false;
+ 
++	HiScores candidate;
++	candidate.init();
+ 	int index = 0;
++	int previous = std::numeric_limits<int>::max();
+ 	for (auto& item : data["items"]) {
+ 		if (index >= HS_NB_SCORES) break;
+ 		if (!item.is_object() || !item.contains("name") || !item["name"].is_string() || !item.contains("score") || !item["score"].is_number_integer()) {
+ 			return false;
+ 		}
+ 
+-		names[index] = item["name"].get<std::string>().substr(0, HS_NAME_LENGTH - 1);
+-		scores[index] = item["score"];
++		const auto& value = item["score"];
++		if (value.is_number_unsigned() && value.get<std::uint64_t>() > static_cast<unsigned>(previous))
++			return false;
++		const auto score = value.get<std::int64_t>();
++		if (score < 0 || score > previous) return false;
++		auto name = item["name"].get<std::string>();
++		candidate.names[index] = name.substr(0, HS_NAME_LENGTH - 1);
++		candidate.scores[index] = previous = static_cast<int>(score);
+ 		index++;
+ 	}
+ 
++	if (!index) return false;
++	for (int i = index; i < HS_NB_SCORES; ++i) {
++		candidate.names[i].clear();
++		candidate.scores[i] = 0;
++	}
++	*this = std::move(candidate);
+ 	return true;
+ }
+--- a/core/hi_scores.h
++++ b/core/hi_scores.h
+@@ -1,4 +1,5 @@
+ #pragma once
++#include <iosfwd>
+ 
+ #include <string>
+ #include <string_view>
+@@ -20,6 +21,6 @@
+ 
+ 	void init();
+ 	void add(int scr, const std::string& name);
+-	bool save(const char* file) const;
+-	bool load(const char* file);
++	void write(std::ostream& out) const;
++	bool read(std::istream& input);
+ };
+--- a/core/main.cpp
++++ b/core/main.cpp
+@@ -22,6 +22,7 @@
+ 
+ Game game;
+ 
++#if PSP_DEV_TOOLS
+ // Returns true for /safe, which keeps the window whatever the settings say
+ static bool parseCmdLine(int argc, char** argv) {
+ 	bool safe_mode = false;
+@@ -42,6 +43,8 @@
+ 	return safe_mode;
+ }
+ 
++#endif
++
+ #undef main
+ 
+ void cleanup() {
+@@ -51,13 +54,16 @@
+ 	debug << "---------------------------------------------------------------\n";
+ 
+ 	audio.shutdown();
+-	App::current().save();
+ 	closePspDiagnostics();
+ }
+ 
+ int main(int argc, char** argv) {
+ 	if (!initPsp(argc > 0 ? argv[0] : nullptr)) pspFatal("Copy the assets folder next to EBOOT.PBP.");
+-	bool safe_mode = parseCmdLine(argc, argv);
++#if PSP_DEV_TOOLS
++	const bool safe_mode = parseCmdLine(argc, argv);
++#else
++	constexpr bool safe_mode = false;
++#endif
+ 
+ 	try {
+ 		if (!InitApp(safe_mode)) pspFatal("Cannot initialize the game.");
+--- a/core/startup.cpp
++++ b/core/startup.cpp
+@@ -38,7 +38,8 @@
+ 	} win_size = {480, 640};
+ 
+ 	debug << "---------------------------------------------------------------\n";
+-	debug << "Blip & Blop - (c) LOADED Studio - " << __DATE__ << "\n";
++	debug << PSP_PRODUCT_TITLE " — PSP " PSP_PORT_VERSION "\n";
++	debug << "(c) LOADED Studio - " << __DATE__ << "\n";
+ 	debug << "---------------------------------------------------------------\n";
+ 
+ 	if (!audio.init()) {
+@@ -49,15 +50,6 @@
+ 		if (Mix_QuerySpec(&frequency, &format, &channels))
+ 			debug << "PSP mixer " << frequency << " Hz format=" << format << " channels=" << channels << '\n';
+ 	}
+-
+-	App& app = App::current();
+-	if (!app.load()) {
+-		Bug("Cannot open the texts file");
+-		return false;
+-	}
+-
+-	audio.setMusicVolume(settings().music_volume);
+-	audio.setEffectsVolume(settings().sound_fx_volume);
+ 
+ 	graphics.Init();
+ 
+@@ -72,6 +64,28 @@
+ 
+ 	graphics.CreateScreens(win_size.width, win_size.height);
+ 
++	App& app = App::current();
++	if (!app.load()) {
++		Bug("Cannot open the texts file");
++		return false;
++	}
++
++	audio.setMusicVolume(settings().music_volume);
++	audio.setEffectsVolume(settings().sound_fx_volume);
++
++	auto& fonts = assets().fonts;
++	return fonts.small_menu.load("small_menu.lft", true) && fonts.small_menus.load("small_menus.lft", true);
++}
++
++bool LoadTitleAssets() {
++	auto& fonts = assets().fonts;
++	if (!fonts.small_cool.load("small_cool.lft", true) ||
++	    !fonts.small_rpg.load("small_rpg.lft", true) ||
++	    !fonts.small_score_blip.load("small_scorei.lft", true) ||
++	    !fonts.small_score_blop.load("small_scoreo.lft", true)) {
++		debug << "Cannot load native interface fonts\n";
++		return false;
++	}
+ 	if (!assets().fonts.menu.load("menu.lft")) {
+ 		Bug("Cannot open the file menu.lft");
+ 		return false;
+@@ -87,16 +101,10 @@
+ 		return false;
+ 	}
+ 
++
+ 	if (!assets().fonts.rpg.load("rpg.lft")) {
+ 		Bug("Cannot open the file rpg.lft");
+ 		return false;
+-	}
+-
+-	if (!assets().pics.inter.loadGFX("inter.gfx")) {
+-		debug << "Cannot load interface.\n";
+-		return false;
+-	} else {
+-		debug << "Successfully loaded interface.\n";
+ 	}
+ 
+ 	if (!assets().music.inter.open("inter.mbk", false)) {
+@@ -109,6 +117,5 @@
+ 		return false;
+ 	}
+ 
+-	logPspMemory("interface loaded");
+ 	return true;
+ }
+--- a/core/startup.h
++++ b/core/startup.h
+@@ -5,3 +5,6 @@
+ 
+ // Opens the window, audio and input and loads what the title screen needs. safe_mode keeps the window
+ bool InitApp(bool safe_mode);
++
++// Prepares the remaining title resources after the first-run language selection.
++bool LoadTitleAssets();
+--- a/core/text_data.cpp
++++ b/core/text_data.cpp
+@@ -1,5 +1,6 @@
+ #include "core/text_data.h"
+ 
++#include <charconv>
+ #include <fstream>
+ 
+ #include "core/debug.h"
+@@ -15,23 +16,20 @@
+ 		return false;
+ 	}
+ 
+-	json data = json::parse(input);
+-	auto items = data["items"];
+-
+-	lines_.resize(1024);
+-
+-	std::string buffer;
+-	for (json::iterator it = items.begin(); it != items.end(); it++) {
+-		std::string key = it.key();
+-
+-		unsigned long num = std::stoul(key);
+-
+-		if (num >= lines_.size()) {
+-			lines_.resize(num + 1);
+-		}
+-
+-		lines_[num] = it.value();
++	const auto data = json::parse(input, nullptr, false);
++	if (!data.is_object() || !data.contains("items") || !data["items"].is_object()) return false;
++	const auto& items = data["items"];
++	if (items.size() != 138) return false;
++	std::vector<std::string> lines(1024);
++	for (auto it = items.begin(); it != items.end(); ++it) {
++		const auto& key = it.key();
++		std::size_t id;
++		const auto [end, error] = std::from_chars(key.data(), key.data() + key.size(), id);
++		if (error != std::errc{} || end != key.data() + key.size() || id >= lines.size() ||
++		    !it.value().is_string()) return false;
++		lines[id] = it.value();
+ 	}
++	lines_ = std::move(lines);
+ 
+ 	return true;
+ }
+--- a/engine/font.cpp
++++ b/engine/font.cpp
+@@ -4,6 +4,8 @@
+ 
+ #include "core/debug.h"
+ #include "engine/font.h"
++
++#include <algorithm>
+ #include "psp_json.h"
+ #include "core/asset_path.h"
+ #include "native_view.h"
+@@ -12,7 +14,7 @@
+ 
+ using json = PspJson;
+ 
+-bool Font::load(const char* file_path) {
++bool Font::load(const char* file_path, bool nativePacked) {
+ 	auto font_path = asset_path_prefix("lft", file_path);
+ 	std::ifstream input(font_path + ".json");
+ 	if (!input.good()) {
+@@ -30,29 +32,35 @@
+ 	spc = data["spc"];
+ 
+ 	std::string image_path = asset_path_prefix("lft", data["path"].get<std::string>().c_str());
+-	SDL_Surface* surf = IMG_Load(image_path.c_str());
+-	if (surf == nullptr) {
+-		debug << "Can not load image " << image_path << "\n";
+-		return false;
++	if (!nativePacked) {
++		SDL_Surface* surf = IMG_Load(image_path.c_str());
++		if (!surf) {
++			debug << "Can not load image " << image_path << '\n';
++			return false;
++		}
++		atlas_ = std::make_unique<SDL::Surface>(surf);
+ 	}
+-	atlas_ = std::make_unique<SDL::Surface>(surf);
+ 
+ 	const auto name = font_path.substr(font_path.find_last_of('/') + 1);
+ 	std::ifstream packed("assets/psp-cache/sprites/" + name + ".bbf", std::ios::binary);
+ 	char magic[4];
+ 	bool havePack = packed.read(magic, 4) && std::string_view(magic, 4) == "BBS2";
+ 	gameplay_glyphs_.clear();
++	if (nativePacked && !havePack) return false;
+ 	if (havePack) gameplay_glyphs_.resize(256);
+ 
+ 	size_t prepared = 0;
+ 	for (auto& [key, g] : data["glyphs"].items()) {
+ 		const int c = std::stoi(key);
+ 		const SDL_Rect region{g["x"], g["y"], g["w"], g["h"]};
+-		if (c > 0 && c < 256) pictab_[c] = std::make_unique<Picture>(atlas_.get(), region, 0, 0);
++		if (!nativePacked && c > 0 && c < 256) pictab_[c] = std::make_unique<Picture>(atlas_.get(), region, 0, 0);
+ 		if (havePack) {
+ 			auto glyph = std::make_unique<SDL::Surface>(image_path, region, "", false);
+ 			havePack = glyph->loadPackedFrame(packed, SDL::FramePack::Sprites);
++			if (nativePacked && !havePack) return false;
+ 			if (havePack && c > 0 && c < 256) {
++				if (nativePacked)
++					pictab_[c] = std::make_unique<Picture>(glyph.get(), SDL_Rect{0, 0, region.w, region.h}, 0, 0);
+ 				gameplay_glyphs_[c] = std::move(glyph);
+ 				++prepared;
+ 			}
+@@ -84,6 +92,19 @@
+ 			curx += pictab_[c]->xSize();
+ 		}
+ 	}
++}
++
++void Font::printScreen(SDL::Surface* surf, int x, int y, std::string_view txt, Align align) {
++	const auto anchor = PspView::map({x, y, 0, 0});
++	const auto previous = PspView::layer();
++	PspView::select(PspView::Layer::NativeUi);
++	if (align == Align::Center)
++		printC(surf, anchor.x, anchor.y, txt);
++	else if (align == Align::Right)
++		printR(surf, anchor.x, anchor.y, txt);
++	else
++		print(surf, anchor.x, anchor.y, txt);
++	PspView::select(previous);
+ }
+ 
+ void Font::printM(SDL::Surface* surf, int x, int y, std::string_view txt, int ym) {
+@@ -148,3 +169,11 @@
+ 
+ 	return l;
+ }
++
++int Font::height(std::string_view txt) const {
++	int height = 0;
++	for (unsigned char c : txt) {
++		if (pictab_[c]) height = std::max(height, pictab_[c]->ySize());
++	}
++	return height;
++}
+--- a/engine/font.h
++++ b/engine/font.h
+@@ -18,7 +18,7 @@
+ 	int h = 0;										// Line height
+ 
+    public:
+-	bool load(const char* f);
++	bool load(const char* f, bool nativePacked = false);
+ 
+ 	void print(SDL::Surface* surf, int x, int y, std::string_view txt);
+ 
+@@ -30,5 +30,8 @@
+ 
+ 	void printMW(SDL::Surface* surf, int x, int y, std::string_view txt, int ym);
+ 
++	enum class Align { Left, Center, Right };
++	void printScreen(SDL::Surface* surf, int x, int y, std::string_view txt, Align align = Align::Left);
+ 	int width(std::string_view txt);
++	int height(std::string_view txt) const;
+ };
+--- a/engine/graphics.h
++++ b/engine/graphics.h
+@@ -1,6 +1,7 @@
+ #pragma once
+ 
+ #include <memory>
++#include <string_view>
+ 
+ #include <SDL2/SDL.h>
+ 
+@@ -21,8 +22,11 @@
+ 	// Tests compare the printed hashes to prove a refactor draws exactly the same frames
+ 	void EnableFrameHash() { frame_hash_ = true; }
+ 	void Flip();
+-	int DrawOskFrame();
+-	void EndOsk();
++	int DrawUtilityFrame(int (*update)(int));
++	void EndUtility();
++	void DrawProfileNotice(std::string_view text, bool centered, int centerY = 136);
++	bool ShowSaveNotice(std::string_view text);
++	void RestoreSaveNotice();
+ 	void FlipGameplay(const PspFrame::Work& work);
+ 	void DrawWaterRows(int phase);
+ 	bool DrawWorldSprite(SDL_Texture* texture, const SDL_Surface* image, SDL_Rect source, SDL_Rect dest, bool trusted, bool binaryAlpha);
+@@ -45,6 +49,14 @@
+ 	SDL_Texture* CreateReadableSpriteTexture(int width, int height, SDL_Surface*& pixels);
+ 	SDL_Texture* CreateReadableSpriteTexture(SDL_Surface* image, SDL_Surface*& pixels);
+ 	void BeginGameplayGe();
++	void BeginInterfaceGe();
++	bool InterfaceGe() const { return interfaceAtlas_; }
++	void StartInterfaceFrame();
++	void CapturePauseBackdrop();
++	void DrawPauseBackdrop(bool optionsPanel);
++	bool HasPauseOptionsBackdrop() const { return pauseOptionsBackdrop_; }
++	void CapturePauseOptionsBackdrop();
++	void ReleasePauseBackdrop();
+ 	void SetDirectSelection(bool enabled);
+ 	bool DirectSelection() const { return direct_selection_; }
+ 	SDL_Renderer* renderer() const { return renderer_.get(); }
+@@ -70,8 +82,11 @@
+ 	std::unique_ptr<SDL::Surface> back_;
+ 	std::unique_ptr<SDL::Surface> self_blit_scratch_;
+ 	SDL_Surface* back_pixels_ = nullptr;
++	std::uint8_t* pauseBackdrop_ = nullptr;
++	bool pauseOptionsBackdrop_ = false;
+ 	bool frame_hash_ = false;
+ 	bool direct_selection_ = false;
++	bool interfaceAtlas_ = false;
+ 	bool targets_lost_ = false;
+ };
+ 
+--- a/engine/input.cpp
++++ b/engine/input.cpp
+@@ -63,6 +63,8 @@
+ 				SDL_Keycode k = e.key.keysym.sym;
+ 				// Unicode keycodes of non Latin layouts would collide with pad codes
+ 				if (k >= 255 && !(k & SDLK_SCANCODE_MASK)) k = SDL_SCANCODE_TO_KEYCODE(e.key.keysym.scancode);
++				if (!down && k >= 0 && static_cast<unsigned int>(k) == gameplayCodeUntilRelease_)
++					gameplayCodeUntilRelease_ = 0;
+ 				if (k >= 0 && k < 255) {
+ 					cur_.buffer[k] = down;
+ 				} else {
+@@ -156,13 +158,15 @@
+ 	}
+ }
+ 
+-int Input::heldCode(int devices) const {
++int Input::heldCode(int devices, bool includeMovement) const {
+ 	if (devices & DEV_KEYS) {
+ 		for (int i = 0; i < 255; i++) {
+ 			if (cur_.buffer[i]) return i;
+ 		}
+ 		for (int i = 0; i < 0x1000; i++) {
+-			if (cur_.specialsbuffer[i]) return i | 0x40000000;
++			const auto key = static_cast<unsigned>(i | SDLK_SCANCODE_MASK);
++			const bool direction = key == SDLK_UP || key == SDLK_DOWN || key == SDLK_LEFT || key == SDLK_RIGHT;
++			if (cur_.specialsbuffer[i] && (includeMovement || !direction)) return key;
+ 		}
+ 	}
+ 	if (devices & DEV_MOUSE) {
+@@ -172,7 +176,7 @@
+ 	}
+ 	if (devices & DEV_PADS) {
+ 		for (int s = 0; s < MAX_JOY; s++) {
+-			for (int d = JOY_UP; d <= JOY_RIGHT; d++) {
++			for (int d = JOY_UP; includeMovement && d <= JOY_RIGHT; d++) {
+ 				if (scanCode(PAD_CODE(s, d))) return PAD_CODE(s, d);
+ 			}
+ 			for (int b = 0; b < PAD_BUTTONS; b++) {
+@@ -191,8 +195,8 @@
+ 	co_return k < 0 ? 0 : k;
+ }
+ 
+-Task<> Input::waitClean() {
+-	while (heldCode() >= 0 && !quit_) co_await nextFrame();
++Task<> Input::waitClean(bool includeMovement) {
++	while (heldCode(DEV_ALL, includeMovement) >= 0 && !quit_) co_await nextFrame();
+ }
+ 
+ void Input::rumble(int slot, int strength, int ms) {
+--- a/engine/input.h
++++ b/engine/input.h
+@@ -61,6 +61,7 @@
+ 	bool mouse_moved_ = false, new_press_ = false;
+ 	std::uint32_t wheel_until_[2] = {};
+ 	unsigned int aliastab[256] = {};
++	unsigned int gameplayCodeUntilRelease_ = 0;
+ 	std::vector<std::pair<std::uint32_t, SDL_Keycode>> script_;
+ 	bool quit_ = false;
+ 	int autoquit_frames_ = 0;
+@@ -77,10 +78,13 @@
+ 	// Exact binding codes, used by the control schemes so one device never drives another player
+ 	int scanCode(unsigned int k) const { return scan(cur_, k); }
+ 	bool pressedCode(unsigned int k) const { return scan(cur_, k) && !scan(prev_, k); }
++	// A UI confirmation can consume a physical binding without changing the aliases.
++	void consumeGameplayCodeUntilRelease(unsigned int code) { gameplayCodeUntilRelease_ = code; }
++	int scanGameplayCode(unsigned int k) const { return k == gameplayCodeUntilRelease_ ? 0 : scanCode(k); }
+ 	bool pressedAlias(int a) const { return pressedCode(aliastab[a]); }
+ 
+ 	// Code of the first held input among the devices, -1 if none
+-	int heldCode(int devices = DEV_ALL) const;
++	int heldCode(int devices = DEV_ALL, bool includeMovement = true) const;
+ 	unsigned int getAlias(int n) const { return aliastab[n]; }
+ 	int mouseX() const { return mouse_x_; }
+ 	int mouseY() const { return mouse_y_; }
+@@ -104,7 +108,7 @@
+ 
+ 	Task<int> waitKey();
+ 
+-	Task<> waitClean();
++	Task<> waitClean(bool includeMovement = true);
+ 	// "<frame>:<key>,..." presses each key at that frame and releases it two frames later
+ 	bool setScript(std::string_view script);
+ 	void update();
+--- a/engine/picture.h
++++ b/engine/picture.h
+@@ -18,11 +18,13 @@
+ 
+ 	void prepareScroll() const { surf->Get(); }
+ 	PspDecor::Source scrollSource() const { return surf->scrollSource(); }
++	bool opaqueCinematicBackdrop() const { return src.w == XPIC_MAX && src.h == YPIC_MAX && surf->opaqueMenuFrame(); }
+ 	inline int xSize() const { return src.w; };
+ 	inline int ySize() const { return src.h; };
+ 	inline int xSpot() const { return xspot; };
+ 	inline int ySpot() const { return yspot; };
+ 
++	void BlitSized(SDL::Surface* target, const SDL_Rect& dst) const { target->BltStretched(dst, surf, src); }
+ 	void BlitTo(SDL::Surface *s, int x, int y) const;
+ 	void PasteTo(SDL::Surface *s, int x, int y) const { BlitTo(s, x, y); }
+ 	// Rotated counterclockwise around the hotspot, in degrees
+--- a/engine/picture_bank.cpp
++++ b/engine/picture_bank.cpp
+@@ -13,6 +13,7 @@
+ #include "core/asset_path.h"
+ #include "png_region.h"
+ #include "perf.h"
++#include "localization.h"
+ #include <SDL2/SDL_image.h>
+ 
+ using json = PspJson;
+@@ -68,7 +69,13 @@
+ 	return image;
+ }
+ 
+-bool PictureBank::loadGFX(const char* file) {
++void PictureBank::warmMenu() {
++	for (const auto& texture : textures_) texture->Get();
++}
++
++bool PictureBank::loadGFX(const char* file, int language, bool warm) {
++	const bool italian = (language < 0 ? PspLocale::language() : language) == LANG_IT;
++	if (italian && std::string_view(file) == "native_go.gfx") file = "native_go_it.gfx";
+ 	auto dir = asset_path_prefix("gfx", file);
+ 
+ 	std::ifstream input(dir + ".json");
+@@ -83,6 +90,11 @@
+ 	const auto bank = std::string_view(dir).substr(dir.find_last_of('/') + 1);
+ 	const bool menuBank = bank == "intro.gfx" || bank == "inter.gfx" || bank == "end.gfx" || bank == "theend.gfx";
+ 	const bool briefingBank = bank.starts_with("brief");
++	const bool localize = italian && (menuBank || briefingBank);
++	const auto missingLocalized = [](const std::string& path) {
++		debug << "Cannot load localized frame or pack: " << path << '\n';
++		return false;
++	};
+ 	const bool decor = bank_sheets.size() == 1 && bank_sheets[0]["name"] == "screens";
+ 	std::ifstream packed;
+ 	auto format = SDL::FramePack::Original;
+@@ -94,6 +106,7 @@
+ 		else
+ 			packed.close();
+ 	}
++	if (bank == "native_go_it.gfx" && format != SDL::FramePack::Sprites) return missingLocalized(dir);
+ 	if (decor || format == SDL::FramePack::Sprites || menuBank ||
+ 		bank == "credits.gfx" || briefingBank) {
+ 		struct Source {
+@@ -107,6 +120,8 @@
+ 		decltype(sheets_) sheets;
+ 		bool havePack = format == SDL::FramePack::Sprites;
+ 		size_t packedFrames = 0;
++		std::ifstream alternatePack;
++		bool hasLocalizedGeometry = false;
+ 		if (menuBank) {
+ 			packed.open("assets/psp-cache/menu/" + std::string(bank) + ".bbf", std::ios::binary);
+ 			havePack = packed.read(magic, 4) && std::string_view(magic, 4) == "BBM4";
+@@ -149,21 +164,54 @@
+ 					if (!source.nativeScreen && (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 ||
+ 						r.w > sheet_width - r.x || r.h > sheet_height - r.y)) return false;
+ 				}
+-				textures.push_back(std::make_unique<SDL::Surface>(source.path, source.region, source.transform, decor || briefingBank, source.nativeScreen));
++				int xSpot = frame["xSpot"], ySpot = frame["ySpot"];
++				const auto alternate = localize ? PspLocale::alternateFrame(source.path) : std::string{};
++				if (!alternate.empty()) {
++					int width, height;
++					if (!read_png_size(alternate.c_str(), &width, &height) ||
++					    (briefingBank && (width != source.region.w || height != source.region.h)))
++						return missingLocalized(alternate);
++					const auto geometry = std::ranges::find(PspLocale::localizedGeometry, std::string_view(alternate),
++						&PspLocale::LocalizedGeometry::path);
++					if (geometry != PspLocale::localizedGeometry.end()) {
++						source.region = {0, 0, width, height};
++						xSpot = geometry->xSpot;
++						ySpot = geometry->ySpot;
++						hasLocalizedGeometry = true;
++					}
++					debug << "PSP localized frame " << alternate << '\n';
++				}
++				textures.push_back(std::make_unique<SDL::Surface>(alternate.empty() ? source.path : alternate,
++					source.region, source.transform, decor || briefingBank, source.nativeScreen));
+ 				auto* texture = textures.back().get();
+-				if (havePack) {
++				if (menuBank && !alternate.empty()) {
++					if (!alternatePack.is_open()) {
++						alternatePack.open("assets/psp-cache/menu/" + std::string(bank) + ".it.bbf", std::ios::binary);
++						if (!alternatePack.read(magic, 4) || std::string_view(magic, 4) != "BBM4")
++							return missingLocalized(alternate);
++					}
++					// Skip this record in the shared stream. Other records keep their original sequence.
++					std::uint32_t header[3];
++					if (!havePack || !packed.read(reinterpret_cast<char*>(header), sizeof(header)) || !header[1] ||
++					    !packed.seekg(header[1], std::ios::cur) || !texture->loadPackedFrame(alternatePack, format))
++						return missingLocalized(alternate);
++					++packedFrames;
++				} else if (havePack) {
+ 					havePack = texture->loadPackedFrame(packed, format);
+ 					if (havePack) ++packedFrames;
+ 				}
++				if (bank == "native_go_it.gfx" && !havePack) return missingLocalized(dir);
+ 				const SDL_Rect rectangle{0, 0, texture->w(), texture->h()};
+-				pictures.emplace_back(texture, rectangle, frame["xSpot"], frame["ySpot"]);
++				pictures.emplace_back(texture, rectangle, xSpot, ySpot);
+ 				sources.push_back(std::move(source));
+ 			}
+ 			sheets[name] = {first, static_cast<int>(pictures.size()) - first};
+ 		}
+ 		if (menuBank) {
+ 			const auto started = PspPerf::now();
+-			if (havePack && (bank == "intro.gfx" || bank == "inter.gfx")) {
++			// The larger Italian word masks share the cinematic bank. Leave
++			// room for its script and music before materializing its textures.
++			if (warm && havePack && !hasLocalizedGeometry && (bank == "intro.gfx" || bank == "inter.gfx")) {
+ 				// Load ready-to-draw textures before the animation begins.
+ 				for (const auto& texture : textures) texture->Get();
+ 			}
+--- a/engine/picture_bank.h
++++ b/engine/picture_bank.h
+@@ -37,7 +37,9 @@
+ 	std::string file_;
+ 
+    public:
+-	bool loadGFX(const char* file);
++	bool loadGFX(const char* file, int language = -1, bool warm = true);
++	bool empty() const { return frames_.empty(); }
++	void warmMenu();
+ 
+ 	Flipbook anim(std::string_view name) const;
+ 	const Picture* pic(std::string_view name) const { return anim(name)[0]; }
+--- a/engine/scheme_controller.h
++++ b/engine/scheme_controller.h
+@@ -19,15 +19,15 @@
+ 		return scheme_ == SCHEME_PAD && c ? PAD_CODE(pad_, c & 0x3FF) : c;
+ 	}
+ 
+-	int leftHeld() const override { return in.scanCode(code(ACTION_LEFT)); }
+-	int upHeld() const override { return in.scanCode(code(ACTION_UP)); }
+-	int rightHeld() const override { return in.scanCode(code(ACTION_RIGHT)); }
+-	int downHeld() const override { return in.scanCode(code(ACTION_DOWN)); }
+-	int fire() const override { return in.scanCode(code(ACTION_FIRE)); }
+-	int jump() const override { return in.scanCode(code(ACTION_JUMP)); }
+-	int super() const override { return in.scanCode(code(ACTION_SUPER)); }
+-	int nextWeapon() const override { return in.scanCode(code(ACTION_NEXT_WEAPON)); }
+-	int prevWeapon() const override { return in.scanCode(code(ACTION_PREV_WEAPON)); }
++	int leftHeld() const override { return in.scanGameplayCode(code(ACTION_LEFT)); }
++	int upHeld() const override { return in.scanGameplayCode(code(ACTION_UP)); }
++	int rightHeld() const override { return in.scanGameplayCode(code(ACTION_RIGHT)); }
++	int downHeld() const override { return in.scanGameplayCode(code(ACTION_DOWN)); }
++	int fire() const override { return in.scanGameplayCode(code(ACTION_FIRE)); }
++	int jump() const override { return in.scanGameplayCode(code(ACTION_JUMP)); }
++	int super() const override { return in.scanGameplayCode(code(ACTION_SUPER)); }
++	int nextWeapon() const override { return in.scanGameplayCode(code(ACTION_NEXT_WEAPON)); }
++	int prevWeapon() const override { return in.scanGameplayCode(code(ACTION_PREV_WEAPON)); }
+ 
+ 	void rumble(int strength, int ms) const override {
+ 		if (scheme_ == SCHEME_PAD) in.rumble(pad_, strength, ms);
+--- a/engine/sdl_surface.cpp
++++ b/engine/sdl_surface.cpp
+@@ -68,6 +68,14 @@
+ static size_t active_count = 0;
+ static size_t cached_bytes = 0;
+ static constexpr size_t cache_limit = 4 * 1024 * 1024;
++
++void invalidateSharedTexture() {
++    PspDecor::invalidateTexture();
++    decor_texture = nullptr;
++    decor_tiled = false;
++    stagedMenu = nullptr;
++}
++
+ 
+ Surface::Surface(std::string path, SDL_Rect region, std::string transform, bool decor, bool nativeScreen)
+ 	: texture_(nullptr), path_(std::move(path)), region_(region), transform_(std::move(transform)), decor_(decor), nativeScreen_(nativeScreen), w_(region.w), h_(region.h) {
+@@ -173,6 +181,16 @@
+     return texture;
+ }
+ 
++// Localization namespaces the disk and cache identities. The storage policy
++// still depends on the bank that owns the frame.
++static std::string_view gfxBankPath(std::string_view path) {
++	constexpr std::string_view prefix = "assets/gfx/";
++	if (!path.starts_with(prefix)) return {};
++	path.remove_prefix(prefix.size());
++	if (path.starts_with("it/")) path.remove_prefix(3);
++	return path;
++}
++
+ SDL_Texture* Surface::getTexture(const SDL_Rect* region, bool immediateMenuBlit) {
+     PspGeProfile::Scope timer(PspGeProfile::Prepare);
+ 	if (path_.empty() || (newest != noEntry && recent_ == newest)) return texture_;
+@@ -183,7 +201,7 @@
+             if (SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND) < 0)
+                 throw std::runtime_error(SDL_GetError());
+         }
+-        if (!path_.starts_with("assets/gfx/brief")) {
++        if (!gfxBankPath(path_).starts_with("brief")) {
+             if (decor_texture != this) {
+                 PspDecor::stage(texture, scrollSource());
+                 decor_texture = this;
+@@ -212,7 +230,7 @@
+ 		PspPerf::record(PspPerf::Phase::Png, decodeStarted);
+ 		debug << "PSP shared texture " << path_ << " x=" << region_.x << " y=" << region_.y
+ 		      << " load_us=" << PspPerf::now() - decodeStarted << '\n';
+-		logPspMemory(path_.starts_with("assets/gfx/brief") ? "briefing ready" : "decoration ready");
++		logPspMemory(gfxBankPath(path_).starts_with("brief") ? "briefing ready" : "decoration ready");
+ 		return texture;
+ 	}
+     if (texture_) {
+@@ -255,7 +273,8 @@
+         const auto createTexture = [&]() {
+             failure = {};
+             const PspTexture::ObserveAllocation observe(failure);
+-            auto* texture = nativeMenu_
++            auto* texture = nativeMenu_ && !gfxBankPath(path_).starts_with("inter.gfx/") &&
++                !gfxBankPath(path_).starts_with("end.gfx/")
+                 ? SDL_CreateTexture(renderer(), SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING,
+                                     textureWidth(), textureHeight())
+                 : graphics.CreateReadableSpriteTexture(textureWidth(), textureHeight(), spritePixels_);
+--- a/engine/sdl_surface.h
++++ b/engine/sdl_surface.h
+@@ -18,6 +18,8 @@
+ 
+ namespace SDL {
+ 
++void invalidateSharedTexture();
++
+ enum class FramePack { Original, Menu, Sprites };
+ 
+ SDL_Surface* deriveFrame(SDL_Surface* src, SDL_Rect region, const std::string& transform);
+@@ -37,6 +39,7 @@
+ 	PspDecor::Source scrollSource() const { return {this, path_, region_}; }
+ 	int w() const { return w_; }
+ 	int h() const { return h_; }
++	bool opaqueMenuFrame() const { return nativeMenu_ && packedOpaque_ && !textureExposed_; }
+ 	bool loadPackedFrame(std::istream& input, FramePack format);
+ 	SDL_Texture *Get(const SDL_Rect* region = nullptr);
+ 
+--- a/engine/sound.h
++++ b/engine/sound.h
+@@ -11,12 +11,16 @@
+ class Audio {
+ 	bool music_ = true;
+ 	bool sound_ = true;
++	int musicLevel_ = 10;
++	bool musicPaused_ = false;
++	void applyMusicVolume();
+ 
+    public:
+ 	// Turns everything off when the device cannot open
+ 	bool init();
+ 	void shutdown();
+ 	void setMusicVolume(int level);
++	void setMusicPaused(bool paused);
+ 	void setEffectsVolume(int level);
+ 	bool music() const { return music_; }
+ 	bool sound() const { return sound_; }
+--- a/entities/ball.cpp
++++ b/entities/ball.cpp
+@@ -609,7 +609,15 @@
+ 	gun_fire_tick += 1;
+ 	gun_fire_tick %= weapon().stats.fire_interval;
+ 
+-	if (is_firing && gun_fire_tick == 0 && !(weapon().stats.turn_delay <= 1 && weapon_dir != dir)) {
++	const bool aimReady = weapon().stats.turn_delay > 1 || weapon_dir == dir;
++	if (is_firing && gun_fire_tick == 0 && !aimReady && weapon_id == ID_SHOTGUN) {
++		// A shotgun cycle has only one shot. Retry until the aim catches up
++		// or the original animation window expires.
++		gun_fire_tick = weapon().stats.fire_interval - 1;
++	}
++	if (is_firing && gun_fire_tick == 0 && aimReady) {
++		// After a deferred shot, preserve the full recoil and fire interval.
++		if (weapon_id == ID_SHOTGUN) weapon_step = weapon_tick = 0;
+ 		weapon().fire(*this, gunPose());
+ 		ctrl->rumble(0x4000, 60);
+ 
+--- a/entities/cool_text.cpp
++++ b/entities/cool_text.cpp
+@@ -1,5 +1,6 @@
+ #include "level/world.h"
+ #include "entities/cool_text.h"
++#include "native_view.h"
+ #include "core/app.h"
+ 
+ namespace {
+@@ -34,4 +35,10 @@
+ 		x -= 16;
+ }
+ 
+-void CoolText::render() { assets().fonts.cool.printC(graphics.back(), x, y, texts()[ntxt]); }
++void CoolText::render() {
++	const auto anchor = PspView::map({x, y, 0, 0});
++	const auto layer = PspView::layer();
++	PspView::select(PspView::Layer::NativeUi);
++	assets().fonts.gameplay_cool.printC(graphics.back(), anchor.x, anchor.y, texts()[ntxt]);
++	PspView::select(layer);
++}
+--- a/entities/go_arrow.h
++++ b/entities/go_arrow.h
+@@ -3,6 +3,7 @@
+ #include <cmath>
+ #include <numbers>
+ #include "core/assets.h"
++#include "native_view.h"
+ 
+ class GoArrow {
+ 	enum class Phase { Coming, Bouncing, Leaving, No };
+@@ -51,9 +52,20 @@
+ 	}
+ 
+ 	void Draw() {
+-		if (phase_ != Phase::No) {
+-			assets().pics.misc.anim("go_arrow")[anim_step_ / kSpriteDuration]->BlitTo(graphics.back(), x_, 150);
+-		}
++		if (phase_ == Phase::No) return;
++		// Preserve the original overlay anchors and edge rounding.
++		const SDL_Rect dest = PspView::map({x_ - 108, 150 - 38, 109, 39});
++		const SDL_Rect bounds = PspView::map({0, 0, 640, 480});
++		SDL_Rect visible;
++		if (!SDL_IntersectRect(&dest, &bounds, &visible)) return;
++
++		auto frame = assets().pics.go_arrow.anim(dest.w == 61 ? "narrow" : "wide")[anim_step_ / kSpriteDuration];
++		const auto previous = PspView::layer();
++		PspView::select(PspView::Layer::NativeUi);
++		frame->BlitPart(graphics.back(), visible.x, visible.y,
++		               {visible.x - dest.x, visible.y - dest.y,
++		                visible.x + visible.w - dest.x, visible.y + visible.h - dest.y});
++		PspView::select(previous);
+ 	}
+ 
+    private:
+--- a/menus/abstract_menu.h
++++ b/menus/abstract_menu.h
+@@ -4,7 +4,7 @@
+ class Surface;
+ }
+ 
+-enum MenuType : int { Main, Options, Exit, Keys_Keyboard, Keys_Mouse, Keys_Pad, Play, Scores };
++enum MenuType : int { Main, Options, Exit, Keys_Keyboard, Keys_Mouse, Keys_Pad, Play, Scores, SaveProfile, LoadProfile };
+ 
+ class AbstractMenu {
+    public:
+--- a/menus/character_selection.cpp
++++ b/menus/character_selection.cpp
+@@ -4,6 +4,7 @@
+ #include "level/world.h"
+ #include "engine/input.h"
+ #include "platform.h"
++#include "native_view.h"
+ 
+ CharacterSelection::CharacterSelection()
+ 	: phase_tick_(0),
+@@ -14,7 +15,7 @@
+ 	  x_name_(1040),
+ 	  y_name_(255),
+ 	  step_(APPEAR_BLIP),
+-	  pic_select_((settings().lang == LANG_UK) ? "select_title_en" : "select_title_fr"),
++	  pic_select_("select_title_en"),
+ 	  x_charac_(-300),
+ 	  y_charac_(255) {}
+ 
+@@ -107,30 +108,22 @@
+ }
+ 
+ void CharacterSelection::draw() {
++	graphics.StartInterfaceFrame();
+ 	assets().pics.inter.anim("select_stars")[0]->PasteTo(graphics.back(), x_back1_, 0);
+ 	assets().pics.inter.anim("select_stars")[1]->PasteTo(graphics.back(), x_back2_, 0);
+ 
+-	assets().pics.inter.pic(pic_select_)->BlitTo(graphics.back(), 320, y_select_);
+-
+-	if (step_ == APPEAR_BLIP) {
+-		if (phase_) {
+-			assets().pics.inter.pic("select_arrow_right")->BlitTo(graphics.back(), 620, 257);
+-		}
+-
+-		assets().pics.inter.pic("select_blip")->BlitTo(graphics.back(), x_charac_, y_charac_);
+-		assets().pics.inter.pic("name_blip")->BlitTo(graphics.back(), x_name_, y_name_);
+-	} else if (step_ == DONE_BLIP) {
+-		assets().pics.inter.pic("select_blip")->BlitTo(graphics.back(), x_charac_, y_charac_);
+-		assets().pics.inter.pic("name_blip")->BlitTo(graphics.back(), x_name_, y_name_);
+-	} else if (step_ == APPEAR_BLOP) {
+-		if (phase_) {
+-			assets().pics.inter.pic("select_arrow_left")->BlitTo(graphics.back(), 20, 254);
+-		}
+-
+-		assets().pics.inter.pic("select_blop")->BlitTo(graphics.back(), x_charac_, y_charac_);
+-		assets().pics.inter.pic("name_blop")->BlitTo(graphics.back(), x_name_, y_name_);
+-	} else {
+-		assets().pics.inter.pic("select_blop")->BlitTo(graphics.back(), x_charac_, y_charac_);
+-		assets().pics.inter.pic("name_blop")->BlitTo(graphics.back(), x_name_, y_name_);
+-	}
++	graphics.BeginInterfaceGe();
++	const auto previous = PspView::layer();
++	PspView::select(PspView::Layer::MenuUi);
++	auto& art = assets().pics.inter;
++	art.pic(pic_select_)->BlitTo(graphics.back(), 320, y_select_ - 13);
++	const bool blip = step_ == APPEAR_BLIP || step_ == DONE_BLIP;
++	if (phase_ && step_ == APPEAR_BLIP)
++		art.pic("select_arrow_right")->BlitTo(graphics.back(), 620, 188);
++	if (phase_ && step_ == APPEAR_BLOP)
++		art.pic("select_arrow_left")->BlitTo(graphics.back(), 20, 188);
++	art.pic(blip ? "select_blip" : "select_blop")->BlitTo(
++		graphics.back(), x_charac_ - (blip ? 0 : 10), y_charac_ - (blip ? 70 : 83));
++	art.pic(blip ? "name_blip" : "name_blop")->BlitTo(graphics.back(), x_name_, y_name_ - 67);
++	PspView::select(previous);
+ }
+--- a/menus/keys_menu.cpp
++++ b/menus/keys_menu.cpp
+@@ -4,6 +4,7 @@
+ #include "engine/control_alias.h"
+ #include "engine/input.h"
+ #include "platform.h"
++#include "localization.h"
+ #include "menus/txt_defines.h"
+ 
+ static const int ACTION_TEXT[NB_ACTIONS] = {TXT_UP, TXT_DOWN, TXT_LEFT, TXT_RIGHT, TXT_FIRE, TXT_JUMP, TXT_SPECIAL, TXT_NEXT_WEAPON, TXT_PREV_WEAPON};
+@@ -12,15 +13,15 @@
+ 	for (int a = 0; a < NB_ACTIONS; ++a) items_.AddEntry(KeyText(a));
+ 	items_.AddEntry(texts()[TXT_RETURN]);
+ 
+-	for (const auto& binding : pspAssignableButtons()) buttons_.AddEntry(binding.label);
++	for (const auto& binding : pspAssignableButtons()) buttons_.AddEntry(pspButtonLabel(binding));
+ }
+ 
+ std::string KeysMenu::KeyText(int action) const {
+ 	const auto key = in.getAlias(SCHEME_KEYBOARD + action);
+-	const char* label = key == SDLK_ESCAPE ? "START" : "UNASSIGNED";
++	const char* label = key == SDLK_ESCAPE ? "START" : PspLocale::text(PspLocale::Key::controls_unassigned);
+ 	for (const auto& binding : pspAssignableButtons()) {
+ 		if (key == static_cast<unsigned int>(binding.key)) {
+-			label = binding.label;
++			label = pspButtonLabel(binding);
+ 			break;
+ 		}
+ 	}
+@@ -28,11 +29,15 @@
+ }
+ 
+ void KeysMenu::Draw(SDL::Surface* surf) const {
+-	(choosing_ ? buttons_ : items_).Draw(surf);
++	(choosing_ ? buttons_ : items_).Draw(surf, true);
+ }
+ 
+ void KeysMenu::Refresh() {
+ 	for (int a = 0; a < NB_ACTIONS; ++a) items_.ChangeEntry(a, KeyText(a));
++	items_.ChangeEntry(NB_ACTIONS, texts()[TXT_RETURN]);
++	int row = 0;
++	for (const auto& binding : pspAssignableButtons())
++		buttons_.ChangeEntry(row++, pspButtonLabel(binding));
+ }
+ 
+ void KeysMenu::SetKey(unsigned int key) {
+@@ -46,7 +51,6 @@
+ 		}
+ 	}
+ 	in.setAlias(alias, key);
+-	settings().save(CONFIG_FILE, in);
+ 	Refresh();
+ }
+ 
+--- a/menus/main_menu.cpp
++++ b/menus/main_menu.cpp
+@@ -1,12 +1,19 @@
+ #include "menus/main_menu.h"
+ 
+ #include "core/app.h"
++#include "localization.h"
+ #include "menus/txt_defines.h"
+ 
+ MainMenu::MainMenu() {
+ 	items_.AddEntry(texts()[TXT_START_GAME]);
+-	items_.AddEntry("HIGH SCORES");
+-	items_.AddEntry("OPTIONS");
++	items_.AddEntry(PspLocale::text(PspLocale::Key::main_high_scores));
++	items_.AddEntry(texts()[TXT_OPTIONS]);
++}
++
++void MainMenu::Refresh() {
++	items_.ChangeEntry(0, texts()[TXT_START_GAME]);
++	items_.ChangeEntry(1, PspLocale::text(PspLocale::Key::main_high_scores));
++	items_.ChangeEntry(2, texts()[TXT_OPTIONS]);
+ }
+ 
+ int MainMenu::ProcessEvent() {
+--- a/menus/main_menu.h
++++ b/menus/main_menu.h
+@@ -6,8 +6,10 @@
+ class MainMenu : public AbstractMenu {
+    public:
+ 	MainMenu();
+-	void Draw(SDL::Surface* surf) const override { items_.Draw(surf); }
++	void Refresh();
++	void Draw(SDL::Surface* surf) const override { items_.Draw(surf, true); }
+ 	int ProcessEvent() override;
++	void DrawWithNotice(SDL::Surface* surf, std::string_view notice) const { items_.Draw(surf, true, notice); }
+ 
+    private:
+ 	MenuList items_;
+--- a/menus/menu_game.h
++++ b/menus/menu_game.h
+@@ -6,11 +6,13 @@
+ 
+ class MenuGame {
+ 	PauseMenu pause_menu_;
+-	OptionsMenu options_menu_;
++	OptionsMenu options_menu_{true};
+ 	AbstractMenu* active_;
+ 
+    public:
+ 	MenuGame() : active_(&pause_menu_) {}
++	bool isOptions() const { return active_ == &options_menu_; }
++	bool optionsPanelActive() const { return isOptions() && options_menu_.panelActive(); }
+ 	bool guideVisible() const { return options_menu_.guideVisible(); }
+ 	int Update();  // 0 stays in the menu, 1 resumes the game, 2 quits
+ 	void Draw(SDL::Surface* surf) { active_->Draw(surf); }
+--- a/menus/menu_list.cpp
++++ b/menus/menu_list.cpp
+@@ -1,6 +1,7 @@
+ #include "menus/menu_list.h"
+ 
+ #include "core/assets.h"
++#include "asset_io.h"
+ #include "engine/control_alias.h"
+ #include "engine/half_tone.h"
+ #include "engine/input.h"
+@@ -40,15 +41,20 @@
+ 	halfTone(surf, &rec);
+ }
+ 
+-void MenuList::Draw(SDL::Surface* surf) const {
++void MenuList::Draw(SDL::Surface* surf, bool menuFont, std::string_view notice) const {
+ 	ShadeTextBox(surf);
++	if (menuFont) {
++		if (PspAssets::inGameplay()) graphics.BeginGameplayGe();
++		else graphics.BeginInterfaceGe();
++	}
++
++	// Above the first menu row; draw before any glyphs enter the GE batch.
++	if (!notice.empty()) graphics.DrawProfileNotice(notice, true, 94);
+ 
+ 	int y = 240 - static_cast<int>(items_.size()) * 15;
+ 	for (size_t i = 0; i < items_.size(); ++i) {
+-		if (static_cast<size_t>(focused_) == i)
+-			assets().fonts.menus.printC(surf, 320, y, items_[i]);
+-		else
+-			assets().fonts.menu.printC(surf, 320, y, items_[i]);
++		auto& font = static_cast<size_t>(focused_) == i ? assets().fonts.small_menus : assets().fonts.small_menu;
++		font.printScreen(surf, 320, y, items_[i], Font::Align::Center);
+ 
+ 		y += 30;
+ 	}
+--- a/menus/menu_list.h
++++ b/menus/menu_list.h
+@@ -1,13 +1,14 @@
+ #pragma once
+ 
+ #include <string>
++#include <string_view>
+ #include <vector>
+ 
+ #include "engine/graphics.h"
+ 
+ class MenuList {
+    public:
+-	void Draw(SDL::Surface* surf) const;
++	void Draw(SDL::Surface* surf, bool menuFont = false, std::string_view notice = {}) const;
+ 
+ 	void MoveUp() {
+ 		focused_ -= 1;
+--- a/menus/options_menu.cpp
++++ b/menus/options_menu.cpp
+@@ -1,15 +1,36 @@
+ #include "menus/options_menu.h"
++
++#include <sstream>
+ 
+ #include "core/app.h"
+ #include "engine/input.h"
+ 
+ int OptionsMenu::ProcessEvent() {
++	const auto settingsSnapshot = [] {
++		std::ostringstream out;
++		settings().write(out, in);
++		return std::move(out).str();
++	};
++	const auto rememberSettings = [&] {
++		originalSettings_ = settingsSnapshot();
++	};
++	if (!originalSettings_) rememberSettings();
+ 	MenuType next = MenuType(active_menu_->ProcessEvent());
+ 	switch (next) {
+ 		case MenuType::Main:
+ 			active_menu_ = &options_menu_;
+-			App::current().save();
++			if (*originalSettings_ != settingsSnapshot()) {
++				if (duringPlay_) App::current().deferPauseOptionsSave();
++				else App::current().autosaveProfile();
++			}
++			originalSettings_.reset();
+ 			return MenuType::Main;
++		case MenuType::SaveProfile:
++			if (!duringPlay_ && App::current().saveProfile()) rememberSettings();
++			break;
++		case MenuType::LoadProfile:
++			if (!duringPlay_ && App::current().loadProfile()) rememberSettings();
++			break;
+ 		case MenuType::Options:
+ 			active_menu_ = &options_menu_;
+ 			break;
+--- a/menus/options_menu.h
++++ b/menus/options_menu.h
+@@ -1,4 +1,7 @@
+ #pragma once
++
++#include <optional>
++#include <string>
+ 
+ #include "engine/control_alias.h"
+ #include "menus/abstract_menu.h"
+@@ -8,12 +11,16 @@
+ 
+ class OptionsMenu : public AbstractMenu {
+    public:
+-	OptionsMenu() : active_menu_(&options_menu_) {}
++	explicit OptionsMenu(bool duringPlay = false)
++		: duringPlay_(duringPlay), options_menu_(!duringPlay), active_menu_(&options_menu_) {}
+ 	void Draw(SDL::Surface* surf) const override { active_menu_->Draw(surf); }
+ 	int ProcessEvent() override;
++	bool panelActive() const { return active_menu_ == &options_menu_; }
+ 	bool guideVisible() const { return options_menu_.guideVisible(); }
+ 
+    private:
++	const bool duringPlay_;
++	std::optional<std::string> originalSettings_;
+ 	OptionsPanel options_menu_;
+ 	KeysMenu psp_controls_;
+ 	AbstractMenu* active_menu_;
+--- a/menus/options_panel.cpp
++++ b/menus/options_panel.cpp
+@@ -4,48 +4,90 @@
+ #include <array>
+ 
+ #include "core/app.h"
++#include "asset_io.h"
+ #include "core/debug.h"
+ #include "engine/half_tone.h"
+ #include "engine/input.h"
+ #include "engine/sound.h"
+ #include "native_view.h"
+ #include "platform.h"
++#include "localization.h"
++#include "menus/txt_defines.h"
+ 
+ namespace {
+-enum Entry { Music, Effects, Analog, Guide, Configure, Return };
+-constexpr std::array rowY{151, 197, 292, 338, 384, 435};
++using PspLocale::Key;
++using PspLocale::text;
++enum Entry { Music, Effects, Analog, Guide, Language, Save, Load, Autosave, Return };
++constexpr std::array rowY{105, 134, 194, 223, 265, 294, 323, 352, 401};
++constexpr std::array labels{Key::options_music, Key::options_sound, Key::options_analog,
++                            Key::options_guide, Key::options_language,
++                            Key::options_save, Key::options_load, Key::options_autosave, Key::options_return};
+ 
+-std::string setting(int value) {
+-	return "- " + std::to_string(value) + " +";
++void drawVolume(SDL::Surface* surf, Entry entry, int volume, bool selected) {
++	const auto anchor = PspView::map({556, rowY[entry], 0, 0});
++	const auto ticks = assets().pics.controls.anim("volume_ticks");
++	const auto previous = PspView::layer();
++	PspView::select(PspView::Layer::NativeUi);
++	constexpr int width = 5, gap = 2, count = 10;
++	int x = anchor.x - count * (width + gap) + gap;
++	for (int i = 0; i < count; ++i, x += width + gap)
++		ticks[(selected ? 2 : 0) + (i < volume)]->BlitTo(surf, x, anchor.y);
++	PspView::select(previous);
+ }
+ }
+ 
+-OptionsPanel::OptionsPanel() {
+-	for (const char* text : {"MUSIC", "SOUND FX", "ANALOG STICKS", "CONTROLS GUIDE", "CONFIGURE BUTTONS", "RETURN"})
+-		items_.AddEntry(text);
++OptionsPanel::OptionsPanel(bool profileActions) : profileActions_(profileActions) {
++	for (int i = 0; i <= Return; ++i) {
++		if (profileActions_ || i < Language || i == Return) items_.AddEntry({});
++	}
++}
++
++int OptionsPanel::selectedEntry() const {
++	return !profileActions_ && items_.focused() == Language ? Return : items_.focused();
+ }
+ 
+ void OptionsPanel::Draw(SDL::Surface* surf) const {
+ 	if (guide_) return;
+ 	const auto previous = PspView::layer();
+ 	PspView::select(PspView::Layer::Menu);
+-	Rect box{44, 32, 596, 476};
+-	halfTone(surf, &box);
+ 	auto& fonts = assets().fonts;
+-	fonts.menu.printC(surf, 320, 48, "OPTIONS");
+-	fonts.menu.printC(surf, 320, 99, "AUDIO SETTINGS");
+-	fonts.menu.printC(surf, 320, 247, "CONTROLS");
+-	for (unsigned i = 0; i < rowY.size(); ++i) {
+-		auto& font = items_.focused() == static_cast<int>(i) ? fonts.menus : fonts.menu;
+-		font.print(surf, 80, rowY[i], items_.entry(i));
++	if (profileActions_ || !graphics.HasPauseOptionsBackdrop()) {
++		Rect box{44, 32, 596, 476};
++		halfTone(surf, &box);
++		if (!profileActions_) {
++			for (int i = Language; i <= Autosave; ++i)
++				fonts.small_menu.printScreen(surf, 80, rowY[i], text(labels[i]));
++			fonts.small_menu.printScreen(surf, 556, rowY[Autosave],
++			                             settings().autosave ? "ON" : "OFF", Font::Align::Right);
++			fonts.small_menu.printScreen(surf, 556, rowY[Language],
++			                             PspLocale::languageName(settings().lang), Font::Align::Right);
++			Rect disabled{74, 261, 562, 385};
++			halfTone(surf, &disabled);
++			graphics.CapturePauseOptionsBackdrop();
++		}
++	}
++	if (!profileActions_) graphics.BeginGameplayGe();
++	else if (!PspAssets::inGameplay()) graphics.BeginInterfaceGe();
++	fonts.small_menu.printScreen(surf, 320, 43, texts()[TXT_OPTIONS], Font::Align::Center);
++	fonts.small_menu.printScreen(surf, 320, 73, text(Key::options_audio), Font::Align::Center);
++	fonts.small_menu.printScreen(surf, 320, 163, text(Key::options_controls), Font::Align::Center);
++	const auto selected = selectedEntry();
++	for (int i = 0; i <= Return; ++i) {
++		if (!profileActions_ && i >= Language && i <= Autosave) continue;
++		auto& font = selected == i ? fonts.small_menus : fonts.small_menu;
++		font.printScreen(surf, 80, rowY[i], text(labels[i]));
+ 	}
+ 	const auto value = [&](Entry entry, const std::string& text) {
+-		auto& font = items_.focused() == entry ? fonts.menus : fonts.menu;
+-		font.printR(surf, 556, rowY[entry], text);
++		auto& font = selected == entry ? fonts.small_menus : fonts.small_menu;
++		font.printScreen(surf, 556, rowY[entry], text, Font::Align::Right);
+ 	};
+-	value(Music, setting(settings().music_volume));
+-	value(Effects, setting(settings().sound_fx_volume));
+-	value(Analog, settings().psp_analog ? "- ON +" : "- OFF +");
++	drawVolume(surf, Music, settings().music_volume, selected == Music);
++	drawVolume(surf, Effects, settings().sound_fx_volume, selected == Effects);
++	value(Analog, settings().psp_analog ? "ON" : "OFF");
++	if (profileActions_) {
++		value(Language, PspLocale::languageName(settings().lang));
++		value(Autosave, settings().autosave ? "ON" : "OFF");
++	}
+ 	PspView::select(previous);
+ }
+ 
+@@ -61,7 +103,7 @@
+ 	if (in.pressedCode(PSP_MENU_BACK)) return MenuType::Main;
+ 	const bool confirm = items_.Navigate(true);
+ 	const int delta = static_cast<int>(in.pressedCode(SDLK_RIGHT)) - static_cast<int>(in.pressedCode(SDLK_LEFT));
+-	switch (items_.focused()) {
++	switch (selectedEntry()) {
+ 		case Music:
+ 			if (delta) {
+ 				settings().music_volume = std::clamp(settings().music_volume + delta, 0, 10);
+@@ -83,8 +125,18 @@
+ 				debug << "PSP controls guide opened\n";
+ 			}
+ 			break;
+-		case Configure:
+-			if (confirm) return MenuType::Keys_Keyboard;
++		case Language:
++			if (profileActions_ && (delta || confirm))
++				App::current().setLanguage(settings().lang == LANG_IT ? LANG_UK : LANG_IT);
++			break;
++		case Save:
++			if (profileActions_ && confirm) return MenuType::SaveProfile;
++			break;
++		case Load:
++			if (profileActions_ && confirm) return MenuType::LoadProfile;
++			break;
++		case Autosave:
++			if (profileActions_ && (delta || confirm)) settings().autosave = !settings().autosave;
+ 			break;
+ 		case Return:
+ 			if (confirm) return MenuType::Main;
+--- a/menus/options_panel.h
++++ b/menus/options_panel.h
+@@ -6,12 +6,14 @@
+ 
+ class OptionsPanel : public AbstractMenu {
+    public:
+-	OptionsPanel();
++	explicit OptionsPanel(bool profileActions);
+ 	bool guideVisible() const { return guide_; }
+ 	void Draw(SDL::Surface* surf) const override;
+ 	int ProcessEvent() override;
+ 
+    private:
++	int selectedEntry() const;
++	const bool profileActions_;
+ 	MenuList items_;
+ 	bool guide_ = false;
+ };
+--- a/menus/title_screen.cpp
++++ b/menus/title_screen.cpp
+@@ -13,6 +13,7 @@
+ 
+ 	switch (next) {
+ 		case MenuType::Main:
++			if (active_menu_ != &first_menu_) first_menu_.Refresh();
+ 			active_menu_ = &first_menu_;
+ 			break;
+ 		case MenuType::Options:
+@@ -31,4 +32,9 @@
+ 	return RET_CONTINUE;
+ }
+ 
+-void TitleScreen::draw(SDL::Surface* surf) { active_menu_->Draw(surf); }
++void TitleScreen::draw(SDL::Surface* surf, std::string_view startupNotice) {
++	if (active_menu_ == &first_menu_ && !startupNotice.empty())
++		first_menu_.DrawWithNotice(surf, startupNotice);
++	else
++		active_menu_->Draw(surf);
++}
+--- a/menus/title_screen.h
++++ b/menus/title_screen.h
+@@ -20,7 +20,8 @@
+ 
+    public:
+ 	TitleScreen() : active_menu_(&first_menu_) {}
++	bool isMainMenu() const { return active_menu_ == &first_menu_; }
+ 	bool guideVisible() const { return options_menu_.guideVisible(); }
+ 	int update();  // One of the RET_ codes
+-	void draw(SDL::Surface* surf);
++	void draw(SDL::Surface* surf, std::string_view startupNotice = {});
+ };

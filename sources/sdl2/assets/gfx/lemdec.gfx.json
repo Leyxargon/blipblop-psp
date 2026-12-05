@@ -1,0 +1,9 @@
+{
+  "sheets": [
+    {"name": "screens", "path": "lemdec.gfx/screens.png", "frames": [
+      {"x": 0, "y": 0, "w": 640, "h": 480, "xSpot": 0, "ySpot": 0},
+      {"x": 640, "y": 0, "w": 640, "h": 480, "xSpot": 0, "ySpot": 0},
+      {"x": 1280, "y": 0, "w": 640, "h": 480, "xSpot": 0, "ySpot": 0}
+    ]}
+  ]
+}

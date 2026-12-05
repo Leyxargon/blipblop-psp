@@ -1,0 +1,350 @@
+--- a/cinematics/cine_player.cpp
++++ b/cinematics/cine_player.cpp
+@@ -1,3 +1,5 @@
++#include "resources.h"
++
+ #include <algorithm>
+ #include <cctype>
+ #include <charconv>
+@@ -47,7 +49,7 @@
+ 	back_surf = back;
+ 
+ 	auto dir = asset_path_prefix("cin", file);
+-	std::ifstream input(dir + ".json");
++	PspResources::Input input(dir + ".json");
+ 	if (!input.good()) {
+ 		debug << "CINEPlayer -> Cannot open file " << dir << ".json"
+ 			  << "\n";
+--- a/cinematics/rpg_player.cpp
++++ b/cinematics/rpg_player.cpp
+@@ -1,3 +1,5 @@
++#include "resources.h"
++
+ #include "native_view.h"
+ #include <fstream>
+ #include "cinematics/rpg_player.h"
+@@ -24,7 +26,7 @@
+ 
+ bool RPGPlayer::attachFile(const char* f) {
+ 	auto dir = asset_path_prefix("rpg", f);
+-	std::ifstream input(dir + ".json");
++	PspResources::Input input(dir + ".json");
+ 	if (!input.good()) {
+ 		debug << "RPGPlayer::attachFile() -> Cannot open " << dir + ".json"
+ 			  << "\n";
+--- a/core/game.cpp
++++ b/core/game.cpp
+@@ -1,3 +1,5 @@
++#include "resources.h"
++
+ #include "entities/gore_splatter.h"
+ #include <algorithm>
+ 
+@@ -265,13 +267,13 @@
+ 	world_.resetLevel();
+ 
+ 	PspAssets::beginLevel(level_name);
+-	const auto loadingStarted = PspPerf::now();
++	const auto loadingStarted = PspPerf::measure();
+ 	if (!loadLevel(level_name)) {
+ 		PspAssets::transition(PspAssets::Transition::LoadError);
+ 		releaseLevel();
+ 		co_return false;
+ 	}
+-	debug << "PSP level load_us=" << PspPerf::now() - loadingStarted << '\n';
++	debug << "PSP level load_us=" << PspPerf::measure() - loadingStarted << '\n';
+ 	logPspMemory("level loaded");
+ 
+ 	level().rules.flamethrower_ok = std::string_view(level_name) != "lvl/snorkniv.lvl" && std::string_view(level_name) != "lvl/snorkniv2.lvl";
+@@ -399,9 +401,9 @@
+ 	}
+ 
+ 	if (!in.quitRequested()) {
+-		const auto started = PspPerf::now();
++		const auto started = PspPerf::measure();
+ 		world_.scroll.prepare(level().camera, level().terrain);
+-		debug << "PSP decor prefill_us=" << PspPerf::now() - started << '\n';
++		debug << "PSP decor prefill_us=" << PspPerf::measure() - started << '\n';
+ 		debug << "Now getting into game loop.\n";
+ 		logPspMemory("gameplay start");
+ 		PspAssets::checkpoint("gameplay.begin");
+@@ -499,7 +501,7 @@
+ 	auto dirname = asset_path(level_name);
+ 	auto json_path = dirname + ".json";
+ 
+-	std::ifstream input(json_path);
++	PspResources::Input input(json_path);
+ 	if (!input.good()) {
+ 		debug << "Game::chargeNiveau() -> Cannot load <" << json_path << ">\n";
+ 		return false;
+@@ -552,7 +554,7 @@
+ 	vic_val2 = data["vic_val2"];
+ 
+ 	const auto terrainPath = "assets/psp-cache/terrain/" + std::string(std::string_view(level_name).substr(4)) + ".bin";
+-	std::ifstream collision(terrainPath, std::ios::binary);
++	PspResources::Input collision(terrainPath, std::ios::binary);
+ 	char signature[4];
+ 	std::uint32_t width = 0;
+ 	auto loadRows = [&](auto& rows, unsigned count, unsigned elements) {
+@@ -848,7 +850,7 @@
+ void Game::updateAll() {
+ 	Entities& entities = level().entities;
+     const bool detail = PspPerf::simulationDetail();
+-    auto started = detail ? PspPerf::now() : 0;
++    auto started = detail ? PspPerf::measure() : 0;
+     const auto mark = [&](PspPerf::Phase phase) {
+         if (detail) started = PspPerf::record(phase, started);
+     };
+@@ -898,7 +900,7 @@
+ 	UpdateCollection(entities.enemies);
+ 	UpdateCollection(entities.gore);
+ 	UpdateCollection(entities.enemy_shots);
+-    const auto splatterStarted = detail ? PspPerf::now() : 0;
++    const auto splatterStarted = detail ? PspPerf::measure() : 0;
+     // Some effects append more splatters during their own update.
+     for (std::size_t i = 0; i < entities.splatters.size(); ++i)
+         entities.splatters[i]->update();
+@@ -924,7 +926,7 @@
+ }
+ 
+ void Game::drawAll(bool active) {
+-	const auto drawStarted = PspPerf::now();
++	const auto drawStarted = PspPerf::measure();
+ 	graphics.StartGameplayFrame();
+ 	Entities& entities = level().entities;
+ 	if (!active) {
+@@ -1000,7 +1002,7 @@
+ 	PspPerf::simulationSteps(requested - remaining);
+ 	work.requested = requested;
+ 	work.executed = requested - remaining;
+-	work.simulationUs = static_cast<unsigned>(PspPerf::record(PspPerf::Phase::Simulation, work.started) - work.started);
++	if constexpr (PSP_LOGGING) work.simulationUs = static_cast<unsigned>(PspPerf::record(PspPerf::Phase::Simulation, work.started) - work.started);
+ 
+ 	const bool paused = in.scanKey(SDLK_ESCAPE);
+ 	co_await updateMenu();
+@@ -1128,7 +1130,7 @@
+             return;
+         }
+         const auto count = items.size();
+-        const auto started = PspPerf::now();
++        const auto started = PspPerf::measure();
+         RemoveDestroyed(items);
+         PspPerf::entityWork(category, started, count, count - items.size());
+     };
+@@ -1469,7 +1471,7 @@
+ 	}
+ }
+ bool Game::loadList(const char* file_path) {
+-	std::ifstream input(file_path);
++	PspResources::Input input(file_path);
+ 	if (!input.good()) {
+ 		debug << "Cannot open " << file_path << "\n";
+ 		return false;
+--- a/core/text_data.cpp
++++ b/core/text_data.cpp
+@@ -1,3 +1,5 @@
++#include "resources.h"
++
+ #include "core/text_data.h"
+ 
+ #include <charconv>
+@@ -11,7 +13,7 @@
+ 
+ bool TextData::load(const char* file) {
+ 	auto dir = asset_path(file);
+-	std::ifstream input(dir + ".json");
++	PspResources::Input input(dir + ".json");
+ 	if (!input.good()) {
+ 		return false;
+ 	}
+--- a/engine/font.cpp
++++ b/engine/font.cpp
+@@ -1,3 +1,5 @@
++#include "resources.h"
++
+ #include <fstream>
+ 
+ #include "engine/graphics.h"
+@@ -16,7 +18,7 @@
+ 
+ bool Font::load(const char* file_path, bool nativePacked) {
+ 	auto font_path = asset_path_prefix("lft", file_path);
+-	std::ifstream input(font_path + ".json");
++	PspResources::Input input(font_path + ".json");
+ 	if (!input.good()) {
+ 		debug << "Font::load->Cannot open " << font_path + ".json"
+ 			  << "\n";
+@@ -33,7 +35,7 @@
+ 
+ 	std::string image_path = asset_path_prefix("lft", data["path"].get<std::string>().c_str());
+ 	if (!nativePacked) {
+-		SDL_Surface* surf = IMG_Load(image_path.c_str());
++		SDL_Surface* surf = pspLoadResourceImage(image_path.c_str());
+ 		if (!surf) {
+ 			debug << "Can not load image " << image_path << '\n';
+ 			return false;
+@@ -42,7 +44,7 @@
+ 	}
+ 
+ 	const auto name = font_path.substr(font_path.find_last_of('/') + 1);
+-	std::ifstream packed("assets/psp-cache/sprites/" + name + ".bbf", std::ios::binary);
++	PspResources::Input packed("assets/psp-cache/sprites/" + name + ".bbf", std::ios::binary);
+ 	char magic[4];
+ 	bool havePack = packed.read(magic, 4) && std::string_view(magic, 4) == "BBS2";
+ 	gameplay_glyphs_.clear();
+--- a/engine/picture_bank.cpp
++++ b/engine/picture_bank.cpp
+@@ -1,3 +1,5 @@
++#include "resources.h"
++
+ #include "engine/picture_bank.h"
+ 
+ #include <algorithm>
+@@ -61,7 +63,7 @@
+ }
+ 
+ static SDL_Surface* loadImage(const std::string& path) {
+-	SDL_Surface* loaded = IMG_Load(asset_path_prefix("gfx", path.c_str()).c_str());
++	SDL_Surface* loaded = pspLoadResourceImage(asset_path_prefix("gfx", path.c_str()).c_str());
+ 	if (!loaded || loaded->format->format == SDL_PIXELFORMAT_ABGR8888) return loaded;
+ 	const PspPerf::Scope color(PspPerf::Phase::AssetColor);
+ 	SDL_Surface* image = loaded ? SDL_ConvertSurfaceFormat(loaded, SDL_PIXELFORMAT_ABGR8888, 0) : nullptr;
+@@ -78,7 +80,7 @@
+ 	if (italian && std::string_view(file) == "native_go.gfx") file = "native_go_it.gfx";
+ 	auto dir = asset_path_prefix("gfx", file);
+ 
+-	std::ifstream input(dir + ".json");
++	PspResources::Input input(dir + ".json");
+ 	if (!input.good()) {
+ 		debug << "PictureBank::loadGFX() - File not found " << dir + ".json"
+ 			  << "\n";
+@@ -96,7 +98,7 @@
+ 		return false;
+ 	};
+ 	const bool decor = bank_sheets.size() == 1 && bank_sheets[0]["name"] == "screens";
+-	std::ifstream packed;
++	PspResources::Input packed;
+ 	auto format = SDL::FramePack::Original;
+ 	char magic[4];
+ 	if (!decor && !briefingBank && !menuBank) {
+@@ -120,7 +122,7 @@
+ 		decltype(sheets_) sheets;
+ 		bool havePack = format == SDL::FramePack::Sprites;
+ 		size_t packedFrames = 0;
+-		std::ifstream alternatePack;
++		PspResources::Input alternatePack;
+ 		bool hasLocalizedGeometry = false;
+ 		if (menuBank) {
+ 			packed.open("assets/psp-cache/menu/" + std::string(bank) + ".bbf", std::ios::binary);
+@@ -208,7 +210,7 @@
+ 			sheets[name] = {first, static_cast<int>(pictures.size()) - first};
+ 		}
+ 		if (menuBank) {
+-			const auto started = PspPerf::now();
++			const auto started = PspPerf::measure();
+ 			// The larger Italian word masks share the cinematic bank. Leave
+ 			// room for its script and music before materializing its textures.
+ 			if (warm && havePack && !hasLocalizedGeometry && (bank == "intro.gfx" || bank == "inter.gfx")) {
+@@ -216,7 +218,7 @@
+ 				for (const auto& texture : textures) texture->Get();
+ 			}
+ 			debug << "PSP native menu bank " << file << " packed=" << packedFrames << "/" << pictures.size()
+-			      << " warm_us=" << PspPerf::now() - started << '\n';
++			      << " warm_us=" << PspPerf::measure() - started << '\n';
+ 		}
+ 		if (format == SDL::FramePack::Sprites)
+ 			debug << "PSP sprite bank " << file << " packed=" << packedFrames << "/" << pictures.size() << '\n';
+--- a/core/debug.h
++++ b/core/debug.h
+@@ -4,4 +4,10 @@
+ #include <fstream>
+ #include <string>
+ 
++#if PSP_LOGGING
+ extern std::ostream& debug;
++#else
++extern std::ostream& pspDisabledLog;
++// The inactive branch is type checked without evaluating any stream operands.
++#define debug if constexpr (true) {} else pspDisabledLog
++#endif
+--- a/core/main.cpp
++++ b/core/main.cpp
+@@ -58,7 +58,13 @@
+ }
+ 
+ int main(int argc, char** argv) {
+-	if (!initPsp(argc > 0 ? argv[0] : nullptr)) pspFatal("Copy the assets folder next to EBOOT.PBP.");
++	if (!initPsp(argc > 0 ? argv[0] : nullptr)) {
++#if PSP_STANDALONE
++        pspFatal("Cannot open the EBOOT.PBP resources.");
++#else
++        pspFatal("Copy the assets folder next to EBOOT.PBP.");
++#endif
++    }
+ #if PSP_DEV_TOOLS
+ 	const bool safe_mode = parseCmdLine(argc, argv);
+ #else
+--- a/core/startup.cpp
++++ b/core/startup.cpp
+@@ -27,8 +27,8 @@
+ void Bug(const char* txt) { report(txt, L"Blip'n Blop : Error reporting", MB_ICONERROR); }
+ void Warning(const char* txt) { report(txt, L"Blip'n Blop : Warning", MB_ICONWARNING); }
+ #else
+-void Bug(const char* txt) { std::cerr << "Bug: " << txt << "\n"; }
+-void Warning(const char* txt) { std::cerr << "Warning: " << txt << "\n"; }
++void Bug(const char* txt) { debug << "Bug: " << txt << "\n"; }
++void Warning(const char* txt) { debug << "Warning: " << txt << "\n"; }
+ #endif
+ 
+ bool InitApp(bool) {
+@@ -45,10 +45,12 @@
+ 	if (!audio.init()) {
+ 		Warning("Cannot initialise audio. Sound will be turned off");
+ 	} else {
++		if constexpr (PSP_LOGGING) {
+ 		int frequency, channels;
+ 		Uint16 format;
+ 		if (Mix_QuerySpec(&frequency, &format, &channels))
+ 			debug << "PSP mixer " << frequency << " Hz format=" << format << " channels=" << channels << '\n';
++		}
+ 	}
+ 
+ 	graphics.Init();
+--- a/engine/sdl_surface.cpp
++++ b/engine/sdl_surface.cpp
+@@ -213,7 +213,7 @@
+         PspDecor::invalidateTexture();
+         decor_tiled = false;
+ 
+-		const auto decodeStarted = PspPerf::now();
++		const auto decodeStarted = PspPerf::measure();
+ 		int width = 0, height = 0;
+ 		SDL_QueryTexture(texture, nullptr, nullptr, &width, &height);
+ 		if (w_ > width || h_ > height) throw std::runtime_error("Image exceeds the shared PSP texture: " + path_);
+@@ -229,7 +229,7 @@
+ 		decor_texture = this;
+ 		PspPerf::record(PspPerf::Phase::Png, decodeStarted);
+ 		debug << "PSP shared texture " << path_ << " x=" << region_.x << " y=" << region_.y
+-		      << " load_us=" << PspPerf::now() - decodeStarted << '\n';
++		      << " load_us=" << PspPerf::measure() - decodeStarted << '\n';
+ 		logPspMemory(gfxBankPath(path_).starts_with("brief") ? "briefing ready" : "decoration ready");
+ 		return texture;
+ 	}
+@@ -321,7 +321,7 @@
+ 		void* pixels = nullptr;
+ 		int pitch = 0;
+ 		if (SDL_LockTexture(texture.get(), nullptr, &pixels, &pitch) < 0) throw textureError("Cannot lock");
+-		const auto started = PspPerf::now();
++		const auto started = PspPerf::measure();
+ 		bool decoded = false;
+ 		if (packed_) {
+ 			uLongf count = bytes();
+@@ -363,7 +363,7 @@
+ 		std::unique_ptr<SDL_Surface, decltype(&SDL_FreeSurface)> image(
+ 			SDL_CreateRGBSurfaceWithFormat(0, region_.w, region_.h, 32, SDL_PIXELFORMAT_ABGR8888), SDL_FreeSurface);
+ 		if (!image) throw textureError("Cannot allocate surface for");
+-		const auto reading = PspPerf::now();
++		const auto reading = PspPerf::measure();
+ 		const auto decoded = read_png_region(path_.c_str(), region_.x, region_.y, region_.w, region_.h, image->pixels, image->pitch);
+ 		PspAssets::mainRead(PspAssets::Kind::Other, 1, 0, reading);
+ 		if (!decoded)

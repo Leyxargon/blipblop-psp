@@ -1,0 +1,1406 @@
+{
+  "blocks": [
+    {
+      "name": "Logo",
+      "items": [
+        {
+          "name": "SetPos",
+          "params": [
+            0,
+            320,
+            240
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            0,
+            "loaded_logo"
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            250
+          ]
+        }
+      ]
+    },
+    {
+      "name": "They",
+      "items": [
+        {
+          "name": "SetPos",
+          "params": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            0,
+            "they_are_coming"
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            1,
+            0,
+            54
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            1,
+            "red_band:0"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            1,
+            -40,
+            0,
+            10000
+          ]
+        },
+        {
+          "name": "SetXWarp",
+          "params": [
+            1,
+            -640,
+            640
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            2,
+            640,
+            54
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            2,
+            "red_band:1"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            2,
+            -40,
+            0,
+            10000
+          ]
+        },
+        {
+          "name": "SetXWarp",
+          "params": [
+            2,
+            -640,
+            640
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            3,
+            242,
+            64
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            3,
+            "word_they"
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Are",
+      "items": [
+        {
+          "name": "SetPos",
+          "params": [
+            1,
+            0,
+            191
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            2,
+            640,
+            191
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            3,
+            258,
+            201
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            3,
+            "word_are"
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Coming",
+      "items": [
+        {
+          "name": "SetPos",
+          "params": [
+            1,
+            0,
+            327
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            2,
+            640,
+            327
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            3,
+            184,
+            337
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            3,
+            "word_coming"
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Snuff et scare",
+      "items": [
+        {
+          "name": "ResetAll",
+          "params": []
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            0,
+            "red_curtain:0"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            0,
+            0,
+            -20,
+            10000
+          ]
+        },
+        {
+          "name": "SetYWarp",
+          "params": [
+            0,
+            -480,
+            480
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            1,
+            0,
+            480
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            1,
+            "red_curtain:1"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            1,
+            0,
+            -20,
+            10000
+          ]
+        },
+        {
+          "name": "SetYWarp",
+          "params": [
+            1,
+            -480,
+            480
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            2,
+            0,
+            480
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            2,
+            "smurf_devil"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            2,
+            0,
+            -20,
+            22
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            30
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            3,
+            640,
+            480
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            3,
+            "bear"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            3,
+            0,
+            -20,
+            22
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            85
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Textes",
+      "items": [
+        {
+          "name": "ResetAll",
+          "params": []
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            0,
+            0,
+            120
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            0,
+            "purple_band:0"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            0,
+            -10,
+            0,
+            10000
+          ]
+        },
+        {
+          "name": "SetXWarp",
+          "params": [
+            0,
+            -640,
+            640
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            1,
+            640,
+            120
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            1,
+            "purple_band:1"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            1,
+            -10,
+            0,
+            10000
+          ]
+        },
+        {
+          "name": "SetXWarp",
+          "params": [
+            1,
+            -640,
+            640
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            2,
+            450,
+            160
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            2,
+            "word_bad"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            2,
+            -2,
+            0,
+            1000
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            3,
+            720,
+            300
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            3,
+            "word_evil"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            3,
+            -3,
+            0,
+            1000
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            4,
+            640,
+            250
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            4,
+            "word_nasty"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            4,
+            -1,
+            0,
+            1000
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            5,
+            260,
+            270
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            5,
+            "word_sadistic"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            5,
+            -1,
+            0,
+            1000
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            6,
+            360,
+            320
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            6,
+            "word_vicious"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            6,
+            -2,
+            0,
+            1000
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            110
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flash blanc",
+      "items": [
+        {
+          "name": "ResetAll",
+          "params": []
+        },
+        {
+          "name": "SetBackColor",
+          "params": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            2
+          ]
+        },
+        {
+          "name": "SetBackColor",
+          "params": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pika attaque",
+      "items": [
+        {
+          "name": "SetPos",
+          "params": [
+            0,
+            126,
+            0
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            0,
+            "blue_curtain:0"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            0,
+            0,
+            -20,
+            10000
+          ]
+        },
+        {
+          "name": "SetYWarp",
+          "params": [
+            0,
+            -480,
+            480
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            1,
+            126,
+            480
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            1,
+            "blue_curtain:1"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            1,
+            0,
+            -20,
+            10000
+          ]
+        },
+        {
+          "name": "SetYWarp",
+          "params": [
+            1,
+            -480,
+            480
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            2,
+            171,
+            480
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            2,
+            "pikachu_girl"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            2,
+            0,
+            -5,
+            92
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            150
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flash blanc",
+      "items": [
+        {
+          "name": "ResetAll",
+          "params": []
+        },
+        {
+          "name": "SetBackColor",
+          "params": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            2
+          ]
+        },
+        {
+          "name": "SetBackColor",
+          "params": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Snuff doigt",
+      "items": [
+        {
+          "name": "SetPos",
+          "params": [
+            0,
+            126,
+            0
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            0,
+            "dark_red_curtain:0"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            0,
+            0,
+            20,
+            10000
+          ]
+        },
+        {
+          "name": "SetYWarp",
+          "params": [
+            0,
+            480,
+            -480
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            1,
+            126,
+            -480
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            1,
+            "dark_red_curtain:1"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            1,
+            0,
+            20,
+            10000
+          ]
+        },
+        {
+          "name": "SetYWarp",
+          "params": [
+            1,
+            480,
+            -480
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            2,
+            171,
+            35
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            2,
+            "smurf"
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flash blanc",
+      "items": [
+        {
+          "name": "ResetAll",
+          "params": []
+        },
+        {
+          "name": "SetBackColor",
+          "params": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            2
+          ]
+        },
+        {
+          "name": "SetBackColor",
+          "params": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Textes 2",
+      "items": [
+        {
+          "name": "ResetAll",
+          "params": []
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            0,
+            0,
+            120
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            0,
+            "purple_band:0"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            0,
+            -10,
+            0,
+            10000
+          ]
+        },
+        {
+          "name": "SetXWarp",
+          "params": [
+            0,
+            -640,
+            640
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            1,
+            640,
+            120
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            1,
+            "purple_band:1"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            1,
+            -10,
+            0,
+            10000
+          ]
+        },
+        {
+          "name": "SetXWarp",
+          "params": [
+            1,
+            -640,
+            640
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            2,
+            450,
+            160
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            2,
+            "word_rude"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            2,
+            -2,
+            0,
+            1000
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            3,
+            720,
+            300
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            3,
+            "word_ugly"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            3,
+            -3,
+            0,
+            1000
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            4,
+            640,
+            250
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            4,
+            "word_stupid"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            4,
+            -1,
+            0,
+            1000
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            5,
+            260,
+            270
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            5,
+            "word_dumb"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            5,
+            -1,
+            0,
+            1000
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            6,
+            360,
+            320
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            6,
+            "word_bad"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            6,
+            -2,
+            0,
+            1000
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            110
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lara",
+      "items": [
+        {
+          "name": "ResetAll",
+          "params": []
+        },
+        {
+          "name": "SetClip",
+          "params": [
+            0,
+            80,
+            640,
+            400
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            0,
+            0,
+            80
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            0,
+            "lara"
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ray arrive",
+      "items": [
+        {
+          "name": "SetPos",
+          "params": [
+            1,
+            -300,
+            90
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            1,
+            "rayman"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            1,
+            20,
+            0,
+            15
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Luigi arrive",
+      "items": [
+        {
+          "name": "SetPos",
+          "params": [
+            2,
+            640,
+            90
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            2,
+            "luigi"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            2,
+            -20,
+            0,
+            10
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            60
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dario arrive",
+      "items": [
+        {
+          "name": "SetPos",
+          "params": [
+            3,
+            320,
+            400
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            3,
+            "mario"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            3,
+            0,
+            -10,
+            32
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            100
+          ]
+        },
+        {
+          "name": "SetClip",
+          "params": [
+            0,
+            0,
+            640,
+            480
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flash blanc",
+      "items": [
+        {
+          "name": "ResetAll",
+          "params": []
+        },
+        {
+          "name": "SetBackColor",
+          "params": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            2
+          ]
+        },
+        {
+          "name": "SetBackColor",
+          "params": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Who",
+      "items": [
+        {
+          "name": "SetPos",
+          "params": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            0,
+            "who_can_stop_them"
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            1,
+            0,
+            54
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            1,
+            "red_band:0"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            1,
+            -40,
+            0,
+            10000
+          ]
+        },
+        {
+          "name": "SetXWarp",
+          "params": [
+            1,
+            -640,
+            640
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            2,
+            640,
+            54
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            2,
+            "red_band:1"
+          ]
+        },
+        {
+          "name": "SetMove",
+          "params": [
+            2,
+            -40,
+            0,
+            10000
+          ]
+        },
+        {
+          "name": "SetXWarp",
+          "params": [
+            2,
+            -640,
+            640
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            3,
+            248,
+            64
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            3,
+            "word_who"
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Can",
+      "items": [
+        {
+          "name": "SetPos",
+          "params": [
+            1,
+            0,
+            191
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            2,
+            640,
+            191
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            3,
+            256,
+            200
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            3,
+            "word_can"
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stop them",
+      "items": [
+        {
+          "name": "SetPos",
+          "params": [
+            1,
+            0,
+            329
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            2,
+            640,
+            329
+          ]
+        },
+        {
+          "name": "SetPos",
+          "params": [
+            3,
+            97,
+            339
+          ]
+        },
+        {
+          "name": "SetPic",
+          "params": [
+            3,
+            "word_stop_them"
+          ]
+        },
+        {
+          "name": "RenderScene",
+          "params": [
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "name": "End",
+      "items": [
+        {
+          "name": "EndScene",
+          "params": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "sheets": [
+    {"name": "lcd_specs", "path": "videofondaboss.gfx/lcd_specs.png", "frames": [
+      {"x": 0, "y": 0, "w": 491, "h": 83, "xSpot": 0, "ySpot": 0},
+      {"x": 491, "y": 0, "w": 491, "h": 83, "xSpot": 0, "ySpot": 0},
+      {"x": 982, "y": 0, "w": 491, "h": 83, "xSpot": 0, "ySpot": 0},
+      {"x": 1473, "y": 0, "w": 491, "h": 83, "xSpot": 0, "ySpot": 0},
+      {"x": 0, "y": 83, "w": 491, "h": 83, "xSpot": 0, "ySpot": 0},
+      {"x": 491, "y": 83, "w": 491, "h": 83, "xSpot": 0, "ySpot": 0},
+      {"x": 982, "y": 83, "w": 491, "h": 83, "xSpot": 0, "ySpot": 0},
+      {"x": 1473, "y": 83, "w": 491, "h": 83, "xSpot": 0, "ySpot": 0},
+      {"x": 0, "y": 166, "w": 491, "h": 83, "xSpot": 0, "ySpot": 0},
+      {"x": 491, "y": 166, "w": 491, "h": 83, "xSpot": 0, "ySpot": 0},
+      {"x": 982, "y": 166, "w": 491, "h": 83, "xSpot": 0, "ySpot": 0},
+      {"x": 1473, "y": 166, "w": 491, "h": 83, "xSpot": 0, "ySpot": 0},
+      {"x": 0, "y": 249, "w": 491, "h": 83, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "worldmap", "path": "videofondaboss.gfx/worldmap.png", "frames": [
+      {"x": 0, "y": 0, "w": 169, "h": 96, "xSpot": 0, "ySpot": 0},
+      {"x": 169, "y": 0, "w": 169, "h": 96, "xSpot": 0, "ySpot": 0},
+      {"x": 338, "y": 0, "w": 169, "h": 96, "xSpot": 0, "ySpot": 0},
+      {"x": 507, "y": 0, "w": 169, "h": 96, "xSpot": 0, "ySpot": 0},
+      {"x": 676, "y": 0, "w": 169, "h": 96, "xSpot": 0, "ySpot": 0},
+      {"x": 845, "y": 0, "w": 169, "h": 96, "xSpot": 0, "ySpot": 0},
+      {"x": 1014, "y": 0, "w": 169, "h": 96, "xSpot": 0, "ySpot": 0},
+      {"x": 1183, "y": 0, "w": 169, "h": 96, "xSpot": 0, "ySpot": 0},
+      {"x": 1352, "y": 0, "w": 169, "h": 96, "xSpot": 0, "ySpot": 0},
+      {"x": 1521, "y": 0, "w": 169, "h": 96, "xSpot": 0, "ySpot": 0},
+      {"x": 1690, "y": 0, "w": 169, "h": 96, "xSpot": 0, "ySpot": 0},
+      {"x": 1859, "y": 0, "w": 169, "h": 96, "xSpot": 0, "ySpot": 0},
+      {"x": 0, "y": 96, "w": 169, "h": 96, "xSpot": 0, "ySpot": 0},
+      {"x": 169, "y": 96, "w": 169, "h": 96, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "electronic_board", "path": "videofondaboss.gfx/electronic_board.png", "frames": [
+      {"x": 0, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0},
+      {"x": 61, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0},
+      {"x": 122, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0},
+      {"x": 183, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0},
+      {"x": 244, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0},
+      {"x": 305, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0},
+      {"x": 366, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0},
+      {"x": 427, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0},
+      {"x": 488, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0},
+      {"x": 549, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0},
+      {"x": 610, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0},
+      {"x": 671, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0},
+      {"x": 732, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0},
+      {"x": 793, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0},
+      {"x": 854, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "electronic1_overlay", "path": "videofondaboss.gfx/electronic1_overlay.png", "frames": [
+      {"x": 0, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "electronic3_overlay", "path": "videofondaboss.gfx/electronic3_overlay.png", "frames": [
+      {"x": 0, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "electronic2_overlay", "path": "videofondaboss.gfx/electronic2_overlay.png", "frames": [
+      {"x": 0, "y": 0, "w": 61, "h": 52, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "snow_screen", "path": "videofondaboss.gfx/snow_screen.png", "frames": [
+      {"x": 0, "y": 0, "w": 40, "h": 124, "xSpot": 0, "ySpot": 0},
+      {"x": 40, "y": 0, "w": 40, "h": 124, "xSpot": 0, "ySpot": 0},
+      {"x": 80, "y": 0, "w": 40, "h": 124, "xSpot": 0, "ySpot": 0},
+      {"x": 120, "y": 0, "w": 40, "h": 124, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "camera_screen_frame", "path": "videofondaboss.gfx/camera_screen_frame.png", "frames": [
+      {"x": 0, "y": 0, "w": 75, "h": 4, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "camera_screen", "path": "videofondaboss.gfx/camera_screen.png", "frames": [
+      {"x": 0, "y": 0, "w": 75, "h": 87, "xSpot": 0, "ySpot": 0},
+      {"x": 75, "y": 0, "w": 75, "h": 87, "xSpot": 0, "ySpot": 0},
+      {"x": 150, "y": 0, "w": 75, "h": 87, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "assembler_listing", "path": "videofondaboss.gfx/assembler_listing.png", "frames": [
+      {"x": 0, "y": 0, "w": 75, "h": 519, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "windows", "path": "videofondaboss.gfx/windows.png", "frames": [
+      {"x": 0, "y": 0, "w": 75, "h": 87, "xSpot": 0, "ySpot": 0},
+      {"x": 75, "y": 0, "w": 74, "h": 87, "xSpot": 0, "ySpot": 0},
+      {"x": 149, "y": 0, "w": 75, "h": 87, "xSpot": 0, "ySpot": 0},
+      {"x": 224, "y": 0, "w": 74, "h": 87, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "dos_prompt", "path": "videofondaboss.gfx/dos_prompt.png", "frames": [
+      {"x": 0, "y": 0, "w": 24, "h": 7, "xSpot": 0, "ySpot": 0},
+      {"x": 24, "y": 0, "w": 31, "h": 9, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "boss_fan", "path": "videofondaboss.gfx/boss_fan.png", "frames": [
+      {"x": 0, "y": 0, "w": 51, "h": 76, "xSpot": 0, "ySpot": 0},
+      {"x": 51, "y": 0, "w": 51, "h": 76, "xSpot": 0, "ySpot": 0},
+      {"x": 102, "y": 0, "w": 51, "h": 76, "xSpot": 0, "ySpot": 0},
+      {"x": 153, "y": 0, "w": 51, "h": 76, "xSpot": 0, "ySpot": 0}
+    ]}
+  ]
+}

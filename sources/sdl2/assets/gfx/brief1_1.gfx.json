@@ -1,0 +1,7 @@
+{
+  "sheets": [
+    {"name": "briefing", "path": "brief1_1.gfx/briefing.png", "frames": [
+      {"x": 0, "y": 0, "w": 640, "h": 450, "xSpot": 0, "ySpot": 0}
+    ]}
+  ]
+}

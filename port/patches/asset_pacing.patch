@@ -1,0 +1,2639 @@
+--- a/core/game.cpp
++++ b/core/game.cpp
+@@ -1,3 +1,4 @@
++#include "entities/gore_splatter.h"
+ #include <algorithm>
+ 
+ #include <cstring>
+@@ -43,12 +44,13 @@
+ #include "entities/vehicle.h"
+ #include "psp_json.h"
+ #include "core/asset_path.h"
+-#include <base64.h>
+ #include "perf.h"
++#include "world_profile.h"
+ #include "platform.h"
+ #include "gameplay_ge.h"
+ #include "native_view.h"
+ #include "decor_tiles.h"
++#include "asset_io.h"
+ 
+ using json = PspJson;
+ 
+@@ -203,6 +205,11 @@
+ 	}
+ 
+ 	releaseGame();
++    if (in.quitRequested()) {
++        player1.reset();
++        player2.reset();
++        co_return;
++    }
+ 
+ 	if (!assets().pics.inter.loadGFX("inter.gfx")) pspFatal("Cannot reload the interface.");
+ 
+@@ -234,17 +241,25 @@
+ 	timer_tick = 0;
+ 	go_.Reset();
+ 
+-	auto abortDebugLevel = [&] {
++	const auto finish = [&](PspAssets::Transition reason) {
++		PspAssets::gameplay(false);
++		PspAssets::transition(reason);
+ 		if (player1) player1->endLevel();
+ 		if (player2) player2->endLevel();
+-		assets().music.inter.stop();
++		assets().music.level.stop();
++		PspAssets::checkpoint("finish.events");
++	};
++	const auto abortDebugLevel = [&] {
++		finish(PspAssets::Transition::Diagnostic);
+ 		releaseLevel();
+ 	};
+ 
+ 	world_.resetLevel();
+ 
++	PspAssets::beginLevel(level_name);
+ 	const auto loadingStarted = PspPerf::now();
+ 	if (!loadLevel(level_name)) {
++		PspAssets::transition(PspAssets::Transition::LoadError);
+ 		releaseLevel();
+ 		co_return false;
+ 	}
+@@ -360,30 +375,16 @@
+ 		}
+ 	}
+ 
+-	if (!in.quitRequested() && audio.sound()) {
+-		// Charge the most common combat sounds while the level is still loading.
+-		if (briefing) {
+-			drawBriefing("Loading");
+-		} else {
+-			drawLoading();
+-			graphics.Flip();
+-		}
+-		const auto started = PspPerf::now();
+-		constexpr std::size_t warmBudget = 2 * 1024 * 1024 + 384 * 1024;
+-		std::size_t remaining = warmBudget;
+-		// Load scripted cues first, while conversion can still get a contiguous workspace.
+-		for (const auto& pending : list_event_dormant) {
+-			if (const auto* cue = dynamic_cast<const EventSound*>(pending.get()))
+-				assets().sounds.level.precache(remaining, 1024 * 1024, {cue->nsnd});
+-		}
+-		assets().sounds.bb.precache(remaining, 192 * 1024);
+-		// Weapon pickups and the explosion shared by multiple enemies.
+-		assets().sounds.misc.precache(remaining, 320 * 1024, {0, 2, 3, 4, 11});
+-		assets().sounds.level.precache(remaining, 128 * 1024);
+-		assets().sounds.level.precache(remaining, 224 * 1024);
+-		debug << "PSP WAV precache bytes=" << warmBudget - remaining
+-		      << " load_us=" << PspPerf::now() - started << '\n';
+-	}
++	if (!in.quitRequested()) {
++        if (briefing) {
++            drawBriefing("Loading");
++        } else {
++            drawLoading();
++            graphics.Flip();
++        }
++        if (!assets().music.level.prepare())
++            pspFatal("Cannot prepare level music.");
++    }
+ 	if (briefing) {
+ 		briefing = false;
+ 		pbk_briefing = {};
+@@ -392,15 +393,13 @@
+ 	if (!in.quitRequested()) {
+ 		const auto started = PspPerf::now();
+ 		world_.scroll.prepare(level().camera, level().terrain);
+-		const auto prefetchStarted = PspPerf::now();
+-		const auto bytes = PspDecor::cacheRemainingStrips();
+-		if (bytes) debug << "PSP opening decor prefetched=" << bytes
+-		                 << " load_us=" << PspPerf::now() - prefetchStarted << '\n';
+ 		debug << "PSP decor prefill_us=" << PspPerf::now() - started << '\n';
+ 		debug << "Now getting into game loop.\n";
+ 		logPspMemory("gameplay start");
+-	}
+-
++		PspAssets::checkpoint("gameplay.begin");
++	}
++
++	PspAssets::gameplay(!in.quitRequested());
+ 	updateEvents();
+ 	updateAll();
+ 
+@@ -419,20 +418,17 @@
+ 		co_return true;
+ 	}
+ 
++	const auto reason = (in.quitRequested() || skipped) ? PspAssets::Transition::Exit
++	    : players_dead ? PspAssets::Transition::GameOver : PspAssets::Transition::Natural;
++	finish(reason);
++	if (in.quitRequested()) {
++		debug << "Application killed\n";
++		releaseLevel();
++		co_return false;
++	}
+ 	if (players_dead) debug << "Players died\n";
+ 	if (level_done) debug << "Level complete\n";
+ 	if (skipped) debug << "User skipped\n";
+-	if (in.quitRequested()) debug << "Application killed\n";
+-
+-	if (player1 != nullptr) {
+-		player1->endLevel();
+-	}
+-
+-	if (player2 != nullptr) {
+-		player2->endLevel();
+-	}
+-
+-	assets().music.level.stop();
+ 
+ 	// A bonus level gives the lives back and cannot be lost
+ 	if (type == LVL_BONUS && !skipped && !in.quitRequested()) {
+@@ -480,6 +476,9 @@
+ 		co_await showPE(true, true);
+ 	}
+ 
++	if (debugNextLevel_ >= 0) PspAssets::transition(PspAssets::Transition::Diagnostic);
++	else if (in.quitRequested()) PspAssets::transition(PspAssets::Transition::Exit);
++	PspAssets::checkpoint("finish.presented");
+ 	drawLoading();
+ 	graphics.Flip();
+ 
+@@ -503,7 +502,9 @@
+ 	debug << "---------------------------------------------------------------\n";
+ 
+ 	logPspMemory("level loading");
++	PspAssets::checkpoint("parse.before", level_name);
+ 	json data = json::parse(input);
++	PspAssets::checkpoint("parse.after", level_name);
+ 	input.close();
+ 
+ 	// Every asset but the background is optional, an empty name means the level has none
+@@ -526,18 +527,6 @@
+ 	terrain.width = terrain.screens * 640;
+ 
+ 	const size_t level_size_8 = terrain.width / 8;
+-	// Release each encoded field and decode one collision table at a time.
+-	// This also keeps the temporary collision data out of the graphics loading peak.
+-	auto decode = [&](const char* key) {
+-		auto decoded = from_base64(data.at(key).get_ref<const std::string&>());
+-		data.erase(key);
+-		return decoded;
+-	};
+-	auto truncated = [&] {
+-		debug << "Game::chargeNiveau() -> Truncated collision data in <" << json_path << ">\n";
+-		return false;
+-	};
+-
+ 	terrain.decor.resize(terrain.screens);
+ 	for (size_t i = 0; i < terrain.screens; i++) {
+ 		terrain.decor[i] = data["num_decor"][i];
+@@ -554,43 +543,54 @@
+ 	vic_flag2 = data["vic_flag2"];
+ 	vic_val2 = data["vic_val2"];
+ 
+-	{
+-		const auto platform = decode("y_plat");
+-		const auto rowBytes = terrain.width * sizeof(int32_t);
+-		if (platform.size() < NB_MAX_PLATFORMS * rowBytes) return truncated();
+-		terrain.platforms.resize(NB_MAX_PLATFORMS);
+-		for (int i = 0; i < NB_MAX_PLATFORMS; i++) {
+-			auto& row = terrain.platforms[i];
+-			row.resize(terrain.width);
+-			std::memcpy(row.data(), platform.data() + i * rowBytes, rowBytes);
+-		}
+-	}
+-
+-	auto loadWalls = [&](const char* key, auto& walls) {
+-		const auto decoded = decode(key);
+-		if (decoded.size() < 60 * level_size_8) return false;
+-		walls.resize(60);
+-		for (size_t i = 0; i < 60; i++) {
+-			const auto row = decoded.begin() + i * level_size_8;
+-			walls[i].assign(row, row + level_size_8);
++	const auto terrainPath = "assets/psp-cache/terrain/" + std::string(std::string_view(level_name).substr(4)) + ".bin";
++	std::ifstream collision(terrainPath, std::ios::binary);
++	char signature[4];
++	std::uint32_t width = 0;
++	auto loadRows = [&](auto& rows, unsigned count, unsigned elements) {
++		using Cell = typename std::decay_t<decltype(rows)>::value_type::value_type;
++		const auto bytes = sizeof(Cell) * elements;
++		unsigned request = count * sizeof(typename std::decay_t<decltype(rows)>::value_type);
++		PspAssets::checkpoint("terrain.allocate", terrainPath.c_str(), bytes);
++		try {
++			rows.resize(count);
++			request = bytes;
++			for (auto& row : rows) {
++				row.resize(elements);
++				if (!collision.read(reinterpret_cast<char*>(row.data()), bytes)) return false;
++			}
++		} catch (const std::bad_alloc&) {
++			PspAssets::checkpoint("terrain.allocate.failed", terrainPath.c_str(), request);
++			throw;
+ 		}
+ 		return true;
+ 	};
+-	if (!loadWalls("murs_opaques", terrain.solid) || !loadWalls("murs_sanglants", terrain.bloody))
+-		return truncated();
+-
+-	bool loaded = load("gfx_decors", "gfx/", "background", true, [](const char* f) { return assets().pics.decor.loadGFX(f); }) &&
++	if (!collision.read(signature, sizeof(signature)) ||
++		std::string_view(signature, sizeof(signature)) != "BBT1" ||
++		!collision.read(reinterpret_cast<char*>(&width), sizeof(width)) || width != terrain.width ||
++		!loadRows(terrain.platforms, NB_MAX_PLATFORMS, terrain.width) ||
++		!loadRows(terrain.solid, 60, level_size_8) ||
++		!loadRows(terrain.bloody, 60, level_size_8) || collision.peek() != std::char_traits<char>::eof()) {
++		debug << "Cannot load PSP collision tables <" << terrainPath << ">\n";
++		return false;
++	}
++	collision.close();
++
++	if (data["sbk_ennemis"].get_ref<const std::string&>().empty()) assets().sounds.level.clear();
++	if (data["fichier_mbk"].get_ref<const std::string&>().empty()) assets().music.level.clear();
++
++	bool loaded = load("sbk_ennemis", "sfx/", "SBK", false, [](const char* f) { return assets().sounds.level.loadSFX(f); }) &&
++				  load("fichier_mbk", "mbk/", "MBK", false, [](const char* f) { return assets().music.level.open(f); }) &&
++				  load("gfx_decors", "gfx/", "background", true, [](const char* f) { return assets().pics.decor.loadGFX(f); }) &&
+ 				  load("gfx_niveau", "gfx/", "level stuff", false, [](const char* f) { return assets().pics.level.loadGFX(f); }) &&
+ 				  load("gfx_ennemis", "gfx/", "ennemies", false, [](const char* f) { return assets().pics.enemies.loadGFX(f); }) &&
+-				  load("sbk_ennemis", "sfx/", "SBK", false, [](const char* f) { return assets().sounds.level.loadSFX(f); }) &&
+-				  load("fichier_mbk", "mbk/", "MBK", false, [](const char* f) { return assets().music.level.open(f); }) &&
+ 				  load("fichier_rpg", "rpg/", "RPG file", false,
+ 					   [&](const char* f) {
+-						   rpg.attachFile(f);
+-						   return true;
++						   return rpg.attachFile(f);
+ 					   }) &&
+ 				  load("gfx_rpg", "gfx/", "RPG GFX", false, [](const char* f) { return assets().pics.rpg.loadGFX(f); });
+ 	if (!loaded) return false;
++	PspAssets::checkpoint("load.banks");
+ 
+ 	size_t nb_events = data["events"].size();
+ 	for (size_t i = 0; i < nb_events; i++) {
+@@ -810,6 +810,10 @@
+ }
+ 
+ void Game::releaseLevel() {
++	PspAssets::gameplay(false);
++	PspAssets::checkpoint("release.before");
++	PspDecor::close();
++	PspAssets::checkpoint("release.decor");
+ 	PspView::select(PspView::Layer::Menu);
+ 	world_.resetLevel();
+ 	list_event_dormant.clear();
+@@ -820,15 +824,22 @@
+ 	assets().pics.enemies = {};
+ 	assets().pics.level = {};
+ 	assets().pics.rpg = {};
+-	assets().sounds.level = {};
+-	releasePspEffects();
+-	assets().music.level.clear();
++	assets().sounds.level.quiesce();
++	assets().music.level.quiesce();
++	PspAssets::checkpoint("release.audio");
++	rpg.clearFile();
+ 	pbk_briefing = {};
+ 	briefing = false;
++	PspAssets::checkpoint("release.after");
+ }
+ 
+ void Game::updateAll() {
+ 	Entities& entities = level().entities;
++    const bool detail = PspPerf::simulationDetail();
++    auto started = detail ? PspPerf::now() : 0;
++    const auto mark = [&](PspPerf::Phase phase) {
++        if (detail) started = PspPerf::record(phase, started);
++    };
+ 	session().phase = !session().phase;
+ 
+ 	if (session().phase) slow_phase = !slow_phase;
+@@ -850,6 +861,7 @@
+ 	// Scroll again so locks set by the events apply
+ 	if (!level().camera.frozen) level().camera.follow(session().players, true, static_cast<int>(level().terrain.width));
+ 
++    mark(PspPerf::Phase::SimEvents);
+ 	updateCheat();
+ 
+ 	effects_.update();
+@@ -872,7 +884,11 @@
+ 	UpdateCollection(entities.enemies);
+ 	UpdateCollection(entities.gore);
+ 	UpdateCollection(entities.enemy_shots);
+-	UpdateCollection(entities.splatters);
++    const auto splatterStarted = detail ? PspPerf::now() : 0;
++    // Some effects append more splatters during their own update.
++    for (std::size_t i = 0; i < entities.splatters.size(); ++i)
++        entities.splatters[i]->update();
++    if (detail) PspPerf::entityWork(PspPerf::EntityWork::Update, splatterStarted, entities.splatters.size(), 0);
+ 	UpdateCollection(entities.bonus);
+ 	UpdateCollection(entities.foregrounds);
+ 
+@@ -885,9 +901,12 @@
+ 	updateFlags();
+ 	updateGoArrow();
+ 
++    mark(PspPerf::Phase::SimEntities);
+ 	manageCollisions();
+ 
++    mark(PspPerf::Phase::SimCollisions);
+ 	cleanLists();
++    mark(PspPerf::Phase::SimCleanup);
+ }
+ 
+ void Game::drawAll(bool flip) {
+@@ -907,38 +926,50 @@
+ 		fps_start = SDL_GetTicks();
+ 	}
+ 
+-	PspView::select(PspView::Layer::World);
+-	world_.scroll.draw(level().camera, level().terrain);
+-	DrawCollection(entities.static_bgs);
+-	DrawCollection(entities.animated_bgs);
+-
+-	effects_.drawBubbles();
+-
+-	DrawCollection(entities.moving_platforms);
+-	DrawCollection(entities.splatters);
+-	DrawCollection(entities.gore);
+-
+-	graphics.BeginGameplayGe();
+-	DrawCollection(entities.enemies);
+-	DrawCollection(entities.enemy_shots);
+-	DrawCollection(entities.bonus);
+-	DrawCollection(entities.bb_shots);
+-	DrawCollection(session().players);
+-	DrawCollection(entities.vehicles);
+-	DrawCollection(list_impacts);
+-	DrawCollection(entities.cows);
+-	effects_.drawWeather();
+-	DrawCollection(entities.foregrounds);
+-
+-	effects_.drawDistortion();
+-
+-	drawHUB();
+-	PspView::select(PspView::Layer::Overlay);
+-	drawTimer();
+-	go_.Draw();
+-	DrawCollection(entities.cool_texts);
++    using namespace PspWorldProfile;
++    {
++        const Frame world;
++        const auto layer = [](Layer name, auto&& draw) {
++            const Scope scope(name);
++            draw();
++        };
++        const auto collection = [this](Layer name, const auto& items) {
++            const Scope scope(name, items.size());
++            DrawCollection(items);
++        };
++        PspView::select(PspView::Layer::World);
++        layer(Scroll, [&] { world_.scroll.draw(level().camera, level().terrain); });
++        collection(StaticBg, entities.static_bgs);
++        collection(AnimatedBg, entities.animated_bgs);
++        layer(Bubbles, [&] { effects_.drawBubbles(); });
++        collection(Platforms, entities.moving_platforms);
++        collection(Splatter, entities.splatters);
++        collection(Gore, entities.gore);
++
++        graphics.BeginGameplayGe();
++        collection(Enemies, entities.enemies);
++        collection(Shots, entities.enemy_shots);
++        collection(Bonuses, entities.bonus);
++        collection(Shots, entities.bb_shots);
++        collection(Players, session().players);
++        collection(Vehicles, entities.vehicles);
++        collection(Impacts, list_impacts);
++        collection(Cows, entities.cows);
++        layer(Weather, [&] { effects_.drawWeather(); });
++        collection(Foreground, entities.foregrounds);
++        layer(Water, [&] { effects_.drawDistortion(); });
++        layer(Hud, [&] { drawHUB(); });
++        PspView::select(PspView::Layer::Overlay);
++        layer(Text, [&] {
++            drawTimer();
++            go_.Draw();
++            DrawCollection(entities.cool_texts);
++        });
++    }
+ 
+ 	drawDebugInfos();
++    PspPerf::worldWork(entities.animated_bgs.size(), entities.gore.size(),
++                       entities.splatters.size(), list_event.size());
+ 	PspPerf::gameDraw(level().camera.offset, entities.enemies.size(), entities.bb_shots.size() + entities.enemy_shots.size());
+ 	PspPerf::record(PspPerf::Phase::Draw, drawStarted);
+ 
+@@ -951,6 +982,7 @@
+ 	{
+ 		PspPerf::Scope sample(PspPerf::Phase::Simulation);
+ 		const int requested = update_regulator_.Step();
++        PspPerf::beginSimulation(requested);
+ 		int remaining = requested;
+ 		// A dialog starts as soon as an event asks for it, like it did inside updateAll.
+ 		for (; remaining > 0 && session().rpg_to_play == -1; --remaining) updateAll();
+@@ -961,26 +993,32 @@
+ 	if (debugNextLevel_ >= 0) co_return;
+ 	co_await updateRPG();
+ 
+-	if (debugNextLevel_ < 0) drawAll();
++	if (debugNextLevel_ < 0) {
++        const auto before = PspDecor::recoveries();
++        drawAll();
++        if (PspDecor::recoveries() != before) update_regulator_.Skip();
++    }
+ }
+ 
+ void Game::releaseGame() {
+ 	session().players.clear();
+-	Mix_HaltChannel(-1);
+-	releasePspEffects();
+ 
+ 	auto& data = assets();
+ 	data.pics.blip = {};
+ 	data.pics.blop = {};
+ 	data.pics.bb = {};
++    GoreSplatter::releasePool();
+ 	data.pics.misc = {};
+ 	data.pics.rpg_bb = {};
+ 	data.fonts.score_blip = {};
+ 	data.fonts.score_blop = {};
+ 	data.fonts.ammo = {};
+ 	data.fonts.ammo_used = {};
+-	data.sounds.bb = {};
+-	data.sounds.misc = {};
++	data.sounds.bb.clear();
++	data.sounds.misc.clear();
++	data.sounds.level.clear();
++	data.music.level.clear();
++	PspAssets::checkpoint("session.release");
+ 	logPspMemory("session assets released");
+ }
+ 
+@@ -1003,6 +1041,7 @@
+ 
+ 	if (!assets().pics.misc.loadGFX("misc.gfx")) return false;
+ 
++    GoreSplatter::preparePictures(assets().pics.misc.anim("gore_drop"));
+ 	debug << "Successfully loaded <misc.gfx>\n";
+ 
+ 	if (!assets().pics.rpg_bb.loadGFX("rpg_bb.gfx")) return false;
+@@ -1025,11 +1064,11 @@
+ 
+ 	debug << "Successfully loaded <ammo2.lft>\n";
+ 
+-	if (!assets().sounds.misc.loadSFX("misc.sfx")) return false;
++	if (!assets().sounds.misc.loadSFX("misc.sfx", SoundBank::Region::Shared)) return false;
+ 
+ 	debug << "Successfully loaded <misc.sfx>\n";
+ 
+-	if (!assets().sounds.bb.loadSFX("bb.sfx")) return false;
++	if (!assets().sounds.bb.loadSFX("bb.sfx", SoundBank::Region::Players)) return false;
+ 
+ 	debug << "Successfully loaded <bb.sfx>\n";
+ 
+@@ -1056,23 +1095,35 @@
+ 
+ void Game::cleanLists() {
+ 	Entities& entities = level().entities;
+-	RemoveDestroyed(session().players);
+-	RemoveDestroyed(entities.static_bgs);
+-	RemoveDestroyed(entities.bb_shots);
+-	RemoveDestroyed(entities.cows);
+-	RemoveDestroyed(list_impacts);
+-	RemoveDestroyed(entities.enemies);
+-	RemoveDestroyed(entities.bonus);
+-	RemoveDestroyed(entities.enemy_gens);
+-	RemoveDestroyed(entities.bonus_gens);
+-	RemoveDestroyed(entities.cool_texts);
+-	RemoveDestroyed(entities.animated_bgs);
+-	RemoveDestroyed(entities.foregrounds);
+-	RemoveDestroyed(entities.splatters);
+-	RemoveDestroyed(entities.enemy_shots);
++    using Work = PspPerf::EntityWork;
++    const bool detail = PspPerf::simulationDetail();
++    const auto clean = [&]<class Collection>(Collection& items, Work category) {
++        if (!detail) {
++            RemoveDestroyed(items);
++            return;
++        }
++        const auto count = items.size();
++        const auto started = PspPerf::now();
++        RemoveDestroyed(items);
++        PspPerf::entityWork(category, started, count, count - items.size());
++    };
++    clean(session().players, Work::Other);
++    clean(entities.static_bgs, Work::Other);
++    clean(entities.bb_shots, Work::Shots);
++    clean(entities.cows, Work::Other);
++    clean(list_impacts, Work::Impacts);
++    clean(entities.enemies, Work::Enemies);
++    clean(entities.bonus, Work::Bonus);
++    clean(entities.enemy_gens, Work::Other);
++    clean(entities.bonus_gens, Work::Other);
++    clean(entities.cool_texts, Work::Other);
++    clean(entities.animated_bgs, Work::Other);
++    clean(entities.foregrounds, Work::Other);
++    clean(entities.splatters, Work::Splatters);
++    clean(entities.enemy_shots, Work::EnemyShots);
+ 	effects_.removeDestroyed();
+-	RemoveDestroyed(entities.gore);
+-	RemoveDestroyed(entities.moving_platforms);
++    clean(entities.gore, Work::Gore);
++    clean(entities.moving_platforms, Work::Other);
+ }
+ 
+ void Game::updateEvents() {
+@@ -1201,6 +1252,7 @@
+ 
+ 	bool continued = true;
+ 
++	PspPerf::dialogue(true);
+ 	debug << "PSP dialogue " << session().rpg_to_play << " at camera x=" << level().camera.offset << '\n';
+ 	rpg.startPlay(session().rpg_to_play);
+ 
+@@ -1214,6 +1266,7 @@
+ 
+ 	rpg.stopPlay();
+ 	co_await in.waitClean();
++	PspPerf::dialogue(false);
+ 	session().rpg_to_play = -1;
+ 	update_regulator_.Skip();
+ }
+--- a/core/main.cpp
++++ b/core/main.cpp
+@@ -50,7 +50,9 @@
+ 	debug << "Releasing Blip & Blop\n";
+ 	debug << "---------------------------------------------------------------\n";
+ 
++	audio.shutdown();
+ 	App::current().save();
++	closePspDiagnostics();
+ }
+ 
+ int main(int argc, char** argv) {
+@@ -62,8 +64,6 @@
+ 	} catch (const std::exception& e) {
+ 		pspFatal(e.what());
+ 	}
+-
+-	atexit(cleanup);
+ 
+ 	debug << "Game.go"
+ 		  << "\n";
+@@ -84,10 +84,14 @@
+ 		0, true);
+ #else
+ 	while (!root.done()) {
++        const auto previous = PspPerf::lastPresentation();
+ 		in.update();
+ 		resumeFrame();
++        // Input-only waits must leave time for the lower-priority asset worker.
++        if (previous == PspPerf::lastPresentation() && !root.done()) SDL_Delay(1);
+ 	}
+ #endif
+ 
++	cleanup();
+ 	return 0;
+ }
+--- a/engine/sound.h
++++ b/engine/sound.h
+@@ -15,22 +15,22 @@
+    public:
+ 	// Turns everything off when the device cannot open
+ 	bool init();
++	void shutdown();
+ 	bool music() const { return music_; }
+ 	bool sound() const { return sound_; }
+ 	void muteMusic() { music_ = false; }
+ };
+ 
+ extern Audio audio;
+-void releasePspEffects();
+ 
+ class Sound {
+-	std::string path_;
+-	int channel_ = -1;
+-	int loop_count_ = 0;
++    friend class SoundBank;
++    const Sint16* samples_ = nullptr;
++    unsigned frames_ = 0, channels_ = 0;
++    int channel_ = -1;
++    int loop_count_ = 0;
+ 
+-   public:
+-	void load(const char* file_path);
+-	void precache(std::size_t& budget, std::size_t maxClip) const;
+-	void play(int flags = 0);
+-	void stop();
++public:
++    void play(int flags = 0);
++    void stop();
+ };
+--- a/engine/sound_bank.h
++++ b/engine/sound_bank.h
+@@ -1,16 +1,27 @@
+ #pragma once
+ 
+-#include <initializer_list>
+-#include <vector>
++#include <array>
+ 
+ #include "engine/sound.h"
+ 
+ class SoundBank {
+-	std::vector<Sound> tab_;
++public:
++    enum class Region { Players, Shared, Level };
++    static constexpr unsigned maxClips = 256;
+ 
+-   public:
+-	bool loadSFX(const char* file_name);
+-	void precache(std::size_t& budget, std::size_t maxClip, std::initializer_list<int> slots = {}) const;
+-	void play(int n, int flags = 0);
+-	void stop(int n);
++    SoundBank() = default;
++    ~SoundBank();
++    SoundBank(const SoundBank&) = delete;
++    SoundBank& operator=(const SoundBank&) = delete;
++    void quiesce();
++    void clear();
++    bool loadSFX(const char* file_name, Region region = Region::Level);
++    void play(int n, int flags = 0);
++    void stop(int n);
++
++private:
++    std::array<Sound, maxClips> tab_{};
++    std::array<char, 64> identity_{};
++    Region region_ = Region::Level;
++    unsigned bytes_ = 0, count_ = 0;
+ };
+--- a/engine/music_bank.h
++++ b/engine/music_bank.h
+@@ -3,18 +3,32 @@
+ #include <SDL2/SDL_mixer.h>
+ 
+ #include <memory>
++#include "music_stream.h"
+ #include <string>
+ #include <vector>
+ 
+ class MusicBank {
+-	std::vector<std::string> tracks_;
+-	std::unique_ptr<Mix_Music, decltype(&Mix_FreeMusic)> playing_{nullptr, &Mix_FreeMusic};
++    using TrackHandle = std::unique_ptr<Mix_Music, decltype(&Mix_FreeMusic)>;
++    struct Track {
++        explicit Track(std::string filename) : path(std::move(filename)) {}
++        std::string path;
++        std::unique_ptr<PspMusic::Stream> stream;
++        TrackHandle music{nullptr, &Mix_FreeMusic};
++    };
++    std::vector<Track> tracks_;
++    std::string identity_;
++    TrackHandle immediate_{nullptr, &Mix_FreeMusic};
++    std::size_t resident_ = 0;
+ 	bool loop_ = true;
+ 
+    public:
+ 	~MusicBank();
++	void quiesce();
+ 	void clear();
+ 	bool open(const char* file, bool loop = true);
++	bool prepare();
+ 	void play(int n);
+ 	void stop();
+ };
++
++void servicePspMusic();
+--- a/engine/sdl_surface.h
++++ b/engine/sdl_surface.h
+@@ -1,6 +1,7 @@
+ #pragma once
+ 
+ #include <SDL2/SDL.h>
++#include "decor_tiles.h"
+ #include <string>
+ #include <cstdint>
+ #include <memory>
+@@ -12,6 +13,8 @@
+ 	int right;
+ 	int bottom;
+ };
++
++namespace PspGameplayGe { struct Image; }
+ 
+ namespace SDL {
+ 
+@@ -31,6 +34,7 @@
+ 	Surface(const Surface &) = delete;
+ 	Surface &operator=(const Surface &) = delete;
+ 
++	PspDecor::Source scrollSource() const { return {this, path_, region_}; }
+ 	int w() const { return w_; }
+ 	int h() const { return h_; }
+ 	bool loadPackedFrame(std::istream& input, FramePack format);
+@@ -49,6 +53,11 @@
+ 
+    private:
+ 	void Target();
++    void detachRecent();
++    void attachRecent();
++    SDL_Texture* getTexture(const SDL_Rect* region = nullptr);
++	bool packedGeSprite() const;
++	PspGameplayGe::Image geImage();
+ 
+ 	SDL_Texture *texture_;
+ 	SDL_Surface* spritePixels_ = nullptr;
+@@ -58,13 +67,17 @@
+ 	std::string transform_;
+ 	bool decor_ = false;
+ 	bool worldTarget_ = false;
++    std::uint8_t recent_ = 255;
++    bool textureExposed_ = false;
+ 	std::unique_ptr<unsigned char[]> packed_;
+ 	unsigned packedSize_ = 0;
+-	bool nativeMenu_ = false;
+-	bool nativeScreen_ = false;
+-	bool spriteScaled_ = false;
++	bool nativeMenu_ : 1 = false;
++	bool nativeScreen_ : 1 = false;
++	bool spriteScaled_ : 1 = false;
+ 	SDL_Rect spriteSource(SDL_Rect logical) const;
+-	bool packedOpaque_ = false;
++	bool packedOpaque_ : 1 = false;
++    bool binaryAlphaKnown_ : 1 = false;
++    bool binaryAlpha_ : 1 = false;
+ 	int textureWidth() const;
+ 	int textureHeight() const;
+ 	size_t bytes() const { return static_cast<size_t>(textureWidth()) * textureHeight() * 4; }
+--- a/engine/picture.h
++++ b/engine/picture.h
+@@ -16,6 +16,8 @@
+    public:
+ 	Picture(SDL::Surface *s, SDL_Rect r, int xs, int ys) : surf(s), src(r), xspot(xs), yspot(ys) {}
+ 
++	void prepareScroll() const { surf->Get(); }
++	PspDecor::Source scrollSource() const { return surf->scrollSource(); }
+ 	inline int xSize() const { return src.w; };
+ 	inline int ySize() const { return src.h; };
+ 	inline int xSpot() const { return xspot; };
+--- a/engine/sdl_surface.cpp
++++ b/engine/sdl_surface.cpp
+@@ -8,15 +8,18 @@
+ #include <zlib.h>
+ #include <utility>
+ 
++#include "asset_io.h"
+ #include "core/debug.h"
+ #include "decor_tiles.h"
+ #include "engine/graphics.h"
+ #include "engine/errors.h"
+ #include "perf.h"
++#include "world_profile.h"
+ #include "rotated_sprite.h"
+ #include "menu_image.h"
+ #include "platform.h"
+ #include "gameplay_ge.h"
++#include "ge_profile.h"
+ #include "native_view.h"
+ #include "png_region.h"
+ 
+@@ -49,7 +52,12 @@
+ }
+ 
+ // Shared cache for the large banks. The scroll renderer keeps its own visible columns.
+-static std::array<Surface*, 160> recent{};
++static constexpr std::size_t cacheEntries = 160;
++static constexpr std::uint8_t noEntry = 255;
++struct RecentLink { std::uint8_t newer, older; };
++static std::array<Surface*, cacheEntries> residents{};
++static std::array<RecentLink, cacheEntries> recentLinks{};
++static std::uint8_t newest = noEntry, oldest = noEntry;
+ static Surface* decor_texture = nullptr;
+ static bool decor_tiled = false;
+ static size_t active_count = 0;
+@@ -113,34 +121,40 @@
+ 	return {left, top, std::max(1, right - left), std::max(1, bottom - top)};
+ }
+ 
++bool Surface::packedGeSprite() const {
++    return spriteScaled_ && packed_ && !nativeMenu_ && !nativeScreen_ && !decor_;
++}
++
++PspGameplayGe::Image Surface::geImage() {
++    return {spriteGeIdentity_, nullptr, spritePixels_, textureWidth(), textureHeight(), this,
++        [](void* owner) -> const SDL_Surface* {
++            auto& surface = *static_cast<Surface*>(owner);
++            surface.getTexture();
++            return surface.packedGeSprite() ? surface.spritePixels_ : nullptr;
++        }};
++}
++
+ SDL_Texture* Surface::Get(const SDL_Rect* region) {
+-	if (path_.empty() || recent[0] == this) return texture_;
++    textureExposed_ = true;
++    return getTexture(region);
++}
++
++SDL_Texture* Surface::getTexture(const SDL_Rect* region) {
++    PspGeProfile::Scope timer(PspGeProfile::Prepare);
++	if (path_.empty() || (newest != noEntry && recent_ == newest)) return texture_;
+ 	if (decor_) {
+ 		SDL_Texture* texture = pspDecorTexture();
+-		if (decor_texture != this) {
+-			const auto started = PspPerf::now();
+-			if (path_.starts_with("assets/gfx/brief")) {
+-				// Briefings run before the level fills the decor cache.
+-				PspDecor::close();
+-				decor_tiled = false;
+-			} else {
+-				decor_tiled = PspDecor::open(path_, region_);
+-				PspPerf::record(PspPerf::Phase::Tiles, started);
+-			}
+-			if (decor_tiled) {
+-				decor_texture = this;
+-				char message[320];
+-				std::snprintf(message, sizeof(message), "PSP decor tiled %s x=%d y=%d open_us=%llu\n",
+-				              path_.c_str(), region_.x, region_.y, static_cast<unsigned long long>(PspPerf::now() - started));
+-				debug << message;
+-			}
+-		}
+-		if (decor_texture == this) {
+-			if (!decor_tiled || PspDecor::upload(texture, PspView::scaleWorld(region ? *region : SDL_Rect{0, 0, w_, h_}))) return texture;
+-			PspDecor::close();
+-			decor_tiled = false;
+-			debug << "PSP decor tile read failed, decoding original PNG\n";
+-		}
++        if (!path_.starts_with("assets/gfx/brief")) {
++            if (decor_texture != this) {
++                PspDecor::stage(texture, scrollSource());
++                decor_texture = this;
++                decor_tiled = true;
++            }
++            return texture;
++        }
++        if (decor_texture == this) return texture;
++        PspDecor::invalidateTexture();
++        decor_tiled = false;
+ 
+ 		const auto decodeStarted = PspPerf::now();
+ 		int width = 0, height = 0;
+@@ -162,23 +176,29 @@
+ 		logPspMemory(path_.starts_with("assets/gfx/brief") ? "briefing ready" : "decoration ready");
+ 		return texture;
+ 	}
+-	const auto end = recent.begin() + active_count;
+-	const auto entry = std::find(recent.begin(), end, this);
+-	if (entry != end) {
+-		std::rotate(recent.begin(), entry, entry + 1);
+-		return texture_;
+-	}
+-
+-	auto evictOldest = [] {
+-		auto* oldest = recent[--active_count];
+-		cached_bytes -= oldest->bytes();
+-		SDL_DestroyTexture(oldest->texture_);
+-		oldest->texture_ = nullptr;
+-		oldest->spritePixels_ = nullptr;
+-		recent[active_count] = nullptr;
+-	};
+-	const size_t budget = nativeMenu_ ? 7 * 1024 * 1024 : cache_limit;
+-	while (active_count && (active_count == recent.size() || cached_bytes + bytes() > budget))
++    if (texture_) {
++        detachRecent();
++        attachRecent();
++        return texture_;
++    }
++
++    PspWorldProfile::materialized();
++    auto evictOldest = [] {
++        auto* victim = residents[oldest];
++        residents[oldest] = nullptr;
++        victim->detachRecent();
++        victim->recent_ = noEntry;
++        --active_count;
++        cached_bytes -= victim->bytes();
++        PspAssets::resident(PspAssets::Kind::Other, cached_bytes);
++        SDL_DestroyTexture(victim->texture_);
++        victim->texture_ = nullptr;
++        victim->spritePixels_ = nullptr;
++        PspAssets::evicted(PspAssets::Kind::Other);
++    };
++	// Leave headroom for the GE tables while the cinematic pack is resident.
++	const size_t budget = nativeMenu_ ? 26 * 256 * 1024 : PspAssets::textureBudget(cache_limit);
++	while (active_count && (active_count == cacheEntries || cached_bytes + bytes() > budget))
+ 		evictOldest();
+ 	auto textureError = [&](const char* operation) {
+ 		return std::runtime_error(std::string(operation) + " " + path_ + ": " + SDL_GetError());
+@@ -213,16 +233,25 @@
+ 					texture.reset();
+ 					nativeMenu_ = false;
+ 					spriteScaled_ = false;
+-					return Get(region);
++					return getTexture(region);
+ 				}
+ 			}
+ 		}
+ 		if (decoded) {
+ 			opaque = packedOpaque_;
++            if (!binaryAlphaKnown_ && packedGeSprite() && bytes() <= 16384) {
++                const auto* pixels32 = static_cast<const Uint32*>(pixels);
++                binaryAlpha_ = std::all_of(pixels32, pixels32 + bytes() / sizeof(Uint32), [](Uint32 pixel) {
++                    const auto alpha = pixel >> 24;
++                    return alpha == 0 || alpha == 255;
++                });
++                binaryAlphaKnown_ = true;
++            }
+ 			PspPerf::record(nativeMenu_ ? PspPerf::Phase::MenuImage : PspPerf::Phase::DorkFrame, started);
+ 		} else if (transform_.empty()) {
+ 			decoded = read_png_region(path_.c_str(), region_.x, region_.y, textureWidth(), textureHeight(), pixels, pitch);
+ 			PspPerf::record(PspPerf::Phase::Png, started);
++			PspAssets::mainRead(PspAssets::Kind::Other, 1, 0, started);
+ 		}
+ 		SDL_UnlockTexture(texture.get());
+ 		if (decoded) texture_ = texture.release();
+@@ -234,34 +263,55 @@
+ 		std::unique_ptr<SDL_Surface, decltype(&SDL_FreeSurface)> image(
+ 			SDL_CreateRGBSurfaceWithFormat(0, region_.w, region_.h, 32, SDL_PIXELFORMAT_ABGR8888), SDL_FreeSurface);
+ 		if (!image) throw textureError("Cannot allocate surface for");
+-		if (!read_png_region(path_.c_str(), region_.x, region_.y, region_.w, region_.h, image->pixels, image->pitch))
++		const auto reading = PspPerf::now();
++		const auto decoded = read_png_region(path_.c_str(), region_.x, region_.y, region_.w, region_.h, image->pixels, image->pitch);
++		PspAssets::mainRead(PspAssets::Kind::Other, 1, 0, reading);
++		if (!decoded)
+ 			throw std::runtime_error("Cannot decode " + path_);
+ 		image.reset(deriveFrame(image.get(), SDL_Rect{0, 0, region_.w, region_.h}, transform_));
+ 		if (!image) throw textureError("Cannot transform");
+ 		texture_ = graphics.CreateReadableSpriteTexture(image.get(), spritePixels_);
+ 		if (!texture_) throw textureError("Cannot upload");
+ 	}
+-	SDL_SetTextureBlendMode(texture_, opaque ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
+-	SDL_SetTextureScaleMode(texture_, SDL_ScaleModeNearest);
+-	std::move_backward(recent.begin(), recent.begin() + active_count, recent.begin() + active_count + 1);
+-	recent[0] = this;
++	const int blend = SDL_SetTextureBlendMode(texture_, opaque ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
++    const int scale = SDL_SetTextureScaleMode(texture_, SDL_ScaleModeNearest);
++    textureExposed_ |= blend != 0 || scale != 0;
++    recent_ = std::find(residents.begin(), residents.end(), nullptr) - residents.begin();
++    residents[recent_] = this;
++    attachRecent();
+ 	++active_count;
+ 	cached_bytes += bytes();
++	PspAssets::resident(PspAssets::Kind::Other, cached_bytes);
+ 	return texture_;
++}
++
++void Surface::detachRecent() {
++    const auto [newer, older] = recentLinks[recent_];
++    if (newer != noEntry) recentLinks[newer].older = older;
++    else newest = older;
++    if (older != noEntry) recentLinks[older].newer = newer;
++    else oldest = newer;
++}
++
++void Surface::attachRecent() {
++    recentLinks[recent_] = {noEntry, newest};
++    if (newest != noEntry) recentLinks[newest].newer = recent_;
++    else oldest = recent_;
++    newest = recent_;
+ }
+ 
+ Surface::~Surface() {
+ 	if (decor_texture == this) {
++		PspDecor::invalidateTexture();
+ 		decor_texture = nullptr;
+-		PspDecor::close();
+-	}
+-	const auto end = recent.begin() + active_count;
+-	const auto entry = std::find(recent.begin(), end, this);
+-	if (entry != end) {
+-		std::move(entry + 1, end, entry);
+-		recent[--active_count] = nullptr;
+-		cached_bytes -= bytes();
+-	}
++	}
++    if (recent_ != noEntry) {
++        residents[recent_] = nullptr;
++        detachRecent();
++        --active_count;
++        cached_bytes -= bytes();
++        PspAssets::resident(PspAssets::Kind::Other, cached_bytes);
++    }
+ 	if (!texture_) return;
+ 	if (SDL_GetRenderTarget(renderer()) == texture_) SDL_SetRenderTarget(renderer(), nullptr);
+ 	SDL_DestroyTexture(texture_);
+@@ -273,15 +323,18 @@
+ }
+ 
+ void Surface::BltPixels(int x, int y, Surface* src, const SDL_Rect& pixels) {
+-	if (this == graphics.back() || src == graphics.back()) graphics.AccessBack();
++	if (this == graphics.back()) graphics.AccessBack();
++	else if (src == graphics.back()) graphics.AccessBack(Graphics::BackAccess::Read);
+ 	Target();
+ 	const SDL_Rect dst{x, y, pixels.w, pixels.h};
+-	if (SDL_RenderCopy(renderer(), src->Get(), &pixels, &dst) < 0)
++	auto* texture = src->getTexture();
++	PspWorldProfile::software(pixels, dst, w_, h_, texture);
++	if (SDL_RenderCopy(renderer(), texture, &pixels, &dst) < 0)
+ 		throw std::runtime_error(SDL_GetError());
+ }
+ 
+ void Surface::BltFast(int x, int y, Surface* src, Rect* r) {
+-	if (src == graphics.back()) graphics.AccessBack();
++	if (src == graphics.back()) graphics.AccessBack(Graphics::BackAccess::Read);
+ 	SDL_Rect s = r ? SDL_Rect{r->left, r->top, r->right - r->left, r->bottom - r->top} : SDL_Rect{0, 0, src->w_, src->h_};
+ 	SDL_Rect d{x, y, 0, 0};
+ 	// Clip the source to the image and move the destination with it, RenderCopy would stretch instead
+@@ -316,7 +369,10 @@
+ 		d = {full.x + artworkSource.x, full.y + artworkSource.y, artworkSource.w, artworkSource.h};
+ 	} else if (this == graphics.back()) d = PspView::map(d);
+ 	else if (worldTarget_) d = PspView::scaleWorld(d);
+-	if (d.w <= 0 || d.h <= 0 || d.x >= w_ || d.y >= h_ || d.x + d.w <= 0 || d.y + d.h <= 0) return;
++	if (d.w <= 0 || d.h <= 0 || d.x >= w_ || d.y >= h_ || d.x + d.w <= 0 || d.y + d.h <= 0) {
++        PspWorldProfile::culled();
++        return;
++    }
+ 	if (src == this) {
+ 		if (this == graphics.back()) s = PspView::map(s);
+ 		SDL_Rect entire{0, 0, w_, h_};
+@@ -336,22 +392,25 @@
+ 		if (copied < 0) throw std::runtime_error(SDL_GetError());
+ 		src = &scratch;
+ 	}
++    const bool packedGe = this == graphics.back() && PspGameplayGe::active() && src->packedGeSprite();
++    if (packedGe && PspGameplayGe::record(src->geImage(), src->spriteSource(s), d)) return;
+ 	Target();
+-	auto* texture = src->Get(&s);
++	auto* texture = src->getTexture(&s);
+ 	if (src->nativeMenu_ || src->nativeScreen_) {
+ 		s = screen ? artworkSource : scaleSource(src->textureWidth(), src->textureHeight());
+ 	}
+ 	s = decor_texture == src && decor_tiled ? PspView::scaleWorld(s) : src->spriteSource(s);
+ 	if (this == graphics.back()) {
+-		if (PspGameplayGe::record(src->spriteGeIdentity_, texture, src->spritePixels_, s, d)) return;
++		if (!packedGe && PspGameplayGe::record({src->spriteGeIdentity_, texture, src->spritePixels_}, s, d)) return;
++		if (src->packedGeSprite() && graphics.DrawWorldSprite(texture, src->spritePixels_, s, d, !src->textureExposed_ && !src->packedOpaque_, src->binaryAlpha_)) return;
+ 		graphics.AccessBack();
+ 	}
++	PspWorldProfile::software(s, d, w_, h_, texture);
+ 	SDL_RenderCopy(renderer(), texture, &s, &d);
+ }
+ 
+ void Surface::BltRotated(int x, int y, Surface* src, Rect* r, SDL_Point center, float clockwise_deg) {
+-	if (src == graphics.back()) graphics.AccessBack();
+-	Target();
++	if (src == graphics.back()) graphics.AccessBack(Graphics::BackAccess::Read);
+ 	SDL_Rect s = r ? SDL_Rect{r->left, r->top, r->right - r->left, r->bottom - r->top} : SDL_Rect{0, 0, src->w_, src->h_};
+ 	SDL_Rect d{x, y, s.w, s.h};
+ 	if (this == graphics.back()) {
+@@ -359,10 +418,13 @@
+ 		d = PspView::map(d);
+ 		center = {pivot.x - d.x, pivot.y - d.y};
+ 	}
+-	auto* texture = src->Get(&s);
++    const bool packedGe = this == graphics.back() && PspGameplayGe::active() && src->packedGeSprite();
++    if (packedGe && PspGameplayGe::recordRotated(src->geImage(), src->spriteSource(s), d, center, clockwise_deg)) return;
++    Target();
++	auto* texture = src->getTexture(&s);
+ 	s = src->spriteSource(s);
+ 	if (this == graphics.back()) {
+-		if (PspGameplayGe::recordRotated(src->spriteGeIdentity_, texture, src->spritePixels_, s, d, center, clockwise_deg)) return;
++		if (!packedGe && PspGameplayGe::recordRotated({src->spriteGeIdentity_, texture, src->spritePixels_}, s, d, center, clockwise_deg)) return;
+ 		graphics.AccessBack();
+ 	}
+ 	if (renderRotatedSprite(renderer(), texture, s, d, center, clockwise_deg) < 0)
+@@ -370,25 +432,37 @@
+ }
+ 
+ void Surface::BltStretched(const SDL_Rect& dst, Surface* src, const SDL_Rect& r) {
+-	if (src == graphics.back()) graphics.AccessBack();
+-	Target();
++	if (src == graphics.back()) graphics.AccessBack(Graphics::BackAccess::Read);
+ 	const auto d = this == graphics.back() ? PspView::map(dst) : dst;
+-	auto* texture = src->Get(&r);
++    if (this == graphics.back() && PspView::layer() == PspView::Layer::World &&
++        (d.w <= 0 || d.h <= 0 || d.x >= w_ || d.y >= h_ || d.x + d.w <= 0 || d.y + d.h <= 0)) {
++        PspWorldProfile::culled();
++        return;
++    }
++
++    const bool packedGe = this == graphics.back() && PspGameplayGe::active() && src->packedGeSprite();
++    if (packedGe && PspGameplayGe::record(src->geImage(), src->spriteSource(r), d)) return;
++    Target();
++	auto* texture = src->getTexture(&r);
+ 	const auto source = src->spriteSource(r);
+ 	if (this == graphics.back()) {
+-		if (PspGameplayGe::record(src->spriteGeIdentity_, texture, src->spritePixels_, source, d)) return;
++		if (!packedGe && PspGameplayGe::record({src->spriteGeIdentity_, texture, src->spritePixels_}, source, d)) return;
++		if (src->packedGeSprite() && graphics.DrawWorldSprite(texture, src->spritePixels_, source, d, !src->textureExposed_ && !src->packedOpaque_, src->binaryAlpha_)) return;
+ 		graphics.AccessBack();
+ 	}
++	PspWorldProfile::software(source, d, w_, h_, texture);
+ 	SDL_RenderCopy(renderer(), texture, &source, &d);
+ }
+ 
+ void Surface::FillRect(Rect* r, unsigned int color) {
+-	if (this == graphics.back()) graphics.AccessBack();
++	PspWorldProfile::solid(false);
+ 	Target();
++	if (this == graphics.back())
++		graphics.AccessBack(r ? Graphics::BackAccess::Modify : Graphics::BackAccess::Overwrite);
+ 	SDL_SetRenderDrawBlendMode(renderer(), SDL_BLENDMODE_NONE);
+ 	SDL_SetRenderDrawColor(renderer(), color & 0xFF, (color >> 8) & 0xFF, (color >> 16) & 0xFF, color >> 24);
+ 	if (!r) {
+-		SDL_RenderFillRect(renderer(), nullptr);
++		if (SDL_RenderFillRect(renderer(), nullptr) < 0) throw std::runtime_error(SDL_GetError());
+ 		return;
+ 	}
+ 	SDL_Rect rect{r->left, r->top, r->right - r->left, r->bottom - r->top};
+@@ -399,6 +473,7 @@
+ }
+ 
+ void Surface::Darken(Rect* r) {
++	PspWorldProfile::solid(true);
+ 	if (this == graphics.back()) graphics.AccessBack();
+ 	Target();
+ 	SDL_SetRenderDrawBlendMode(renderer(), SDL_BLENDMODE_BLEND);
+@@ -409,7 +484,7 @@
+ }
+ 
+ void Surface::ReadPixels(void* pixels) {
+-	if (this == graphics.back()) graphics.AccessBack();
++	if (this == graphics.back()) graphics.AccessBack(Graphics::BackAccess::Read, PspPerf::FrameCause::Diagnostic);
+ 	Target();
+ 	if (SDL_RenderReadPixels(renderer(), nullptr, SDL_PIXELFORMAT_ABGR8888, pixels, w_ * 4) < 0)
+ 		throw std::runtime_error(SDL_GetError());
+--- a/level/scroll.cpp
++++ b/level/scroll.cpp
+@@ -1,9 +1,12 @@
+ #include "level/scroll.h"
+ 
+ #include <algorithm>
++#include <array>
+ 
+ #include "core/assets.h"
++#include "asset_io.h"
+ #include "engine/graphics.h"
++#include "engine/chrono.h"
+ #include "level/world.h"
+ #include "perf.h"
+ #include "platform.h"
+@@ -38,6 +41,35 @@
+ 	const int endColumn = (targetX + (targetX & 1)) % WIDTH;
+ 	unsigned columns = 0;
+ 	unsigned batches = 0;
++    constexpr int screenWidth = 640;
++    const int visibleEnd = camera.offset + screenWidth;
++    const auto& screens = assets().pics.decor.anim("screens");
++    const auto request = [&] {
++        const auto now = PspPerf::now();
++        // Both follow calls can move two columns per simulation tick. Forced
++        // scroll replaces the second move, and a lock may release this tick.
++        const int rate = 2 + std::max(2, camera.speed);
++        const auto lead = PspDecor::leadTime();
++        std::array<PspDecor::Request, PspDecor::capacity> ahead{};
++        std::size_t count = 0;
++        const void* previous = nullptr;
++        for (int i = n_img_; i < static_cast<int>(terrain.screens) && count < ahead.size(); ++i) {
++            const auto source = screens[terrain.decor[i]]->scrollSource();
++            // A run already in SDL needs no second decoded copy. After a
++            // different source the same image requires staging again.
++            if (i == n_img_ && PspDecor::staged(source)) previous = source.key;
++            if (source.key == previous) continue;
++            previous = source.key;
++            if (std::any_of(ahead.begin(), ahead.begin() + count,
++                            [&](const auto& job) { return job.source.key == source.key; })) continue;
++            const int distance = std::max(0, i * screenWidth - visibleEnd);
++            const auto timeToUse = std::uint64_t(distance) * UPDATE_PERIOD_MS * 1000 / rate;
++            if (count && !camera.lock.on && timeToUse > lead) break;
++            ahead[count++] = {source, now + timeToUse};
++        }
++        PspDecor::prefetch(std::span(ahead).first(count));
++    };
++    request();
+ 
+ 	r.top = 0;
+ 	r.bottom = 480;
+@@ -48,13 +80,24 @@
+ 			const int distance = (endColumn - next_x_ + WIDTH) % WIDTH;
+ 			count = std::min(count, distance);
+ 		}
++        const auto* picture = screens[terrain.decor[n_img_]];
++        const auto source = picture->scrollSource();
++        const int frontier = n_img_ * screenWidth + x_tex_;
++        // worldEdge(x + 640) == worldEdge(x) + 480, including ring wrap.
++        if (PspAssets::inGameplay() && frontier >= visibleEnd && !PspDecor::ready(source)) {
++            PspAssets::decorDeferred();
++            break;
++        }
++        const bool switched = !PspDecor::staged(source);
++        if (switched) picture->prepareScroll();
++
+ 		r.left = x_tex_;
+ 		r.right = x_tex_ + count;
+ 
+ 		// A new decor column replaces everything stamped into the old ring slot.
+ 		Rect recycled{next_x_, 0, next_x_ + count, 480};
+ 		buffer()->FillRect(&recycled, 0xff000000);
+-		assets().pics.decor.anim("screens")[terrain.decor[n_img_]]->BlitPart(buffer(), next_x_, 0, r);
++		picture->BlitPart(buffer(), next_x_, 0, r);
+ 		columns += count;
+ 		++batches;
+ 
+@@ -68,7 +111,10 @@
+ 			next_x_ = 0;
+ 			++n_cache_;
+ 		}
++        if (switched || x_tex_ == 0) request();
+ 	}
++    const int frontier = n_img_ * screenWidth + x_tex_;
++    PspDecor::observe(camera.offset, frontier, frontier - visibleEnd, camera.lock.on);
+ 	PspPerf::scrollWork(columns, batches);
+ }
+ 
+--- a/cinematics/rpg_player.h
++++ b/cinematics/rpg_player.h
+@@ -13,7 +13,7 @@
+ class RPGPlayer {
+    public:
+ 	std::stringstream file_;
+-	std::string file_name_;
++	
+ 	std::string buffer1_;
+ 	std::string buffer2_;
+ 
+@@ -35,7 +35,8 @@
+ 
+ 	RPGPlayer();
+ 
+-	void attachFile(const char* f);
++	bool attachFile(const char* f);
++	void clearFile();
+ 	const Picture* portrait(int n) const;  // Null when nothing is shown on that side
+ 	bool startPlay(int n);
+ 	bool drawScene(SDL::Surface* surf);
+--- a/cinematics/rpg_player.cpp
++++ b/cinematics/rpg_player.cpp
+@@ -21,13 +21,11 @@
+ 	ntxt[1] = 0;
+ }
+ 
+-void RPGPlayer::attachFile(const char* f) { file_name_ = f; }
+-
+-bool RPGPlayer::startPlay(int n) {
+-	auto dir = asset_path_prefix("rpg", file_name_.c_str());
++bool RPGPlayer::attachFile(const char* f) {
++	auto dir = asset_path_prefix("rpg", f);
+ 	std::ifstream input(dir + ".json");
+ 	if (!input.good()) {
+-		debug << "RPGPlayer::startPlay() -> Cannot open " << dir + ".json"
++		debug << "RPGPlayer::attachFile() -> Cannot open " << dir + ".json"
+ 			  << "\n";
+ 		return false;
+ 	}
+@@ -37,9 +35,9 @@
+ 	// The parser reads the old text format, so the JSON script is rebuilt as that text
+ 	file_ = std::stringstream{};
+ 
+-	auto blocks = data["blocks"];
++	const auto& blocks = data["blocks"];
+ 	for (auto block_it = blocks.begin(); block_it != blocks.end(); ++block_it) {
+-		auto block = *block_it;
++		const auto& block = *block_it;
+ 
+ 		std::string name = block["name"];
+ 
+@@ -55,8 +53,8 @@
+ 		file_ << ";"
+ 			  << "\n";
+ 
+-		auto items = block["items"];
+-		for (auto item : items) {
++		const auto& items = block["items"];
++		for (const auto& item : items) {
+ 			std::string key = item[0];
+ 
+ 			if (item.size() == 2) {
+@@ -76,6 +74,15 @@
+ 		}
+ 	}
+ 
++    return true;
++}
++
++void RPGPlayer::clearFile() { file_ = std::stringstream{}; }
++
++bool RPGPlayer::startPlay(int n) {
++    file_.clear();
++    file_.seekg(0);
++
+ 	buffer1_ = "rpg=" + std::to_string(n);
+ 	std::getline(file_, buffer2_);
+ 
+@@ -112,7 +119,7 @@
+ 	return true;
+ }
+ 
+-void RPGPlayer::stopPlay() { file_ = std::stringstream{}; }
++void RPGPlayer::stopPlay() { file_.clear(); }
+ 
+ bool RPGPlayer::drawScene(SDL::Surface* surf) {
+ 	bool not_finished = true;
+--- a/core/game_screens.cpp
++++ b/core/game_screens.cpp
+@@ -1,3 +1,4 @@
++#include "asset_io.h"
+ #include "core/game.h"
+ #include "native_view.h"
+ #include "platform.h"
+@@ -165,6 +166,7 @@
+ 	backdrop->BltPixels(0, 0, back, nativeSnapshot);
+ 	SDL_SetTextureBlendMode(back->Get(), SDL_BLENDMODE_BLEND);
+ 	debug << "PSP results started\n";
++	PspAssets::checkpoint("results.begin");
+ 
+ 	Rect r;
+ 	r.top = 100;
+@@ -237,6 +239,7 @@
+ 	assets().music.inter.stop();
+ 	restoreBackdrop();
+ 	debug << "PSP results finished\n";
++	PspAssets::checkpoint("results.end");
+ }
+ 
+ void Game::drawLoading() { assets().fonts.cool.printC(graphics.back(), 320, 205, "LOADING"); }
+--- a/engine/graphics.h
++++ b/engine/graphics.h
+@@ -6,6 +6,7 @@
+ 
+ #include "core/debug.h"
+ #include "engine/sdl_surface.h"
++#include "perf.h"
+ 
+ class Graphics {
+    public:
+@@ -20,9 +21,12 @@
+ 	void EnableFrameHash() { frame_hash_ = true; }
+ 	void Flip();
+ 	void DrawWaterRows(int phase);
++	bool DrawWorldSprite(SDL_Texture* texture, const SDL_Surface* image, SDL_Rect source, SDL_Rect dest, bool trusted, bool binaryAlpha);
+ 	void StartGameplayFrame();
+ 	void SubmitGameplayBatch();
+-	void AccessBack();
++	enum class BackAccess { Read, Modify, Overwrite };
++	void AccessBack(BackAccess access = BackAccess::Modify,
++	                PspPerf::FrameCause cause = PspPerf::FrameCause::Software);
+ 	SDL_Texture* CreateReadableSpriteTexture(int width, int height, SDL_Surface*& pixels);
+ 	SDL_Texture* CreateReadableSpriteTexture(SDL_Surface* image, SDL_Surface*& pixels);
+ 	void BeginGameplayGe();
+--- a/entities/gore_splatter.h
++++ b/entities/gore_splatter.h
+@@ -1,12 +1,23 @@
+ #pragma once
+ 
+ #include "entities/sprite.h"
++#include "particle_slots.h"
+ 
+-class GoreSplatter : public Sprite {
++class GoreSplatter final : public Sprite {
+    public:
+ 	int dx;
+ 
+ 	GoreSplatter(int vx, int vy);
+ 
+-	void update() override;
++    void update() override;
++
++    using Slots = ParticleSlots<GoreSplatter, 128>;
++    static const Slots::Stats& poolStats();
++    static void preparePictures(Flipbook frames);
++    static void releasePool();
++    static void* operator new(std::size_t);
++    static void operator delete(void* object) noexcept;
++
++   private:
++	void updatePicture();
+ };
+--- a/entities/gore_splatter.cpp
++++ b/entities/gore_splatter.cpp
+@@ -1,4 +1,18 @@
+ #include "entities/gore_splatter.h"
++
++namespace {
++GoreSplatter::Slots pool;
++Flipbook pictures(nullptr, 0, "gore_drop");
++}
++
++void* GoreSplatter::operator new(std::size_t) { return pool.allocate(); }
++void GoreSplatter::operator delete(void* object) noexcept { pool.recycle(object); }
++const GoreSplatter::Slots::Stats& GoreSplatter::poolStats() { return pool.stats(); }
++void GoreSplatter::preparePictures(Flipbook frames) { pictures = frames; }
++void GoreSplatter::releasePool() {
++    pool.trim();
++    pictures = Flipbook(nullptr, 0, "gore_drop");
++}
+ 
+ GoreSplatter::GoreSplatter(int vx, int vy) : dx(vx) {
+ 	dy = vy;
+@@ -9,57 +23,34 @@
+ 		dx = 2;
+ 	}
+ 
+-	int pic_offset;
+-	if (dx < 0) {
+-		pic_offset = 0;
+-	} else {
+-		pic_offset = 7;
+-	}
+-	if (dy >= 6) {
+-		pic = assets().pics.misc.anim("gore_drop")[6 + pic_offset];
+-	} else if (dy >= 4) {
+-		pic = assets().pics.misc.anim("gore_drop")[5 + pic_offset];
+-	} else if (dy >= 1) {
+-		pic = assets().pics.misc.anim("gore_drop")[4 + pic_offset];
+-	} else if (dy >= 0) {
+-		pic = assets().pics.misc.anim("gore_drop")[3 + pic_offset];
+-	} else if (dy >= -2) {
+-		pic = assets().pics.misc.anim("gore_drop")[2 + pic_offset];
+-	} else if (dy >= -4) {
+-		pic = assets().pics.misc.anim("gore_drop")[1 + pic_offset];
+-	} else {
+-		pic = assets().pics.misc.anim("gore_drop")[pic_offset];
+-	}
++    anim_step = -1;
++    updatePicture();
++}
++
++void GoreSplatter::updatePicture() {
++    int frame = 0;
++    if (dy >= 6) frame = 6;
++    else if (dy >= 4) frame = 5;
++    else if (dy >= 1) frame = 4;
++    else if (dy >= 0) frame = 3;
++    else if (dy >= -2) frame = 2;
++    else if (dy >= -4) frame = 1;
++    if (dx >= 0) frame += 7;
++
++    // The bank outlives the particle. Gravity need not select the same picture again.
++    if (anim_step == frame) return;
++    anim_step = frame;
++    pic = pictures[frame];
+ }
+ 
+ void GoreSplatter::update() {
+-	int pic_offset;
+-	if (dx < 0) {
+-		pic_offset = 0;
+-	} else {
+-		pic_offset = 7;
+-	}
+-
+-	if (dy >= 6) {
+-		pic = assets().pics.misc.anim("gore_drop")[6 + pic_offset];
+-	} else if (dy >= 4) {
+-		pic = assets().pics.misc.anim("gore_drop")[5 + pic_offset];
+-	} else if (dy >= 1) {
+-		pic = assets().pics.misc.anim("gore_drop")[4 + pic_offset];
+-	} else if (dy >= 0) {
+-		pic = assets().pics.misc.anim("gore_drop")[3 + pic_offset];
+-	} else if (dy >= -2) {
+-		pic = assets().pics.misc.anim("gore_drop")[2 + pic_offset];
+-	} else if (dy >= -4) {
+-		pic = assets().pics.misc.anim("gore_drop")[1 + pic_offset];
+-	} else {
+-		pic = assets().pics.misc.anim("gore_drop")[pic_offset];
+-	}
++    updatePicture();
+ 	x += dx;
+-	fall();
+-
+-	if ((dy > 0) && level().terrain.platform_y(x, y) != 0) {
+-		destroyed = true;
+-	}
+-	updateDestroyed();
++    const auto& terrain = level().terrain;
++    const int platform = fallOnTerrain(terrain);
++    // At a landed y above 10, an earlier zero-height platform cannot mask
++    // the result. Close to zero the original second query is significant.
++    if (platform && (platform > 10 || terrain.platform_y(x, y) != 0))
++        destroyed = true;
++    updateDestroyed();
+ }
+--- a/level/world.h
++++ b/level/world.h
+@@ -104,7 +104,7 @@
+ 	std::list<std::unique_ptr<Sprite>> moving_platforms;
+ 	std::list<std::unique_ptr<CoolText>> cool_texts;
+ 	// Short lived debris such as blood, body parts and rings
+-	std::list<std::unique_ptr<Sprite>> splatters;
++	std::vector<std::unique_ptr<Sprite>> splatters;
+ 	std::list<std::unique_ptr<Sprite>> gore;
+ };
+ 
+--- a/entities/sprite.h
++++ b/entities/sprite.h
+@@ -67,7 +67,9 @@
+ 
+ 	virtual void update() = 0;
+ 
+-	virtual void fall();
++    // Returns the selected platform when a downward step lands.
++    int fallOnTerrain(const Terrain& terrain);
++    virtual void fall();
+ 	virtual void fall2();
+ 	virtual void walk(int speed);
+ 	virtual void colFromPic();
+--- a/entities/sprite.cpp
++++ b/entities/sprite.cpp
+@@ -18,19 +18,21 @@
+ 	  col_on(false) {}
+ 
+ void Sprite::fall() {
+-	grav_tick += 1;
+-	grav_tick %= GRAVITY_DELAY;
++    fallOnTerrain(level().terrain);
++}
+ 
+-	if (grav_tick == 0 && dy < GRAVITY_MAX) dy += 1;
+-
+-	if (dy < 0 && level().terrain.solid_wall(x, y + dy)) dy = GRAVITY_MAX;
+-
+-	int ny = level().terrain.platform_y(x, y + dy);
+-
+-	if (ny != 0 && dy > 0)
+-		y = ny;
+-	else
+-		y += dy;
++int Sprite::fallOnTerrain(const Terrain& terrain) {
++    grav_tick = (grav_tick + 1) % GRAVITY_DELAY;
++    if (grav_tick == 0 && dy < GRAVITY_MAX) ++dy;
++    if (dy < 0 && terrain.solid_wall(x, y + dy)) dy = GRAVITY_MAX;
++    if (dy > 0) {
++        if (const int platform = terrain.platform_y(x, y + dy)) {
++            y = platform;
++            return platform;
++        }
++    }
++    y += dy;
++    return 0;
+ }
+ 
+ void Sprite::fall2() {
+--- a/engine/graphics.h
++++ b/engine/graphics.h
+@@ -23,10 +23,14 @@
+ 	void DrawWaterRows(int phase);
+ 	bool DrawWorldSprite(SDL_Texture* texture, const SDL_Surface* image, SDL_Rect source, SDL_Rect dest, bool trusted, bool binaryAlpha);
+ 	void StartGameplayFrame();
++	void DrawScrollView(SDL::Surface* cache, int x, int y, int logicalX, int logicalY);
++	void DamageScrollCache(SDL::Surface* cache, SDL_Rect region);
++	void InvalidateScrollView();
+ 	void SubmitGameplayBatch();
+ 	enum class BackAccess { Read, Modify, Overwrite };
+ 	void AccessBack(BackAccess access = BackAccess::Modify,
+-	                PspPerf::FrameCause cause = PspPerf::FrameCause::Software);
++	                PspPerf::FrameCause cause = PspPerf::FrameCause::Software,
++	                const SDL_Rect* nativeDamage = nullptr);
+ 	SDL_Texture* CreateReadableSpriteTexture(int width, int height, SDL_Surface*& pixels);
+ 	SDL_Texture* CreateReadableSpriteTexture(SDL_Surface* image, SDL_Surface*& pixels);
+ 	void BeginGameplayGe();
+--- a/engine/sdl_surface.cpp
++++ b/engine/sdl_surface.cpp
+@@ -403,7 +403,7 @@
+ 	if (this == graphics.back()) {
+ 		if (!packedGe && PspGameplayGe::record({src->spriteGeIdentity_, texture, src->spritePixels_}, s, d)) return;
+ 		if (src->packedGeSprite() && graphics.DrawWorldSprite(texture, src->spritePixels_, s, d, !src->textureExposed_ && !src->packedOpaque_, src->binaryAlpha_)) return;
+-		graphics.AccessBack();
++		graphics.AccessBack(Graphics::BackAccess::Modify, PspPerf::FrameCause::Software, &d);
+ 	}
+ 	PspWorldProfile::software(s, d, w_, h_, texture);
+ 	SDL_RenderCopy(renderer(), texture, &s, &d);
+@@ -448,7 +448,7 @@
+ 	if (this == graphics.back()) {
+ 		if (!packedGe && PspGameplayGe::record({src->spriteGeIdentity_, texture, src->spritePixels_}, source, d)) return;
+ 		if (src->packedGeSprite() && graphics.DrawWorldSprite(texture, src->spritePixels_, source, d, !src->textureExposed_ && !src->packedOpaque_, src->binaryAlpha_)) return;
+-		graphics.AccessBack();
++		graphics.AccessBack(Graphics::BackAccess::Modify, PspPerf::FrameCause::Software, &d);
+ 	}
+ 	PspWorldProfile::software(source, d, w_, h_, texture);
+ 	SDL_RenderCopy(renderer(), texture, &source, &d);
+--- a/level/scroll.h
++++ b/level/scroll.h
+@@ -14,7 +14,7 @@
+ 	static constexpr int WIDTH = 840;
+ 
+ 	void reset();
+-	SDL::Surface* resultsSnapshot() { return buffer(); }
++	SDL::Surface* resultsSnapshot();
+ 	void prepare(Camera& camera, const Terrain& terrain);
+ 	void draw(Camera& camera, const Terrain& terrain);
+ 	// Stamps pic into the cached decor, false when x is not cached
+--- a/level/scroll.cpp
++++ b/level/scroll.cpp
+@@ -18,7 +18,13 @@
+ 	return buffer_.get();
+ }
+ 
++SDL::Surface* ScrollRenderer::resultsSnapshot() {
++	graphics.InvalidateScrollView();
++	return buffer();
++}
++
+ void ScrollRenderer::reset() {
++	graphics.InvalidateScrollView();
+ 	next_x_ = 0;
+ 	x_tex_ = 0;
+ 	n_img_ = 0;
+@@ -26,6 +32,7 @@
+ }
+ 
+ void ScrollRenderer::prepare(Camera& camera, const Terrain& terrain) {
++	const PspPerf::Scope time(PspPerf::Phase::ScrollPrepare);
+ 	Rect r;
+ 
+ 	// The cache lives in a render target, rebuild it from the first screen if the driver wiped it
+@@ -45,6 +52,7 @@
+     const int visibleEnd = camera.offset + screenWidth;
+     const auto& screens = assets().pics.decor.anim("screens");
+     const auto request = [&] {
++        const PspPerf::Scope time(PspPerf::Phase::ScrollPrefetch);
+         const auto now = PspPerf::now();
+         // Both follow calls can move two columns per simulation tick. Forced
+         // scroll replaces the second move, and a lock may release this tick.
+@@ -96,7 +104,12 @@
+ 
+ 		// A new decor column replaces everything stamped into the old ring slot.
+ 		Rect recycled{next_x_, 0, next_x_ + count, 480};
+-		buffer()->FillRect(&recycled, 0xff000000);
++		auto* cache = buffer();
++		{
++			const PspPerf::Scope clear(PspPerf::Phase::ScrollClear);
++			cache->FillRect(&recycled, 0xff000000);
++		}
++		graphics.DamageScrollCache(cache, PspView::scaleWorld({next_x_, 0, count, 480}));
+ 		picture->BlitPart(buffer(), next_x_, 0, r);
+ 		columns += count;
+ 		++batches;
+@@ -122,14 +135,10 @@
+ 	PspPerf::Scope sample(PspPerf::Phase::Scroll);
+ 	prepare(camera, terrain);
+ 	PspView::setWorldX(camera.offset);
+-	auto* cache = buffer();
+-	auto* back = graphics.back();
++	const int top = PspView::cameraTop();
+ 	const int x = PspView::worldEdge(camera.offset % WIDTH);
+-	const int y = PspView::worldEdge(PspView::cameraTop());
+-	const int first = std::min(back->w(), cache->w() - x);
+-	back->BltPixels(0, 0, cache, {x, y, first, back->h()});
+-	if (first < back->w())
+-		back->BltPixels(first, 0, cache, {0, y, back->w() - first, back->h()});
++	const int y = PspView::worldEdge(top);
++	graphics.DrawScrollView(buffer(), x, y, camera.offset, top);
+ }
+ 
+ static void clippedBlit(SDL::Surface* surf, const Picture* pic, int x, int y, Rect* clip) {
+@@ -173,10 +182,13 @@
+ 	else
+ 		r.bottom = ys;
+ 
++	if (r.right <= r.left || r.bottom <= r.top) return;
++	graphics.DamageScrollCache(surf, PspView::scaleWorld({x1, y1, r.right - r.left, r.bottom - r.top}));
+ 	pic->BlitPart(surf, x1, y1, r);
+ }
+ 
+ bool ScrollRenderer::stamp(int x, int y, const Picture* pic) {
++	const PspPerf::Scope time(PspPerf::Phase::ScrollStamp);
+ 	Rect r;
+ 	int ni = x / WIDTH;
+ 
+--- a/engine/sdl_surface.h
++++ b/engine/sdl_surface.h
+@@ -55,7 +55,8 @@
+ 	void Target();
+     void detachRecent();
+     void attachRecent();
+-    SDL_Texture* getTexture(const SDL_Rect* region = nullptr);
++    SDL_Texture* getTexture(const SDL_Rect* region = nullptr, bool immediateMenuBlit = false);
++    SDL_Texture* stageMenuFrame();
+ 	bool packedGeSprite() const;
+ 	PspGameplayGe::Image geImage();
+ 
+@@ -71,7 +72,8 @@
+     bool textureExposed_ = false;
+ 	std::unique_ptr<unsigned char[]> packed_;
+ 	unsigned packedSize_ = 0;
+-	bool nativeMenu_ : 1 = false;
++	bool menuStagingNeeded_ = false;
++    bool nativeMenu_ : 1 = false;
+ 	bool nativeScreen_ : 1 = false;
+ 	bool spriteScaled_ : 1 = false;
+ 	SDL_Rect spriteSource(SDL_Rect logical) const;
+--- a/engine/sdl_surface.cpp
++++ b/engine/sdl_surface.cpp
+@@ -15,6 +15,10 @@
+ #include "engine/errors.h"
+ #include "perf.h"
+ #include "world_profile.h"
++#include "packed_pixels.h"
++#include "texture_failure.h"
++
++#include <cstdio>
+ #include "rotated_sprite.h"
+ #include "menu_image.h"
+ #include "platform.h"
+@@ -60,6 +64,7 @@
+ static std::uint8_t newest = noEntry, oldest = noEntry;
+ static Surface* decor_texture = nullptr;
+ static bool decor_tiled = false;
++static Surface* stagedMenu = nullptr;
+ static size_t active_count = 0;
+ static size_t cached_bytes = 0;
+ static constexpr size_t cache_limit = 4 * 1024 * 1024;
+@@ -139,11 +144,45 @@
+     return getTexture(region);
+ }
+ 
+-SDL_Texture* Surface::getTexture(const SDL_Rect* region) {
++SDL_Texture* Surface::stageMenuFrame() {
++    auto* texture = pspDecorTexture();
++    if (stagedMenu == this) return texture;
++    const int width = textureWidth();
++    const int height = textureHeight();
++    int capacityW = 0, capacityH = 0;
++    if (SDL_QueryTexture(texture, nullptr, nullptr, &capacityW, &capacityH) < 0 ||
++        width > capacityW || height > capacityH) return nullptr;
++
++    PspDecor::invalidateTexture();
++    decor_texture = nullptr;
++    decor_tiled = false;
++    stagedMenu = nullptr;
++    void* pixels = nullptr;
++    int pitch = 0;
++    const SDL_Rect region{0, 0, width, height};
++    // Lock retires pending SDL consumers before this shared storage is overwritten.
++    if (SDL_LockTexture(texture, &region, &pixels, &pitch) < 0)
++        throw std::runtime_error("Cannot lock screen staging for " + path_ + ": " + SDL_GetError());
++    const bool decoded = PspTexture::unpackRows(packed_.get(), packedSize_, pixels, pitch, width * 4, height);
++    SDL_UnlockTexture(texture);
++    if (!decoded) throw std::runtime_error("Cannot decode BBM4 in screen staging for " + path_);
++    if (SDL_SetTextureBlendMode(texture, packedOpaque_ ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND) < 0 ||
++        SDL_SetTextureScaleMode(texture, SDL_ScaleModeNearest) < 0)
++        throw std::runtime_error("Cannot configure screen staging for " + path_ + ": " + SDL_GetError());
++    stagedMenu = this;
++    return texture;
++}
++
++SDL_Texture* Surface::getTexture(const SDL_Rect* region, bool immediateMenuBlit) {
+     PspGeProfile::Scope timer(PspGeProfile::Prepare);
+ 	if (path_.empty() || (newest != noEntry && recent_ == newest)) return texture_;
+ 	if (decor_) {
+ 		SDL_Texture* texture = pspDecorTexture();
++        if (stagedMenu) {
++            stagedMenu = nullptr;
++            if (SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND) < 0)
++                throw std::runtime_error(SDL_GetError());
++        }
+         if (!path_.starts_with("assets/gfx/brief")) {
+             if (decor_texture != this) {
+                 PspDecor::stage(texture, scrollSource());
+@@ -182,6 +221,11 @@
+         return texture_;
+     }
+ 
++    const bool canStage = immediateMenuBlit && nativeMenu_ && packed_ && !PspAssets::inGameplay();
++    if (canStage && menuStagingNeeded_) {
++        if (auto* staged = stageMenuFrame()) return staged;
++    }
++
+     PspWorldProfile::materialized();
+     auto evictOldest = [] {
+         auto* victim = residents[oldest];
+@@ -207,17 +251,54 @@
+ 	bool opaque = false;
+ 	if (transform_.empty() || packed_) {
+ 		// Decode into one texture instead of allocating a second full-size copy for the upload.
+-		auto createTexture = [&] {
+-			if (!nativeMenu_)
+-				return graphics.CreateReadableSpriteTexture(textureWidth(), textureHeight(), spritePixels_);
+-			return SDL_CreateTexture(renderer(), SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, textureWidth(), textureHeight());
+-		};
+-		std::unique_ptr<SDL_Texture, decltype(&SDL_DestroyTexture)> texture(createTexture(), SDL_DestroyTexture);
+-		while (!texture && active_count) {
+-			evictOldest();
+-			texture.reset(createTexture());
+-		}
+-		if (!texture) throw textureError("Cannot allocate texture for");
++        PspTexture::Failure failure;
++        const auto createTexture = [&]() {
++            failure = {};
++            const PspTexture::ObserveAllocation observe(failure);
++            auto* texture = nativeMenu_
++                ? SDL_CreateTexture(renderer(), SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING,
++                                    textureWidth(), textureHeight())
++                : graphics.CreateReadableSpriteTexture(textureWidth(), textureHeight(), spritePixels_);
++            if (!texture)
++                std::snprintf(failure.texture.data(), failure.texture.size(), "%s", SDL_GetError());
++            return texture;
++        };
++        std::unique_ptr<SDL_Texture, decltype(&SDL_DestroyTexture)> texture(createTexture(), SDL_DestroyTexture);
++        if (!texture) {
++            const auto first = failure;
++            SDL_RendererInfo rendererInfo{};
++            const bool rendererValid = SDL_GetRendererInfo(renderer(), &rendererInfo) == 0;
++            debug << "PSP texture first failure asset=" << path_ << " source=" << region_.w << 'x' << region_.h
++                  << " native=" << textureWidth() << 'x' << textureHeight() << " format=ABGR8888 access=streaming"
++                  << " expected_pitch=" << textureWidth() * 4 << " bytes=" << bytes()
++                  << " packed=" << bool(packed_) << " packed_bytes=" << packedSize_
++                  << " native_menu=" << nativeMenu_ << " sprite_scaled=" << spriteScaled_
++                  << " auxiliary_pixel_bytes=0 resident_count=" << active_count
++                  << " resident_bytes=" << cached_bytes << " budget=" << budget
++                  << " renderer_valid=" << rendererValid << " target=" << SDL_GetRenderTarget(renderer())
++                  << " surface_error=" << first.surface.data() << " texture_error=" << first.texture.data() << '\n';
++            PspAssets::checkpoint("texture.first_failure", path_.c_str(), bytes());
++            unsigned evictions = 0;
++            while (!texture && active_count) {
++                evictOldest();
++                ++evictions;
++                texture.reset(createTexture());
++            }
++            debug << "PSP texture retries asset=" << path_ << " evictions=" << evictions
++                  << " created=" << bool(texture) << " surface_error=" << failure.surface.data()
++                  << " texture_error=" << failure.texture.data() << '\n';
++            if (!texture && canStage) {
++                if (auto* staged = stageMenuFrame()) {
++                    menuStagingNeeded_ = true;
++                    debug << "PSP texture recovered via screen staging asset=" << path_ << '\n';
++                    return staged;
++                }
++            }
++            if (!texture) {
++                const char* error = first.surface.front() ? first.surface.data() : first.texture.data();
++                throw std::runtime_error("Cannot allocate texture for " + path_ + ": " + error);
++            }
++        }
+ 		void* pixels = nullptr;
+ 		int pitch = 0;
+ 		if (SDL_LockTexture(texture.get(), nullptr, &pixels, &pitch) < 0) throw textureError("Cannot lock");
+@@ -301,6 +382,7 @@
+ }
+ 
+ Surface::~Surface() {
++    if (stagedMenu == this) stagedMenu = nullptr;
+ 	if (decor_texture == this) {
+ 		PspDecor::invalidateTexture();
+ 		decor_texture = nullptr;
+@@ -395,7 +477,7 @@
+     const bool packedGe = this == graphics.back() && PspGameplayGe::active() && src->packedGeSprite();
+     if (packedGe && PspGameplayGe::record(src->geImage(), src->spriteSource(s), d)) return;
+ 	Target();
+-	auto* texture = src->getTexture(&s);
++	auto* texture = src->getTexture(&s, screen);
+ 	if (src->nativeMenu_ || src->nativeScreen_) {
+ 		s = screen ? artworkSource : scaleSource(src->textureWidth(), src->textureHeight());
+ 	}
+--- a/engine/sdl_surface.cpp
++++ b/engine/sdl_surface.cpp
+@@ -178,7 +178,7 @@
+ 	if (path_.empty() || (newest != noEntry && recent_ == newest)) return texture_;
+ 	if (decor_) {
+ 		SDL_Texture* texture = pspDecorTexture();
+-        if (stagedMenu) {
++        if (decor_texture != this) {
+             stagedMenu = nullptr;
+             if (SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND) < 0)
+                 throw std::runtime_error(SDL_GetError());
+--- a/engine/graphics.h
++++ b/engine/graphics.h
+@@ -25,7 +25,13 @@
+ 	void StartGameplayFrame();
+ 	void DrawScrollView(SDL::Surface* cache, int x, int y, int logicalX, int logicalY);
+ 	void DamageScrollCache(SDL::Surface* cache, SDL_Rect region);
+-	void InvalidateScrollView();
++	void InvalidateScrollView(PspPerf::ScrollFullCause cause = PspPerf::ScrollFullCause::Transition);
++	// Target and transform changes must invalidate the validated SDL geometry.
++	enum class TargetStatus { Native, Clipped, Transformed };
++	bool SelectTarget(SDL_Texture* target);
++	void ReleaseTarget(SDL_Texture* target) noexcept;
++	void InvalidateDrawTarget();
++	TargetStatus BackTargetStatus();
+ 	void SubmitGameplayBatch();
+ 	enum class BackAccess { Read, Modify, Overwrite };
+ 	void AccessBack(BackAccess access = BackAccess::Modify,
+@@ -34,15 +40,18 @@
+ 	SDL_Texture* CreateReadableSpriteTexture(int width, int height, SDL_Surface*& pixels);
+ 	SDL_Texture* CreateReadableSpriteTexture(SDL_Surface* image, SDL_Surface*& pixels);
+ 	void BeginGameplayGe();
+-	void SetDirectSelection(bool enabled) { direct_selection_ = enabled; }
++	void SetDirectSelection(bool enabled);
+ 	bool DirectSelection() const { return direct_selection_; }
+ 	SDL_Renderer* renderer() const { return renderer_.get(); }
+ 
+ 	// Some drivers wipe render targets, the scroll cache then has to be rebuilt
+-	void MarkTargetsLost() { targets_lost_ = true; }
++	void MarkTargetsLost();
+ 	bool TakeTargetsLost();
+ 
+    private:
++	void AccessBackPixels(BackAccess access, PspPerf::FrameCause cause);
++	bool NativeTarget(SDL_Texture* expected);
++
+ 	struct WindowDeleter {
+ 		void operator()(SDL_Window* ptr) { SDL_DestroyWindow(ptr); }
+ 	};
+--- a/engine/sdl_surface.cpp
++++ b/engine/sdl_surface.cpp
+@@ -395,13 +395,13 @@
+         PspAssets::resident(PspAssets::Kind::Other, cached_bytes);
+     }
+ 	if (!texture_) return;
+-	if (SDL_GetRenderTarget(renderer()) == texture_) SDL_SetRenderTarget(renderer(), nullptr);
++	graphics.ReleaseTarget(texture_);
+ 	SDL_DestroyTexture(texture_);
+ }
+ 
+ void Surface::Target() {
+ 	SDL_Texture* target = (graphics.DirectSelection() && this == graphics.back()) ? nullptr : texture_;
+-	if (SDL_GetRenderTarget(renderer()) != target) SDL_SetRenderTarget(renderer(), target);
++	graphics.SelectTarget(target);
+ }
+ 
+ void Surface::BltPixels(int x, int y, Surface* src, const SDL_Rect& pixels) {
+@@ -475,8 +475,8 @@
+ 		src = &scratch;
+ 	}
+     const bool packedGe = this == graphics.back() && PspGameplayGe::active() && src->packedGeSprite();
++    Target();
+     if (packedGe && PspGameplayGe::record(src->geImage(), src->spriteSource(s), d)) return;
+-	Target();
+ 	auto* texture = src->getTexture(&s, screen);
+ 	if (src->nativeMenu_ || src->nativeScreen_) {
+ 		s = screen ? artworkSource : scaleSource(src->textureWidth(), src->textureHeight());
+@@ -501,8 +501,8 @@
+ 		center = {pivot.x - d.x, pivot.y - d.y};
+ 	}
+     const bool packedGe = this == graphics.back() && PspGameplayGe::active() && src->packedGeSprite();
+-    if (packedGe && PspGameplayGe::recordRotated(src->geImage(), src->spriteSource(s), d, center, clockwise_deg)) return;
+     Target();
++    if (packedGe && PspGameplayGe::recordRotated(src->geImage(), src->spriteSource(s), d, center, clockwise_deg)) return;
+ 	auto* texture = src->getTexture(&s);
+ 	s = src->spriteSource(s);
+ 	if (this == graphics.back()) {
+@@ -523,8 +523,8 @@
+     }
+ 
+     const bool packedGe = this == graphics.back() && PspGameplayGe::active() && src->packedGeSprite();
+-    if (packedGe && PspGameplayGe::record(src->geImage(), src->spriteSource(r), d)) return;
+     Target();
++    if (packedGe && PspGameplayGe::record(src->geImage(), src->spriteSource(r), d)) return;
+ 	auto* texture = src->getTexture(&r);
+ 	const auto source = src->spriteSource(r);
+ 	if (this == graphics.back()) {
+--- a/cinematics/cine_player.cpp
++++ b/cinematics/cine_player.cpp
+@@ -439,7 +439,9 @@
+ 	return true;
+ }
+ 
+-void CINEPlayer::loadPBK(const char* f) { pbk.loadGFX(f); }
++void CINEPlayer::loadPBK(const char* f) {
++    if (!pbk.loadGFX(f)) throw std::runtime_error("Cannot load cinematic picture bank " + std::string(f));
++}
+ 
+ void CINEPlayer::closePlayer() { file_ = std::stringstream{}; }
+ 
+--- a/engine/graphics.h
++++ b/engine/graphics.h
+@@ -7,6 +7,7 @@
+ #include "core/debug.h"
+ #include "engine/sdl_surface.h"
+ #include "perf.h"
++#include "frame_scheduler.h"
+ 
+ class Graphics {
+    public:
+@@ -20,6 +21,7 @@
+ 	// Tests compare the printed hashes to prove a refactor draws exactly the same frames
+ 	void EnableFrameHash() { frame_hash_ = true; }
+ 	void Flip();
++	void FlipGameplay(const PspFrame::Work& work);
+ 	void DrawWaterRows(int phase);
+ 	bool DrawWorldSprite(SDL_Texture* texture, const SDL_Surface* image, SDL_Rect source, SDL_Rect dest, bool trusted, bool binaryAlpha);
+ 	void StartGameplayFrame();
+@@ -49,6 +51,7 @@
+ 	bool TakeTargetsLost();
+ 
+    private:
++	void Present(const PspFrame::Work* work);
+ 	void AccessBackPixels(BackAccess access, PspPerf::FrameCause cause);
+ 	bool NativeTarget(SDL_Texture* expected);
+ 
+--- a/engine/update_regulator.h
++++ b/engine/update_regulator.h
+@@ -9,11 +9,14 @@
+ class UpdateRegulator {
+    public:
+ 	// Call once per drawn frame
+-	int Step() {
++	int Step(bool* catchUpClamped = nullptr) {
++		if (catchUpClamped) *catchUpClamped = false;
+ 		if (fixedStep()) return 1;
+ 		std::uint32_t t = now();
+ 		// A window drag or a hidden browser tab pauses the game instead of replaying the stall in one frame
+-		acc_ += std::min<std::uint32_t>(t - last_, MAX_CATCH_UP_MS);
++		const auto elapsed = t - last_;
++		if (catchUpClamped) *catchUpClamped = elapsed > MAX_CATCH_UP_MS;
++		acc_ += std::min<std::uint32_t>(elapsed, MAX_CATCH_UP_MS);
+ 		last_ = t;
+ 		int steps = acc_ / UPDATE_PERIOD_MS;
+ 		acc_ %= UPDATE_PERIOD_MS;
+--- a/core/game.h
++++ b/core/game.h
+@@ -116,7 +116,7 @@
+ 
+ 	void updateAll();
+ 
+-	void drawAll(bool flip = true);
++	void drawAll(bool active = true);
+ 
+ 	Task<> gameLoop();
+ 
+--- a/core/game.cpp
++++ b/core/game.cpp
+@@ -909,11 +909,11 @@
+     mark(PspPerf::Phase::SimCleanup);
+ }
+ 
+-void Game::drawAll(bool flip) {
++void Game::drawAll(bool active) {
+ 	const auto drawStarted = PspPerf::now();
+ 	graphics.StartGameplayFrame();
+ 	Entities& entities = level().entities;
+-	if (!flip) {
++	if (!active) {
+ 		session().phase = false;
+ 		slow_phase = false;
+ 	}
+@@ -973,31 +973,38 @@
+ 	PspPerf::gameDraw(level().camera.offset, entities.enemies.size(), entities.bb_shots.size() + entities.enemy_shots.size());
+ 	PspPerf::record(PspPerf::Phase::Draw, drawStarted);
+ 
+-	if (flip) {
+-		graphics.Flip();
+-	}
+ }
+ 
+ Task<> Game::gameLoop() {
+-	{
+-		PspPerf::Scope sample(PspPerf::Phase::Simulation);
+-		const int requested = update_regulator_.Step();
+-        PspPerf::beginSimulation(requested);
+-		int remaining = requested;
+-		// A dialog starts as soon as an event asks for it, like it did inside updateAll.
+-		for (; remaining > 0 && session().rpg_to_play == -1; --remaining) updateAll();
+-		PspPerf::simulationSteps(requested - remaining);
+-	}
+-
++	PspFrame::Work work;
++	work.started = PspPerf::now();
++	const int requested = update_regulator_.Step(&work.catchUpClamped);
++	PspPerf::beginSimulation(requested);
++	int remaining = requested;
++	// A dialog starts as soon as an event asks for it, like it did inside updateAll.
++	for (; remaining > 0 && session().rpg_to_play == -1; --remaining) updateAll();
++	PspPerf::simulationSteps(requested - remaining);
++	work.requested = requested;
++	work.executed = requested - remaining;
++	work.simulationUs = static_cast<unsigned>(PspPerf::record(PspPerf::Phase::Simulation, work.started) - work.started);
++
++	const bool paused = in.scanKey(SDLK_ESCAPE);
+ 	co_await updateMenu();
+ 	if (debugNextLevel_ >= 0) co_return;
++	const bool dialogue = session().rpg_to_play != -1;
+ 	co_await updateRPG();
++	if (paused || dialogue) {
++		work = {};
++		work.started = PspPerf::now();
++	}
+ 
+ 	if (debugNextLevel_ < 0) {
+-        const auto before = PspDecor::recoveries();
+-        drawAll();
+-        if (PspDecor::recoveries() != before) update_regulator_.Skip();
+-    }
++		const auto before = PspDecor::recoveries();
++		drawAll();
++		if (skipped || in.quitRequested()) graphics.Flip();
++		else graphics.FlipGameplay(work);
++		if (PspDecor::recoveries() != before) update_regulator_.Skip();
++	}
+ }
+ 
+ void Game::releaseGame() {
+--- a/core/config.h
++++ b/core/config.h
+@@ -15,6 +15,8 @@
+ 	int lang = LANG_UK;
+ 	bool cheat = false;
+ 	bool psp_analog = true;
++	int music_volume = 10;
++	int sound_fx_volume = 10;
+ 
+ 	void load(const char* file, Input& input);
+ 	void save(const char* file, const Input& input) const;
+--- a/core/config.cpp
++++ b/core/config.cpp
+@@ -5,6 +5,7 @@
+ #include "engine/key_translator.h"
+ #include "psp_json.h"
+ 
++#include <algorithm>
+ #include <fstream>
+ #include <set>
+ #include <utility>
+@@ -25,6 +26,15 @@
+ 	vsync = flag("vsync", vsync);
+ 	fullscreen = flag("fullscreen", fullscreen);
+ 	psp_analog = flag("psp_analog", true);
++	auto volume = [&](const char* key) -> int {
++		if (!data.contains(key)) return 10;
++		const auto& value = data[key];
++		if (value.is_number_unsigned()) return static_cast<int>(std::min<std::uint64_t>(value.get<std::uint64_t>(), 10));
++		if (value.is_number_integer()) return static_cast<int>(std::clamp<std::int64_t>(value.get<std::int64_t>(), 0, 10));
++		return 10;
++	};
++	music_volume = volume("music_volume");
++	sound_fx_volume = volume("sound_fx_volume");
+ 
+ 	std::set<int> saved;
+ 	for (auto& [name, scheme] : SCHEMES) {
+@@ -58,6 +68,8 @@
+ 	data["vsync"] = vsync;
+ 	data["fullscreen"] = fullscreen;
+ 	data["psp_analog"] = psp_analog;
++	data["music_volume"] = music_volume;
++	data["sound_fx_volume"] = sound_fx_volume;
+ 
+ 	for (auto& [name, scheme] : SCHEMES) {
+ 		json& keys = data[name];
+@@ -73,6 +85,7 @@
+ 	if (reset_lang) {
+ 		lang = LANG_UK;
+ 		psp_analog = true;
++		music_volume = sound_fx_volume = 10;
+ 	}
+ 
+ 	// The usual keyboard platformer layout, keeping WASD and the mouse free for a second player
+--- a/core/startup.cpp
++++ b/core/startup.cpp
+@@ -56,6 +56,9 @@
+ 		return false;
+ 	}
+ 
++	audio.setMusicVolume(settings().music_volume);
++	audio.setEffectsVolume(settings().sound_fx_volume);
++
+ 	graphics.Init();
+ 
+ 	if (!in.open()) {
+--- a/engine/sound.h
++++ b/engine/sound.h
+@@ -16,6 +16,8 @@
+ 	// Turns everything off when the device cannot open
+ 	bool init();
+ 	void shutdown();
++	void setMusicVolume(int level);
++	void setEffectsVolume(int level);
+ 	bool music() const { return music_; }
+ 	bool sound() const { return sound_; }
+ 	void muteMusic() { music_ = false; }
+--- a/engine/graphics.h
++++ b/engine/graphics.h
+@@ -21,6 +21,8 @@
+ 	// Tests compare the printed hashes to prove a refactor draws exactly the same frames
+ 	void EnableFrameHash() { frame_hash_ = true; }
+ 	void Flip();
++	int DrawOskFrame();
++	void EndOsk();
+ 	void FlipGameplay(const PspFrame::Work& work);
+ 	void DrawWaterRows(int phase);
+ 	bool DrawWorldSprite(SDL_Texture* texture, const SDL_Surface* image, SDL_Rect source, SDL_Rect dest, bool trusted, bool binaryAlpha);
+--- a/menus/options_panel.h
++++ b/menus/options_panel.h
+@@ -11,6 +11,6 @@
+ 	int ProcessEvent() override;
+ 
+    private:
+-	mutable MenuList items_;
+-	mutable bool shown_analog_;
++	MenuList items_;
++	std::unique_ptr<SDL::Surface> guide_;
+ };
+--- a/menus/options_panel.cpp
++++ b/menus/options_panel.cpp
+@@ -1,48 +1,107 @@
+ #include "menus/options_panel.h"
++
++#include <SDL2/SDL_image.h>
++#include <algorithm>
++#include <array>
+ 
+ #include "core/app.h"
+ #include "core/debug.h"
++#include "engine/half_tone.h"
+ #include "engine/input.h"
++#include "engine/sound.h"
++#include "native_view.h"
+ #include "platform.h"
+-#include "menus/txt_defines.h"
+ 
+ namespace {
+-constexpr int analogEntry = 1;
++enum Entry { Music, Effects, Analog, Guide, Configure, Return };
++constexpr std::array rowY{151, 197, 292, 338, 384, 435};
+ 
+-const char* analogLabel(bool enabled) {
+-	return enabled ? "ANALOG STICK ON" : "ANALOG STICK OFF";
++std::string setting(int value) {
++	return "- " + std::to_string(value) + " +";
+ }
+ }
+ 
+-OptionsPanel::OptionsPanel() : shown_analog_(settings().psp_analog) {
+-	items_.AddEntry("PSP CONTROLS");
+-	items_.AddEntry(analogLabel(shown_analog_));
+-	items_.AddEntry(texts()[TXT_RETURN]);
++OptionsPanel::OptionsPanel() {
++	for (const char* text : {"MUSIC", "SOUND FX", "ANALOG STICKS", "CONTROLS GUIDE", "CONFIGURE BUTTONS", "RETURN"})
++		items_.AddEntry(text);
+ }
+ 
+ void OptionsPanel::Draw(SDL::Surface* surf) const {
+-	const bool enabled = settings().psp_analog;
+-	if (shown_analog_ != enabled) {
+-		items_.ChangeEntry(analogEntry, analogLabel(enabled));
+-		shown_analog_ = enabled;
++	const auto previous = PspView::layer();
++	PspView::select(PspView::Layer::Menu);
++	if (guide_) {
++		const SDL_Rect source{0, 0, guide_->w(), guide_->h()};
++		const int width = std::min(480, 272 * source.w / source.h);
++		const int height = std::min(272, 480 * source.h / source.w);
++		surf->FillRect(nullptr, 0xff000000);
++		PspView::select(PspView::Layer::Briefing);
++		surf->BltStretched({(480 - width) / 2, (272 - height) / 2, width, height}, guide_.get(), source);
++	} else {
++		Rect box{44, 32, 596, 476};
++		halfTone(surf, &box);
++		auto& fonts = assets().fonts;
++		fonts.menu.printC(surf, 320, 48, "OPTIONS");
++		fonts.menu.printC(surf, 320, 99, "AUDIO SETTINGS");
++		fonts.menu.printC(surf, 320, 247, "CONTROLS");
++		for (unsigned i = 0; i < rowY.size(); ++i) {
++			auto& font = items_.focused() == static_cast<int>(i) ? fonts.menus : fonts.menu;
++			font.print(surf, 80, rowY[i], items_.entry(i));
++		}
++		const auto value = [&](Entry entry, const std::string& text) {
++			auto& font = items_.focused() == entry ? fonts.menus : fonts.menu;
++			font.printR(surf, 556, rowY[entry], text);
++		};
++		value(Music, setting(settings().music_volume));
++		value(Effects, setting(settings().sound_fx_volume));
++		value(Analog, settings().psp_analog ? "- ON +" : "- OFF +");
+ 	}
+-	items_.Draw(surf);
++	PspView::select(previous);
+ }
+ 
+ int OptionsPanel::ProcessEvent() {
++	if (guide_) {
++		if (in.pressedCode(PSP_MENU_BACK)) {
++			guide_.reset();
++			debug << "PSP controls guide closed\n";
++		}
++		return MenuType::Options;
++	}
++
+ 	if (in.pressedCode(PSP_MENU_BACK)) return MenuType::Main;
+-	if (items_.Navigate(true)) {
+-		switch (items_.focused()) {
+-			case 0:
+-				return MenuType::Keys_Keyboard;
+-			case analogEntry:
+-				settings().psp_analog = !settings().psp_analog;
+-				settings().save(CONFIG_FILE, in);
+-				debug << "PSP analog stick " << (settings().psp_analog ? "on" : "off") << '\n';
+-				break;
+-			case 2:
+-				return MenuType::Main;
+-		}
++	const bool confirm = items_.Navigate(true);
++	const int delta = static_cast<int>(in.pressedCode(SDLK_RIGHT)) - static_cast<int>(in.pressedCode(SDLK_LEFT));
++	switch (items_.focused()) {
++		case Music:
++			if (delta) {
++				settings().music_volume = std::clamp(settings().music_volume + delta, 0, 10);
++				audio.setMusicVolume(settings().music_volume);
++			}
++			break;
++		case Effects:
++			if (delta) {
++				settings().sound_fx_volume = std::clamp(settings().sound_fx_volume + delta, 0, 10);
++				audio.setEffectsVolume(settings().sound_fx_volume);
++			}
++			break;
++		case Analog:
++			if (delta || confirm) settings().psp_analog = !settings().psp_analog;
++			break;
++		case Guide:
++			if (confirm) {
++				try {
++					guide_ = std::make_unique<SDL::Surface>(IMG_Load("assets/gfx/inter.gfx/controls_guide.png"));
++					debug << "PSP controls guide opened\n";
++				} catch (const std::exception& error) {
++					debug << "PSP controls guide unavailable: " << error.what() << '\n';
++				}
++			}
++			break;
++		case Configure:
++			if (confirm) return MenuType::Keys_Keyboard;
++			break;
++		case Return:
++			if (confirm) return MenuType::Main;
++			break;
+ 	}
+ 	return MenuType::Options;
+ }
+--- a/menus/menu_list.h
++++ b/menus/menu_list.h
+@@ -31,6 +31,7 @@
+ 	void AddEntry(const std::string& entry) { items_.push_back(entry); }
+ 	void ChangeEntry(int idx, const std::string& entry) { items_[idx] = entry; }
+ 
++	const std::string& entry(size_t index) const { return items_[index]; }
+ 	size_t size() const { return items_.size(); }
+ 
+    private:
+--- a/core/game_screens.cpp
++++ b/core/game_screens.cpp
+@@ -3,6 +3,7 @@
+ #include "native_view.h"
+ #include "platform.h"
+ #include "perf.h"
++#include "high_score_osk.h"
+ 
+ #include "cinematics/cine_player.h"
+ #include "core/app.h"
+@@ -99,7 +100,10 @@
+ 		co_await nextFrame();
+ 	}
+ 
+-	while (!in.quitRequested() && key != SDLK_RETURN) {
++	co_await in.waitClean();
++	bool native = false;
++	if (!in.quitRequested()) co_await readHighScoreName(name, native);
++	while (!native && !in.quitRequested() && key != SDLK_RETURN) {
+ 		co_await in.waitClean();
+ 		key = co_await in.waitKey();
+ 		if (in.scanKey(SDLK_RETURN)) key = SDLK_RETURN;
+@@ -395,20 +399,32 @@
+ 			co_await showHighScores();
+ 			diff_start.Reset();
+ 		} else if (r == RET_START_GAME) {
+-			JoinScreen join;
+-
+-			auto joined = JoinScreen::Output::Continue;
+-			while (joined == JoinScreen::Output::Continue && !in.quitRequested()) {
+-				joined = join.update();
+-				join.draw();
+-				graphics.Flip();
+-
+-				co_await nextFrame();
++			// Keep the original join flow available for a future multiplayer launch.
++			constexpr bool directPspSinglePlayer = true;
++			int players = 1;
++			if (directPspSinglePlayer) {
++				controllers_[0] = SchemeController(SCHEME_KEYBOARD, 0);
++				co_await in.waitClean();
++			} else {
++				JoinScreen join;
++				auto joined = JoinScreen::Output::Continue;
++				while (joined == JoinScreen::Output::Continue && !in.quitRequested()) {
++					joined = join.update();
++					join.draw();
++					graphics.Flip();
++
++					co_await nextFrame();
++				}
++
++				if (joined != JoinScreen::Output::Start) {
++					diff_start.Reset();
++					continue;
++				}
++				players = join.players();
++				for (int i = 0; i < players; ++i) controllers_[i] = join.player(i);
+ 			}
+ 
+-			if (joined == JoinScreen::Output::Start) {
+-				for (int i = 0; i < join.players(); i++) controllers_[i] = join.player(i);
+-
++			if (!in.quitRequested()) {
+ 				debug << "PSP character selection\n";
+ 				CharacterSelection select;
+ 
+@@ -429,12 +445,13 @@
+ 				// X also jumps in gameplay, so wait for its release before starting.
+ 				co_await in.waitClean();
+ 				if (selected == CharacterSelection::Output::Blip || selected == CharacterSelection::Output::Blop) {
+-					debug << "PSP character selection finished\n";
++					debug << "PSP character selection finished "
++					      << (selected == CharacterSelection::Output::Blip ? "Blip" : "Blop") << '\n';
+ 					graphics.back()->FillRect(nullptr, 0xff000000);
+ 					drawLoading();
+ 					graphics.Flip();
+ 
+-					co_await playGame(join.players(), static_cast<int>(selected));
++					co_await playGame(players, static_cast<int>(selected));
+ 					if (!in.quitRequested()) {
+ 						assets().music.interl.play(0);
+ 						returning_to_title = true;
+--- a/level/events/event_music.cpp
++++ b/level/events/event_music.cpp
+@@ -2,6 +2,6 @@
+ #include "core/assets.h"
+ 
+ void EventMusic::doEvent() {
+-	assets().music.level.stop();
+ 	if (play) assets().music.level.play(id);
++	else assets().music.level.stop();
+ }
+--- a/engine/graphics.h
++++ b/engine/graphics.h
+@@ -27,6 +27,7 @@
+ 	void DrawWaterRows(int phase);
+ 	bool DrawWorldSprite(SDL_Texture* texture, const SDL_Surface* image, SDL_Rect source, SDL_Rect dest, bool trusted, bool binaryAlpha);
+ 	void StartGameplayFrame();
++	bool ShowControlsGuide();
+ 	void DrawScrollView(SDL::Surface* cache, int x, int y, int logicalX, int logicalY);
+ 	void DamageScrollCache(SDL::Surface* cache, SDL_Rect region);
+ 	void InvalidateScrollView(PspPerf::ScrollFullCause cause = PspPerf::ScrollFullCause::Transition);
+--- a/menus/options_panel.h
++++ b/menus/options_panel.h
+@@ -7,10 +7,11 @@
+ class OptionsPanel : public AbstractMenu {
+    public:
+ 	OptionsPanel();
++	bool guideVisible() const { return guide_; }
+ 	void Draw(SDL::Surface* surf) const override;
+ 	int ProcessEvent() override;
+ 
+    private:
+ 	MenuList items_;
+-	std::unique_ptr<SDL::Surface> guide_;
++	bool guide_ = false;
+ };
+--- a/menus/options_panel.cpp
++++ b/menus/options_panel.cpp
+@@ -1,6 +1,5 @@
+ #include "menus/options_panel.h"
+ 
+-#include <SDL2/SDL_image.h>
+ #include <algorithm>
+ #include <array>
+ 
+@@ -27,41 +26,33 @@
+ }
+ 
+ void OptionsPanel::Draw(SDL::Surface* surf) const {
++	if (guide_) return;
+ 	const auto previous = PspView::layer();
+ 	PspView::select(PspView::Layer::Menu);
+-	if (guide_) {
+-		const SDL_Rect source{0, 0, guide_->w(), guide_->h()};
+-		const int width = std::min(480, 272 * source.w / source.h);
+-		const int height = std::min(272, 480 * source.h / source.w);
+-		surf->FillRect(nullptr, 0xff000000);
+-		PspView::select(PspView::Layer::Briefing);
+-		surf->BltStretched({(480 - width) / 2, (272 - height) / 2, width, height}, guide_.get(), source);
+-	} else {
+-		Rect box{44, 32, 596, 476};
+-		halfTone(surf, &box);
+-		auto& fonts = assets().fonts;
+-		fonts.menu.printC(surf, 320, 48, "OPTIONS");
+-		fonts.menu.printC(surf, 320, 99, "AUDIO SETTINGS");
+-		fonts.menu.printC(surf, 320, 247, "CONTROLS");
+-		for (unsigned i = 0; i < rowY.size(); ++i) {
+-			auto& font = items_.focused() == static_cast<int>(i) ? fonts.menus : fonts.menu;
+-			font.print(surf, 80, rowY[i], items_.entry(i));
+-		}
+-		const auto value = [&](Entry entry, const std::string& text) {
+-			auto& font = items_.focused() == entry ? fonts.menus : fonts.menu;
+-			font.printR(surf, 556, rowY[entry], text);
+-		};
+-		value(Music, setting(settings().music_volume));
+-		value(Effects, setting(settings().sound_fx_volume));
+-		value(Analog, settings().psp_analog ? "- ON +" : "- OFF +");
++	Rect box{44, 32, 596, 476};
++	halfTone(surf, &box);
++	auto& fonts = assets().fonts;
++	fonts.menu.printC(surf, 320, 48, "OPTIONS");
++	fonts.menu.printC(surf, 320, 99, "AUDIO SETTINGS");
++	fonts.menu.printC(surf, 320, 247, "CONTROLS");
++	for (unsigned i = 0; i < rowY.size(); ++i) {
++		auto& font = items_.focused() == static_cast<int>(i) ? fonts.menus : fonts.menu;
++		font.print(surf, 80, rowY[i], items_.entry(i));
+ 	}
++	const auto value = [&](Entry entry, const std::string& text) {
++		auto& font = items_.focused() == entry ? fonts.menus : fonts.menu;
++		font.printR(surf, 556, rowY[entry], text);
++	};
++	value(Music, setting(settings().music_volume));
++	value(Effects, setting(settings().sound_fx_volume));
++	value(Analog, settings().psp_analog ? "- ON +" : "- OFF +");
+ 	PspView::select(previous);
+ }
+ 
+ int OptionsPanel::ProcessEvent() {
+ 	if (guide_) {
+ 		if (in.pressedCode(PSP_MENU_BACK)) {
+-			guide_.reset();
++			guide_ = false;
+ 			debug << "PSP controls guide closed\n";
+ 		}
+ 		return MenuType::Options;
+@@ -87,13 +78,9 @@
+ 			if (delta || confirm) settings().psp_analog = !settings().psp_analog;
+ 			break;
+ 		case Guide:
+-			if (confirm) {
+-				try {
+-					guide_ = std::make_unique<SDL::Surface>(IMG_Load("assets/gfx/inter.gfx/controls_guide.png"));
+-					debug << "PSP controls guide opened\n";
+-				} catch (const std::exception& error) {
+-					debug << "PSP controls guide unavailable: " << error.what() << '\n';
+-				}
++			if (confirm && graphics.ShowControlsGuide()) {
++				guide_ = true;
++				debug << "PSP controls guide opened\n";
+ 			}
+ 			break;
+ 		case Configure:
+--- a/menus/options_menu.h
++++ b/menus/options_menu.h
+@@ -11,6 +11,7 @@
+ 	OptionsMenu() : active_menu_(&options_menu_) {}
+ 	void Draw(SDL::Surface* surf) const override { active_menu_->Draw(surf); }
+ 	int ProcessEvent() override;
++	bool guideVisible() const { return options_menu_.guideVisible(); }
+ 
+    private:
+ 	OptionsPanel options_menu_;
+--- a/menus/menu_game.h
++++ b/menus/menu_game.h
+@@ -11,6 +11,7 @@
+ 
+    public:
+ 	MenuGame() : active_(&pause_menu_) {}
++	bool guideVisible() const { return options_menu_.guideVisible(); }
+ 	int Update();  // 0 stays in the menu, 1 resumes the game, 2 quits
+ 	void Draw(SDL::Surface* surf) { active_->Draw(surf); }
+ };
+--- a/menus/title_screen.h
++++ b/menus/title_screen.h
+@@ -20,6 +20,7 @@
+ 
+    public:
+ 	TitleScreen() : active_menu_(&first_menu_) {}
++	bool guideVisible() const { return options_menu_.guideVisible(); }
+ 	int update();  // One of the RET_ codes
+ 	void draw(SDL::Surface* surf);
+ };
+--- a/core/game.cpp
++++ b/core/game.cpp
+@@ -1340,7 +1340,7 @@
+ 		co_await in.waitClean();
+ 
+ 		while (!checkDebugLevelJump() && !(r = menu.Update()) && !in.quitRequested()) {
+-			drawAll(false);
++			if (!menu.guideVisible()) drawAll(false);
+ 			menu.Draw(graphics.back());
+ 
+ 			graphics.Flip();
+--- a/core/game_screens.cpp
++++ b/core/game_screens.cpp
+@@ -342,7 +342,7 @@
+ 				diff_start.Reset();
+ 			}
+ 
+-			if (diff_start.elapsed() >= 10000) {
++			if (diff_start.elapsed() >= 10000 && !menu.guideVisible()) {
+ 				switch (attract_step_) {
+ 					case 0:
+ 					case 2:
+@@ -378,7 +378,7 @@
+ 			} else {
+ 				r = menu.update();
+ 				if (redraw_title) {
+-					assets().pics.inter.pic("title")->PasteTo(graphics.back(), 0, 0);
++					if (!menu.guideVisible()) assets().pics.inter.pic("title")->PasteTo(graphics.back(), 0, 0);
+ 					menu.draw(graphics.back());
+ 					graphics.Flip();
+ 					redraw_title = false;

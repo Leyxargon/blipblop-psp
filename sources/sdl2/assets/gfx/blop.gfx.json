@@ -1,0 +1,193 @@
+{
+  "sheets": [
+    {"name": "walk_right", "path": "blop.gfx/walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 41, "h": 37, "xSpot": 21, "ySpot": 34},
+      {"x": 41, "y": 0, "w": 43, "h": 37, "xSpot": 21, "ySpot": 34},
+      {"x": 84, "y": 0, "w": 45, "h": 37, "xSpot": 21, "ySpot": 34}
+    ]},
+    {"name": "walk_left", "path": "blop.gfx/walk_left.png", "frames": [
+      {"x": 0, "y": 0, "w": 41, "h": 37, "xSpot": 20, "ySpot": 34},
+      {"x": 41, "y": 0, "w": 43, "h": 37, "xSpot": 22, "ySpot": 34},
+      {"x": 84, "y": 0, "w": 45, "h": 37, "xSpot": 24, "ySpot": 34}
+    ]},
+    {"name": "jump_right", "path": "blop.gfx/jump_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 38, "h": 39, "xSpot": 21, "ySpot": 36},
+      {"x": 38, "y": 0, "w": 38, "h": 41, "xSpot": 21, "ySpot": 39},
+      {"x": 76, "y": 0, "w": 38, "h": 43, "xSpot": 21, "ySpot": 40},
+      {"from": "walk_right", "frame": 0, "op": "copy", "xSpot": 21, "ySpot": 34}
+    ]},
+    {"name": "jump_left", "path": "blop.gfx/jump_left.png", "frames": [
+      {"x": 0, "y": 0, "w": 38, "h": 39, "xSpot": 17, "ySpot": 36},
+      {"x": 38, "y": 0, "w": 38, "h": 41, "xSpot": 17, "ySpot": 39},
+      {"x": 76, "y": 0, "w": 38, "h": 43, "xSpot": 17, "ySpot": 40},
+      {"from": "walk_left", "frame": 0, "op": "copy", "xSpot": 20, "ySpot": 34}
+    ]},
+    {"name": "die_right", "path": "blop.gfx/die_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 39, "h": 32, "xSpot": 20, "ySpot": 30},
+      {"x": 39, "y": 0, "w": 39, "h": 30, "xSpot": 21, "ySpot": 28},
+      {"x": 78, "y": 0, "w": 39, "h": 28, "xSpot": 20, "ySpot": 26},
+      {"x": 117, "y": 0, "w": 40, "h": 25, "xSpot": 20, "ySpot": 23},
+      {"x": 157, "y": 0, "w": 40, "h": 23, "xSpot": 20, "ySpot": 20}
+    ]},
+    {"name": "grave_right", "frames": [
+      {"from": "die_right", "frame": 4, "op": "copy", "xSpot": 20, "ySpot": 20}
+    ]},
+    {"name": "die_left", "path": "blop.gfx/die_left.png", "frames": [
+      {"x": 0, "y": 0, "w": 39, "h": 32, "xSpot": 18, "ySpot": 30},
+      {"x": 39, "y": 0, "w": 39, "h": 30, "xSpot": 17, "ySpot": 28},
+      {"x": 78, "y": 0, "w": 39, "h": 28, "xSpot": 17, "ySpot": 26},
+      {"x": 117, "y": 0, "w": 40, "h": 25, "xSpot": 19, "ySpot": 23},
+      {"x": 157, "y": 0, "w": 40, "h": 23, "xSpot": 19, "ySpot": 20}
+    ]},
+    {"name": "grave_left", "frames": [
+      {"from": "die_left", "frame": 4, "op": "copy", "xSpot": 19, "ySpot": 20}
+    ]},
+    {"name": "eye_hurt_right", "path": "blop.gfx/eye_hurt_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 9, "h": 9, "xSpot": 2, "ySpot": 7}
+    ]},
+    {"name": "eye_hurt_left", "frames": [
+      {"from": "eye_hurt_right", "frame": 0, "op": "flip_h", "xSpot": 6, "ySpot": 7}
+    ]},
+    {"name": "gun_m16", "path": "blop.gfx/gun_m16.png", "frames": [
+      {"x": 0, "y": 0, "w": 14, "h": 54, "xSpot": 13, "ySpot": 14},
+      {"x": 14, "y": 0, "w": 45, "h": 39, "xSpot": 25, "ySpot": 14},
+      {"x": 59, "y": 0, "w": 54, "h": 14, "xSpot": 23, "ySpot": 0},
+      {"from": "gun_m16", "frame": 1, "op": "rot90ccw", "xSpot": 19, "ySpot": 23},
+      {"from": "gun_m16", "frame": 0, "op": "rot180", "xSpot": 13, "ySpot": 31},
+      {"from": "gun_m16", "frame": 0, "op": "flip_v", "xSpot": 0, "ySpot": 31},
+      {"from": "gun_m16", "frame": 1, "op": "transverse", "xSpot": 19, "ySpot": 23},
+      {"from": "gun_m16", "frame": 0, "op": "transverse", "xSpot": 31, "ySpot": 0},
+      {"from": "gun_m16", "frame": 1, "op": "flip_h", "xSpot": 21, "ySpot": 15},
+      {"from": "gun_m16", "frame": 0, "op": "flip_h", "xSpot": 0, "ySpot": 14}
+    ]},
+    {"name": "gun_laser", "path": "blop.gfx/gun_laser.png", "frames": [
+      {"x": 0, "y": 0, "w": 17, "h": 60, "xSpot": 14, "ySpot": 15},
+      {"x": 17, "y": 0, "w": 47, "h": 42, "xSpot": 16, "ySpot": 7},
+      {"x": 64, "y": 0, "w": 60, "h": 17, "xSpot": 15, "ySpot": 2},
+      {"x": 124, "y": 0, "w": 42, "h": 47, "xSpot": 7, "ySpot": 30},
+      {"from": "gun_laser", "frame": 0, "op": "rot180", "xSpot": 2, "ySpot": 44},
+      {"from": "gun_laser", "frame": 0, "op": "flip_v", "xSpot": 14, "ySpot": 44},
+      {"from": "gun_laser", "frame": 1, "op": "transverse", "xSpot": 34, "ySpot": 30},
+      {"from": "gun_laser", "frame": 0, "op": "transverse", "xSpot": 44, "ySpot": 2},
+      {"from": "gun_laser", "frame": 1, "op": "flip_h", "xSpot": 30, "ySpot": 7},
+      {"from": "gun_laser", "frame": 0, "op": "flip_h", "xSpot": 2, "ySpot": 15}
+    ]},
+    {"name": "gun_shotgun", "path": "blop.gfx/gun_shotgun.png", "frames": [
+      {"x": 0, "y": 0, "w": 14, "h": 66, "xSpot": 11, "ySpot": 14},
+      {"x": 14, "y": 0, "w": 55, "h": 45, "xSpot": 17, "ySpot": 6},
+      {"from": "gun_shotgun", "frame": 0, "op": "rot90ccw", "xSpot": 14, "ySpot": 2},
+      {"x": 69, "y": 0, "w": 45, "h": 55, "xSpot": 6, "ySpot": 37},
+      {"from": "gun_shotgun", "frame": 0, "op": "rot180", "xSpot": 2, "ySpot": 52},
+      {"from": "gun_shotgun", "frame": 0, "op": "flip_v", "xSpot": 11, "ySpot": 51},
+      {"from": "gun_shotgun", "frame": 3, "op": "flip_h", "xSpot": 38, "ySpot": 37},
+      {"from": "gun_shotgun", "frame": 0, "op": "transverse", "xSpot": 51, "ySpot": 2},
+      {"x": 114, "y": 0, "w": 55, "h": 45, "xSpot": 37, "ySpot": 6},
+      {"x": 169, "y": 0, "w": 14, "h": 66, "xSpot": 2, "ySpot": 14}
+    ]},
+    {"name": "gun_lf", "path": "blop.gfx/gun_lf.png", "frames": [
+      {"x": 0, "y": 0, "w": 27, "h": 61, "xSpot": 11, "ySpot": 9},
+      {"x": 27, "y": 0, "w": 56, "h": 50, "xSpot": 12, "ySpot": 9},
+      {"x": 83, "y": 0, "w": 65, "h": 24, "xSpot": 13, "ySpot": 9},
+      {"x": 148, "y": 0, "w": 54, "h": 50, "xSpot": 12, "ySpot": 31},
+      {"x": 202, "y": 0, "w": 30, "h": 63, "xSpot": 11, "ySpot": 45},
+      {"from": "gun_lf", "frame": 4, "op": "flip_h", "xSpot": 18, "ySpot": 45},
+      {"from": "gun_lf", "frame": 3, "op": "flip_h", "xSpot": 41, "ySpot": 31},
+      {"from": "gun_lf", "frame": 2, "op": "flip_h", "xSpot": 51, "ySpot": 9},
+      {"from": "gun_lf", "frame": 1, "op": "flip_h", "xSpot": 43, "ySpot": 9},
+      {"from": "gun_lf", "frame": 0, "op": "flip_h", "xSpot": 15, "ySpot": 9}
+    ]},
+    {"name": "gun_pm", "path": "blop.gfx/gun_pm.png", "frames": [
+      {"x": 0, "y": 0, "w": 15, "h": 55, "xSpot": 14, "ySpot": 11},
+      {"x": 15, "y": 0, "w": 42, "h": 39, "xSpot": 18, "ySpot": 10},
+      {"x": 57, "y": 0, "w": 55, "h": 15, "xSpot": 18, "ySpot": 2},
+      {"x": 112, "y": 0, "w": 39, "h": 42, "xSpot": 10, "ySpot": 23},
+      {"x": 151, "y": 0, "w": 15, "h": 55, "xSpot": 14, "ySpot": 46},
+      {"from": "gun_pm", "frame": 4, "op": "flip_h", "xSpot": 0, "ySpot": 47},
+      {"from": "gun_pm", "frame": 3, "op": "flip_h", "xSpot": 28, "ySpot": 23},
+      {"from": "gun_pm", "frame": 2, "op": "flip_h", "xSpot": 38, "ySpot": 2},
+      {"from": "gun_pm", "frame": 1, "op": "flip_h", "xSpot": 23, "ySpot": 10},
+      {"from": "gun_pm", "frame": 0, "op": "flip_h", "xSpot": 0, "ySpot": 11}
+    ]},
+    {"name": "flash_pm", "path": "blop.gfx/flash_pm.png", "frames": [
+      {"x": 0, "y": 0, "w": 10, "h": 31, "xSpot": 1, "ySpot": 0},
+      {"x": 10, "y": 0, "w": 10, "h": 36, "xSpot": 1, "ySpot": 0},
+      {"x": 20, "y": 0, "w": 12, "h": 39, "xSpot": 2, "ySpot": 0},
+      {"x": 32, "y": 0, "w": 22, "h": 22, "xSpot": 3, "ySpot": 2},
+      {"x": 54, "y": 0, "w": 27, "h": 26, "xSpot": 3, "ySpot": 3},
+      {"x": 81, "y": 0, "w": 30, "h": 29, "xSpot": 3, "ySpot": 3},
+      {"x": 111, "y": 0, "w": 31, "h": 12, "xSpot": 2, "ySpot": 1},
+      {"x": 142, "y": 0, "w": 36, "h": 12, "xSpot": 2, "ySpot": 1},
+      {"x": 178, "y": 0, "w": 39, "h": 13, "xSpot": 2, "ySpot": 2},
+      {"x": 217, "y": 0, "w": 22, "h": 22, "xSpot": 2, "ySpot": 18},
+      {"from": "flash_pm", "frame": 4, "op": "rot90ccw", "xSpot": 2, "ySpot": 23},
+      {"x": 239, "y": 0, "w": 29, "h": 30, "xSpot": 2, "ySpot": 26},
+      {"from": "flash_pm", "frame": 0, "op": "rot180", "xSpot": 1, "ySpot": 30},
+      {"from": "flash_pm", "frame": 1, "op": "rot180", "xSpot": 1, "ySpot": 35},
+      {"from": "flash_pm", "frame": 2, "op": "rot180", "xSpot": 2, "ySpot": 38},
+      {"from": "flash_pm", "frame": 0, "op": "flip_v", "xSpot": 8, "ySpot": 30},
+      {"from": "flash_pm", "frame": 1, "op": "flip_v", "xSpot": 8, "ySpot": 35},
+      {"from": "flash_pm", "frame": 2, "op": "flip_v", "xSpot": 9, "ySpot": 38},
+      {"from": "flash_pm", "frame": 9, "op": "flip_h", "xSpot": 19, "ySpot": 18},
+      {"x": 268, "y": 0, "w": 26, "h": 27, "xSpot": 23, "ySpot": 23},
+      {"from": "flash_pm", "frame": 11, "op": "flip_h", "xSpot": 26, "ySpot": 26},
+      {"x": 294, "y": 0, "w": 31, "h": 12, "xSpot": 30, "ySpot": 1},
+      {"from": "flash_pm", "frame": 7, "op": "flip_h", "xSpot": 35, "ySpot": 1},
+      {"from": "flash_pm", "frame": 8, "op": "flip_h", "xSpot": 38, "ySpot": 2},
+      {"from": "flash_pm", "frame": 9, "op": "transpose", "xSpot": 18, "ySpot": 2},
+      {"from": "flash_pm", "frame": 19, "op": "rot90ccw", "xSpot": 23, "ySpot": 2},
+      {"from": "flash_pm", "frame": 11, "op": "transpose", "xSpot": 26, "ySpot": 2},
+      {"from": "flash_pm", "frame": 0, "op": "flip_h", "xSpot": 1, "ySpot": 0},
+      {"from": "flash_pm", "frame": 1, "op": "flip_h", "xSpot": 1, "ySpot": 0},
+      {"from": "flash_pm", "frame": 2, "op": "flip_h", "xSpot": 2, "ySpot": 0}
+    ]},
+    {"name": "shotgun_hand", "path": "blop.gfx/shotgun_hand.png", "frames": [
+      {"x": 0, "y": 0, "w": 8, "h": 14, "xSpot": 7, "ySpot": 7},
+      {"x": 8, "y": 0, "w": 12, "h": 11, "xSpot": 7, "ySpot": 3},
+      {"x": 20, "y": 0, "w": 14, "h": 8, "xSpot": 7, "ySpot": 0},
+      {"from": "shotgun_hand", "frame": 1, "op": "flip_h", "xSpot": 4, "ySpot": 3},
+      {"from": "shotgun_hand", "frame": 0, "op": "rot180", "xSpot": 0, "ySpot": 6}
+    ]},
+    {"name": "spin", "path": "blop.gfx/spin.png", "frames": [
+      {"x": 0, "y": 0, "w": 54, "h": 37, "xSpot": 25, "ySpot": 35},
+      {"x": 54, "y": 0, "w": 46, "h": 45, "xSpot": 28, "ySpot": 31},
+      {"from": "spin", "frame": 0, "op": "rot90ccw", "xSpot": 23, "ySpot": 41},
+      {"from": "spin", "frame": 1, "op": "rot90ccw", "xSpot": 21, "ySpot": 39},
+      {"from": "spin", "frame": 0, "op": "rot180", "xSpot": 31, "ySpot": 32},
+      {"from": "spin", "frame": 1, "op": "rot180", "xSpot": 26, "ySpot": 40},
+      {"from": "spin", "frame": 0, "op": "rot90cw", "xSpot": 17, "ySpot": 38},
+      {"from": "spin", "frame": 1, "op": "rot90cw", "xSpot": 25, "ySpot": 36},
+      {"x": 100, "y": 0, "w": 66, "h": 37, "xSpot": 25, "ySpot": 34},
+      {"x": 166, "y": 0, "w": 54, "h": 55, "xSpot": 23, "ySpot": 41},
+      {"from": "spin", "frame": 8, "op": "rot90ccw", "xSpot": 23, "ySpot": 54},
+      {"from": "spin", "frame": 9, "op": "rot90ccw", "xSpot": 28, "ySpot": 46},
+      {"from": "spin", "frame": 8, "op": "rot180", "xSpot": 43, "ySpot": 29},
+      {"from": "spin", "frame": 9, "op": "rot180", "xSpot": 35, "ySpot": 39},
+      {"from": "spin", "frame": 8, "op": "rot90cw", "xSpot": 16, "ySpot": 37},
+      {"from": "spin", "frame": 9, "op": "rot90cw", "xSpot": 24, "ySpot": 33},
+      {"x": 220, "y": 0, "w": 56, "h": 38, "xSpot": 21, "ySpot": 34},
+      {"x": 276, "y": 0, "w": 52, "h": 42, "xSpot": 25, "ySpot": 31},
+      {"from": "spin", "frame": 16, "op": "rot90ccw", "xSpot": 22, "ySpot": 47},
+      {"from": "spin", "frame": 17, "op": "rot90ccw", "xSpot": 21, "ySpot": 42},
+      {"from": "spin", "frame": 16, "op": "rot180", "xSpot": 37, "ySpot": 32},
+      {"from": "spin", "frame": 17, "op": "rot180", "xSpot": 33, "ySpot": 33},
+      {"from": "spin", "frame": 16, "op": "rot90cw", "xSpot": 17, "ySpot": 32},
+      {"from": "spin", "frame": 17, "op": "rot90cw", "xSpot": 20, "ySpot": 33},
+      {"x": 328, "y": 0, "w": 65, "h": 40, "xSpot": 25, "ySpot": 34},
+      {"x": 393, "y": 0, "w": 57, "h": 50, "xSpot": 22, "ySpot": 34},
+      {"from": "spin", "frame": 24, "op": "rot90ccw", "xSpot": 22, "ySpot": 52},
+      {"from": "spin", "frame": 25, "op": "rot90ccw", "xSpot": 25, "ySpot": 46},
+      {"from": "spin", "frame": 24, "op": "rot180", "xSpot": 42, "ySpot": 32},
+      {"from": "spin", "frame": 25, "op": "rot180", "xSpot": 38, "ySpot": 38},
+      {"from": "spin", "frame": 24, "op": "rot90cw", "xSpot": 19, "ySpot": 34},
+      {"from": "spin", "frame": 25, "op": "rot90cw", "xSpot": 26, "ySpot": 32},
+      {"x": 450, "y": 0, "w": 60, "h": 38, "xSpot": 25, "ySpot": 33},
+      {"x": 510, "y": 0, "w": 53, "h": 47, "xSpot": 22, "ySpot": 32},
+      {"from": "spin", "frame": 32, "op": "rot90ccw", "xSpot": 22, "ySpot": 49},
+      {"from": "spin", "frame": 33, "op": "rot90ccw", "xSpot": 23, "ySpot": 44},
+      {"from": "spin", "frame": 32, "op": "rot180", "xSpot": 39, "ySpot": 31},
+      {"from": "spin", "frame": 33, "op": "rot180", "xSpot": 33, "ySpot": 34},
+      {"from": "spin", "frame": 32, "op": "rot90cw", "xSpot": 17, "ySpot": 34},
+      {"from": "spin", "frame": 33, "op": "rot90cw", "xSpot": 23, "ySpot": 32}
+    ]}
+  ]
+}

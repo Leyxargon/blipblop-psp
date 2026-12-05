@@ -1,0 +1,316 @@
+[
+  {
+    "path": "assets/it/gfx/inter.gfx/select_title_en.png",
+    "lang": "it",
+    "logical": "gfx/inter.gfx/select_title_en.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 550,
+    "height": 31,
+    "mode": "RGBA",
+    "sha256": "18c27baa16394f93fa00e8247d0f36cbf7c591285e95b0edf8c075a315eb417b"
+  },
+  {
+    "path": "assets/it/gfx/intro.gfx/they_are_coming.png",
+    "lang": "it",
+    "logical": "gfx/intro.gfx/they_are_coming.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 640,
+    "height": 480,
+    "mode": "RGB",
+    "sha256": "72b8ac48623cd9edbc930bd7f89f1ac5284a89f3d449af61f20098d0bfbd5ad0"
+  },
+  {
+    "path": "assets/it/gfx/intro.gfx/who_can_stop_them.png",
+    "lang": "it",
+    "logical": "gfx/intro.gfx/who_can_stop_them.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 640,
+    "height": 480,
+    "mode": "RGB",
+    "sha256": "8394085fea2150b75d10a4bd76a2dc513094184b719ba00462673e01a2fc3009"
+  },
+  {
+    "path": "assets/it/gfx/intro.gfx/word_are.png",
+    "lang": "it",
+    "logical": "gfx/intro.gfx/word_are.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 144,
+    "height": 68,
+    "mode": "RGBA",
+    "sha256": "8a82deab07c463f68b7ba16c9d51a5da94872eb41e68e56c53bdf402af41f0b6",
+    "hotspot": [
+      -6,
+      9
+    ]
+  },
+  {
+    "path": "assets/it/gfx/intro.gfx/word_bad.png",
+    "lang": "it",
+    "logical": "gfx/intro.gfx/word_bad.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 59,
+    "height": 22,
+    "mode": "RGBA",
+    "sha256": "bd9b67a79c3f1dae37ec7d8db6b0ac4ee475ec30dc7037bf1a3bd76ebacfc448"
+  },
+  {
+    "path": "assets/it/gfx/intro.gfx/word_can.png",
+    "lang": "it",
+    "logical": "gfx/intro.gfx/word_can.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 148,
+    "height": 72,
+    "mode": "RGBA",
+    "sha256": "bf7303e31ac41a917d347634e21c71af42849e8b41d2488ff489670003d8bb95",
+    "hotspot": [
+      4,
+      16
+    ]
+  },
+  {
+    "path": "assets/it/gfx/intro.gfx/word_coming.png",
+    "lang": "it",
+    "logical": "gfx/intro.gfx/word_coming.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 364,
+    "height": 68,
+    "mode": "RGBA",
+    "sha256": "8fe0e7f1af35212398a4d04f6b88e79b26c186f0e677260cfb10d552994b402d",
+    "hotspot": [
+      28,
+      9
+    ]
+  },
+  {
+    "path": "assets/it/gfx/intro.gfx/word_dumb.png",
+    "lang": "it",
+    "logical": "gfx/intro.gfx/word_dumb.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 69,
+    "height": 18,
+    "mode": "RGBA",
+    "sha256": "caa218e72e0201dbbb9ac7b84e2adb0e99cf86dc19a380f3169ce2bb5fd11718"
+  },
+  {
+    "path": "assets/it/gfx/intro.gfx/word_evil.png",
+    "lang": "it",
+    "logical": "gfx/intro.gfx/word_evil.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 53,
+    "height": 18,
+    "mode": "RGBA",
+    "sha256": "50ab8aa9ced287a80896cba6509192fbd73c784d0e6a1bda45cc7a5dd9b8fd73"
+  },
+  {
+    "path": "assets/it/gfx/intro.gfx/word_nasty.png",
+    "lang": "it",
+    "logical": "gfx/intro.gfx/word_nasty.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 115,
+    "height": 27,
+    "mode": "RGBA",
+    "sha256": "1831b6087c8442e55fda1f84e1c8863f5a171f7bbae476ac009177992124f735"
+  },
+  {
+    "path": "assets/it/gfx/intro.gfx/word_rude.png",
+    "lang": "it",
+    "logical": "gfx/intro.gfx/word_rude.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 65,
+    "height": 18,
+    "mode": "RGBA",
+    "sha256": "e2b0b8db2f6f9f16163728c910c4c1331a92c2dc63fab30f8b9d0e47a051b2db"
+  },
+  {
+    "path": "assets/it/gfx/intro.gfx/word_sadistic.png",
+    "lang": "it",
+    "logical": "gfx/intro.gfx/word_sadistic.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 88,
+    "height": 13,
+    "mode": "RGBA",
+    "sha256": "86a43d0eade398e317d23e307462831201c0c453faaa35854fe6810264119d4b"
+  },
+  {
+    "path": "assets/it/gfx/intro.gfx/word_stop_them.png",
+    "lang": "it",
+    "logical": "gfx/intro.gfx/word_stop_them.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 396,
+    "height": 56,
+    "mode": "RGBA",
+    "sha256": "1aaba534a6337170064507c5bd20127690959e68a4e2776da078ce24ed7f90d4",
+    "hotspot": [
+      -39,
+      3
+    ]
+  },
+  {
+    "path": "assets/it/gfx/intro.gfx/word_stupid.png",
+    "lang": "it",
+    "logical": "gfx/intro.gfx/word_stupid.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 67,
+    "height": 13,
+    "mode": "RGBA",
+    "sha256": "b43a1ce994645d5874846ad99edbde60658ea9e8dad1c72cec0db0054626e98d"
+  },
+  {
+    "path": "assets/it/gfx/intro.gfx/word_they.png",
+    "lang": "it",
+    "logical": "gfx/intro.gfx/word_they.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 304,
+    "height": 68,
+    "mode": "RGBA",
+    "sha256": "5d54b8694da8288b872bb310387fcba0bcab5ca7fcb1e26e69aad940910a1e65",
+    "hotspot": [
+      54,
+      8
+    ]
+  },
+  {
+    "path": "assets/it/gfx/intro.gfx/word_ugly.png",
+    "lang": "it",
+    "logical": "gfx/intro.gfx/word_ugly.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 76,
+    "height": 22,
+    "mode": "RGBA",
+    "sha256": "c4b5859813da8e66c7745795f2581ba8ff2f386b7d82cfe98d8e0ffa1471b292"
+  },
+  {
+    "path": "assets/it/gfx/intro.gfx/word_vicious.png",
+    "lang": "it",
+    "logical": "gfx/intro.gfx/word_vicious.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 105,
+    "height": 18,
+    "mode": "RGBA",
+    "sha256": "6982f7ea36c096b9d247db39517fd8c03949c9e00d10d689b4b5cbf9401ce05b"
+  },
+  {
+    "path": "assets/it/gfx/intro.gfx/word_who.png",
+    "lang": "it",
+    "logical": "gfx/intro.gfx/word_who.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 116,
+    "height": 60,
+    "mode": "RGBA",
+    "sha256": "fba0adb6c41bd6796cdd0ed778cf027e871cbd0929b3ccac84b9b24269491a33",
+    "hotspot": [
+      -28,
+      4
+    ]
+  },
+  {
+    "path": "assets/it/gfx/misc.gfx/go_arrow.png",
+    "lang": "it",
+    "logical": "gfx/misc.gfx/go_arrow.png",
+    "stage": "five-frame strip; preserve geometry; feed existing gameplay UI pipeline",
+    "width": 545,
+    "height": 39,
+    "mode": "RGBA",
+    "sha256": "19c800cb080f9ce8e9bae01287688c09581a2de23cba44959e837a513018b983"
+  },
+  {
+    "path": "assets/it/gfx/theend.gfx/the_end_new.png",
+    "lang": "it",
+    "logical": "gfx/theend.gfx/the_end_new.png",
+    "stage": "source geometry; use existing staging/packing pipeline",
+    "width": 480,
+    "height": 272,
+    "mode": "RGBA",
+    "sha256": "b43e4e528da9931d6dbf986dda3d62731fb81c27950032fa61a7dc2a4c244c99"
+  },
+  {
+    "path": "assets/it/gfx/brief1.gfx/briefing.png",
+    "lang": "it",
+    "logical": "gfx/brief1.gfx/briefing.png",
+    "stage": "native 480x257; do not resize; match staged geometry",
+    "width": 480,
+    "height": 257,
+    "mode": "RGB",
+    "sha256": "ed8ade3858ae75513ae25217343f6ea0226ce8ba524235dcf49226fb5fbedf76"
+  },
+  {
+    "path": "assets/it/gfx/brief2.gfx/briefing.png",
+    "lang": "it",
+    "logical": "gfx/brief2.gfx/briefing.png",
+    "stage": "native 480x257; do not resize; match staged geometry",
+    "width": 480,
+    "height": 257,
+    "mode": "RGB",
+    "sha256": "6638f556a0613f044c7d8e1aa99237dd139fe8a2f4775456a41dd4a92e8df2f3"
+  },
+  {
+    "path": "assets/it/gfx/brief3.gfx/briefing.png",
+    "lang": "it",
+    "logical": "gfx/brief3.gfx/briefing.png",
+    "stage": "native 480x257; do not resize; match staged geometry",
+    "width": 480,
+    "height": 257,
+    "mode": "RGB",
+    "sha256": "be3f4cdbbe01dc7ef1f8326069c29c042d661ee065c3b767f4b4767e5a54ceb3"
+  },
+  {
+    "path": "assets/it/gfx/brief4.gfx/briefing.png",
+    "lang": "it",
+    "logical": "gfx/brief4.gfx/briefing.png",
+    "stage": "native 480x257; do not resize; match staged geometry",
+    "width": 480,
+    "height": 257,
+    "mode": "RGB",
+    "sha256": "da4a09eb4a13cc11b5c6d039fcb48d16d8a43b13341b768ad6ec66af6926c4b9"
+  },
+  {
+    "path": "assets/it/gfx/brief5.gfx/briefing.png",
+    "lang": "it",
+    "logical": "gfx/brief5.gfx/briefing.png",
+    "stage": "native 480x257; do not resize; match staged geometry",
+    "width": 480,
+    "height": 257,
+    "mode": "RGB",
+    "sha256": "516f6283e15848c92f52d858cb66efcd7b6758c621396e11808f8454e4d7696b"
+  },
+  {
+    "path": "assets/it/gfx/brief6.gfx/briefing.png",
+    "lang": "it",
+    "logical": "gfx/brief6.gfx/briefing.png",
+    "stage": "native 480x257; do not resize; match staged geometry",
+    "width": 480,
+    "height": 257,
+    "mode": "RGBA",
+    "sha256": "1f95bf766f5022f526e58ad20841718fdcdfe3067942c486df9cb4eb493c95b5"
+  },
+  {
+    "path": "assets/it/gfx/brief7.gfx/briefing.png",
+    "lang": "it",
+    "logical": "gfx/brief7.gfx/briefing.png",
+    "stage": "native 480x257; do not resize; match staged geometry",
+    "width": 480,
+    "height": 257,
+    "mode": "RGB",
+    "sha256": "664cf1aa0b688bdc0d6655335d184d14e800d29ad2a95e3a28b1e10e59af2e04"
+  },
+  {
+    "path": "assets/en/gfx/inter.gfx/controls_guide.png",
+    "lang": "en",
+    "logical": "gfx/inter.gfx/controls_guide.png",
+    "stage": "native 480x272 opaque; convert via existing BBM4 menu pipeline",
+    "width": 480,
+    "height": 272,
+    "mode": "RGB",
+    "sha256": "25f5650a402affb75c3a4b59ed0145a8ff2b5d4a84b3797adb1625bd1d307170"
+  },
+  {
+    "path": "assets/it/gfx/inter.gfx/controls_guide.png",
+    "lang": "it",
+    "logical": "gfx/inter.gfx/controls_guide.png",
+    "stage": "native 480x272 opaque; convert via existing BBM4 menu pipeline",
+    "width": 480,
+    "height": 272,
+    "mode": "RGB",
+    "sha256": "d72fc51e3411f875558e107cb1c36287035bc89f6bdc371854ddb73aee457a88"
+  }
+]

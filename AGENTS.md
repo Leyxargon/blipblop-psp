@@ -1,0 +1,9 @@
+# Blip & Blop: Balls of Steel for PSP
+
+- Stable baseline is 1.00, tested on PSP-1004 with ARK-5. Target 480×272, 32 MB RAM, 2 MiB EDRAM and MEMSIZE=0. Preserve original gameplay, timing, level data, English and Italian.
+- Authoritative inputs are `sources/sdl2/{src,include,assets}`, `sources/xmb`, the localization package, `port/patches`, `port/src` and the approved art inputs in `port/approved-assets`. CMake applies PSP patches in the order documented in [Architecture](docs/ARCHITECTURE.md). Edit inputs and verify the resulting overlay. Treat build overlays, caches and archives as generated.
+- Use the exact commands in [Build](docs/BUILD.md). Developer logging and shortcuts are opt-in. The public package uses standalone mode with logging, developer tools and level jumps off.
+- Preserve the ABGR8888 pipeline, GE and CPU command order, DMA fallback, two framebuffers, dirty regions, water scratch, asset worker, PCM pooling and frame scheduling. Verify correctness and measure changes on comparable scenarios before accepting a performance regression. [Performance](docs/PERFORMANCE.md)
+- Keep the standalone archive indexed and streamed. Loading the whole archive into RAM, extracting it to the Memory Stick or falling back to loose assets breaks the release format. Keep the official PSPSDK packing process. [Packaging](docs/PACKAGING.md)
+- Keep profiles backward compatible and preserve the technical Savedata identifiers and Autosave semantics. Localize through the catalog and asset manifest. [Savedata](docs/SAVEDATA.md) · [Localization](docs/LOCALIZATION.md)
+- Keep changes inside the requested scope. Use clean staging, verify the archive and XMB metadata, and keep the last stable EBOOT and checksum available for rollback. Publish only complete builds and protect earlier releases from overwrite. Distinguish emulator checks and hardware tests. Never claim a hardware test that was not performed. [Contributing](CONTRIBUTING.md)

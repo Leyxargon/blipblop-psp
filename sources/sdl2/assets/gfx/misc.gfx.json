@@ -1,0 +1,152 @@
+{
+  "sheets": [
+    {"name": "bonus_corners_on", "path": "misc.gfx/bonus_corners_on.png", "frames": [
+      {"x": 0, "y": 0, "w": 6, "h": 6, "xSpot": 3, "ySpot": 3},
+      {"from": "bonus_corners_on", "frame": 0, "op": "flip_h", "xSpot": 2, "ySpot": 3},
+      {"from": "bonus_corners_on", "frame": 0, "op": "flip_v", "xSpot": 3, "ySpot": 2},
+      {"from": "bonus_corners_on", "frame": 0, "op": "rot180", "xSpot": 2, "ySpot": 2}
+    ]},
+    {"name": "bonus_corners_off", "path": "misc.gfx/bonus_corners_off.png", "frames": [
+      {"x": 0, "y": 0, "w": 6, "h": 6, "xSpot": 3, "ySpot": 3},
+      {"from": "bonus_corners_off", "frame": 0, "op": "flip_h", "xSpot": 2, "ySpot": 3},
+      {"from": "bonus_corners_off", "frame": 0, "op": "flip_v", "xSpot": 3, "ySpot": 2},
+      {"from": "bonus_corners_off", "frame": 0, "op": "rot180", "xSpot": 2, "ySpot": 2}
+    ]},
+    {"name": "icon_pm", "path": "misc.gfx/icon_pm.png", "frames": [
+      {"x": 0, "y": 0, "w": 55, "h": 15, "xSpot": 26, "ySpot": 5}
+    ]},
+    {"name": "icon_shotgun", "path": "misc.gfx/icon_shotgun.png", "frames": [
+      {"x": 0, "y": 0, "w": 66, "h": 14, "xSpot": 32, "ySpot": 5}
+    ]},
+    {"name": "icon_laser", "path": "misc.gfx/icon_laser.png", "frames": [
+      {"x": 0, "y": 0, "w": 60, "h": 17, "xSpot": 28, "ySpot": 8}
+    ]},
+    {"name": "icon_lf", "path": "misc.gfx/icon_lf.png", "frames": [
+      {"x": 0, "y": 0, "w": 65, "h": 24, "xSpot": 32, "ySpot": 12}
+    ]},
+    {"name": "bonus_invincible", "path": "misc.gfx/bonus_invincible.png", "frames": [
+      {"x": 0, "y": 0, "w": 32, "h": 35, "xSpot": 16, "ySpot": 17}
+    ]},
+    {"name": "bonus_beer", "path": "misc.gfx/bonus_beer.png", "frames": [
+      {"x": 0, "y": 0, "w": 27, "h": 39, "xSpot": 11, "ySpot": 23}
+    ]},
+    {"name": "icon_m16", "path": "misc.gfx/icon_m16.png", "frames": [
+      {"x": 0, "y": 0, "w": 64, "h": 16, "xSpot": 30, "ySpot": 8}
+    ]},
+    {"name": "splatter", "path": "misc.gfx/splatter.png", "frames": [
+      {"x": 0, "y": 0, "w": 23, "h": 52, "xSpot": 14, "ySpot": 4},
+      {"x": 23, "y": 0, "w": 19, "h": 43, "xSpot": 8, "ySpot": 1},
+      {"x": 42, "y": 0, "w": 22, "h": 36, "xSpot": 11, "ySpot": 0},
+      {"x": 64, "y": 0, "w": 18, "h": 37, "xSpot": 8, "ySpot": 0},
+      {"x": 82, "y": 0, "w": 38, "h": 35, "xSpot": 3, "ySpot": 2},
+      {"x": 120, "y": 0, "w": 32, "h": 39, "xSpot": 3, "ySpot": 4},
+      {"x": 152, "y": 0, "w": 34, "h": 32, "xSpot": 2, "ySpot": 2},
+      {"x": 186, "y": 0, "w": 24, "h": 34, "xSpot": 2, "ySpot": 5},
+      {"from": "splatter", "frame": 0, "op": "rot90ccw", "xSpot": 4, "ySpot": 8},
+      {"from": "splatter", "frame": 1, "op": "rot90ccw", "xSpot": 3, "ySpot": 9},
+      {"from": "splatter", "frame": 2, "op": "rot90ccw", "xSpot": 1, "ySpot": 10},
+      {"from": "splatter", "frame": 3, "op": "rot90ccw", "xSpot": 1, "ySpot": 9},
+      {"from": "splatter", "frame": 4, "op": "flip_v", "xSpot": 4, "ySpot": 31},
+      {"from": "splatter", "frame": 5, "op": "flip_v", "xSpot": 3, "ySpot": 33},
+      {"from": "splatter", "frame": 6, "op": "flip_v", "xSpot": 2, "ySpot": 29},
+      {"from": "splatter", "frame": 7, "op": "flip_v", "xSpot": 2, "ySpot": 28},
+      {"from": "splatter", "frame": 0, "op": "flip_v", "xSpot": 13, "ySpot": 44},
+      {"from": "splatter", "frame": 1, "op": "flip_v", "xSpot": 8, "ySpot": 38},
+      {"from": "splatter", "frame": 2, "op": "flip_v", "xSpot": 11, "ySpot": 34},
+      {"from": "splatter", "frame": 3, "op": "flip_v", "xSpot": 8, "ySpot": 35},
+      {"from": "splatter", "frame": 4, "op": "rot180", "xSpot": 33, "ySpot": 31},
+      {"from": "splatter", "frame": 5, "op": "rot180", "xSpot": 28, "ySpot": 33},
+      {"from": "splatter", "frame": 6, "op": "rot180", "xSpot": 31, "ySpot": 30},
+      {"from": "splatter", "frame": 7, "op": "rot180", "xSpot": 20, "ySpot": 28},
+      {"from": "splatter", "frame": 0, "op": "transverse", "xSpot": 44, "ySpot": 9},
+      {"from": "splatter", "frame": 1, "op": "transverse", "xSpot": 38, "ySpot": 10},
+      {"from": "splatter", "frame": 2, "op": "transverse", "xSpot": 34, "ySpot": 10},
+      {"from": "splatter", "frame": 3, "op": "transverse", "xSpot": 35, "ySpot": 9},
+      {"from": "splatter", "frame": 4, "op": "flip_h", "xSpot": 34, "ySpot": 3},
+      {"from": "splatter", "frame": 5, "op": "flip_h", "xSpot": 28, "ySpot": 4},
+      {"from": "splatter", "frame": 6, "op": "flip_h", "xSpot": 31, "ySpot": 2},
+      {"from": "splatter", "frame": 7, "op": "flip_h", "xSpot": 21, "ySpot": 4}
+    ]},
+    {"name": "bonus_barrel", "path": "misc.gfx/bonus_barrel.png", "frames": [
+      {"x": 0, "y": 0, "w": 47, "h": 27, "xSpot": 24, "ySpot": 13}
+    ]},
+    {"name": "bonus_cow", "path": "misc.gfx/bonus_cow.png", "frames": [
+      {"x": 0, "y": 0, "w": 46, "h": 34, "xSpot": 22, "ySpot": 18}
+    ]},
+    {"name": "icon_cow_bomb", "path": "misc.gfx/icon_cow_bomb.png", "frames": [
+      {"x": 0, "y": 0, "w": 22, "h": 17, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "blood_stain", "path": "misc.gfx/blood_stain.png", "frames": [
+      {"x": 0, "y": 0, "w": 4, "h": 8, "xSpot": 1, "ySpot": 3},
+      {"x": 4, "y": 0, "w": 8, "h": 19, "xSpot": 4, "ySpot": 8},
+      {"x": 12, "y": 0, "w": 22, "h": 27, "xSpot": 9, "ySpot": 10},
+      {"x": 34, "y": 0, "w": 8, "h": 21, "xSpot": 4, "ySpot": 8},
+      {"x": 42, "y": 0, "w": 6, "h": 31, "xSpot": 3, "ySpot": 13},
+      {"x": 48, "y": 0, "w": 4, "h": 7, "xSpot": 2, "ySpot": 3},
+      {"x": 52, "y": 0, "w": 5, "h": 12, "xSpot": 2, "ySpot": 6},
+      {"x": 57, "y": 0, "w": 3, "h": 5, "xSpot": 1, "ySpot": 2},
+      {"x": 60, "y": 0, "w": 5, "h": 22, "xSpot": 2, "ySpot": 10},
+      {"from": "blood_stain", "frame": 1, "op": "copy", "xSpot": 4, "ySpot": 7},
+      {"x": 65, "y": 0, "w": 3, "h": 6, "xSpot": 1, "ySpot": 2},
+      {"x": 68, "y": 0, "w": 4, "h": 13, "xSpot": 2, "ySpot": 6},
+      {"x": 72, "y": 0, "w": 5, "h": 16, "xSpot": 2, "ySpot": 7},
+      {"from": "blood_stain", "frame": 4, "op": "copy", "xSpot": 3, "ySpot": 14}
+    ]},
+    {"name": "unused_blood_drip", "path": "misc.gfx/unused_blood_drip.png", "frames": [
+      {"x": 0, "y": 0, "w": 12, "h": 25, "xSpot": 6, "ySpot": 10}
+    ]},
+    {"name": "raindrop", "path": "misc.gfx/raindrop.png", "frames": [
+      {"x": 0, "y": 0, "w": 1, "h": 5, "xSpot": 0, "ySpot": 54},
+      {"x": 1, "y": 0, "w": 1, "h": 10, "xSpot": 0, "ySpot": 44},
+      {"x": 2, "y": 0, "w": 1, "h": 15, "xSpot": 0, "ySpot": 34},
+      {"x": 3, "y": 0, "w": 1, "h": 20, "xSpot": 0, "ySpot": 24}
+    ]},
+    {"name": "unused_raindrop_long", "path": "misc.gfx/unused_raindrop_long.png", "frames": [
+      {"x": 0, "y": 0, "w": 1, "h": 25, "xSpot": 0, "ySpot": 14},
+      {"x": 1, "y": 0, "w": 1, "h": 30, "xSpot": 0, "ySpot": 4}
+    ]},
+    {"name": "snowflake_small", "path": "misc.gfx/snowflake_small.png", "frames": [
+      {"x": 0, "y": 0, "w": 3, "h": 3, "xSpot": 1, "ySpot": 1}
+    ]},
+    {"name": "snowflake_large", "path": "misc.gfx/snowflake_large.png", "frames": [
+      {"x": 0, "y": 0, "w": 4, "h": 4, "xSpot": 1, "ySpot": 1}
+    ]},
+    {"name": "unused_snowflake_big", "path": "misc.gfx/unused_snowflake_big.png", "frames": [
+      {"x": 0, "y": 0, "w": 5, "h": 5, "xSpot": 2, "ySpot": 2}
+    ]},
+    {"name": "laser_impact", "path": "misc.gfx/laser_impact.png", "frames": [
+      {"x": 0, "y": 0, "w": 25, "h": 24, "xSpot": 11, "ySpot": 11},
+      {"x": 25, "y": 0, "w": 27, "h": 25, "xSpot": 12, "ySpot": 12},
+      {"x": 52, "y": 0, "w": 25, "h": 25, "xSpot": 11, "ySpot": 12},
+      {"x": 77, "y": 0, "w": 23, "h": 22, "xSpot": 10, "ySpot": 9}
+    ]},
+    {"name": "bubble", "path": "misc.gfx/bubble.png", "frames": [
+      {"x": 0, "y": 0, "w": 7, "h": 7, "xSpot": 10, "ySpot": 10},
+      {"x": 7, "y": 0, "w": 5, "h": 5, "xSpot": 5, "ySpot": 5},
+      {"x": 12, "y": 0, "w": 3, "h": 3, "xSpot": 1, "ySpot": 1}
+    ]},
+    {"name": "go_arrow", "path": "misc.gfx/go_arrow.png", "frames": [
+      {"x": 0, "y": 0, "w": 109, "h": 39, "xSpot": 108, "ySpot": 38},
+      {"x": 109, "y": 0, "w": 109, "h": 39, "xSpot": 108, "ySpot": 38},
+      {"x": 218, "y": 0, "w": 109, "h": 39, "xSpot": 108, "ySpot": 38},
+      {"x": 327, "y": 0, "w": 109, "h": 39, "xSpot": 108, "ySpot": 38},
+      {"x": 436, "y": 0, "w": 109, "h": 39, "xSpot": 108, "ySpot": 38}
+    ]},
+    {"name": "gore_drop", "path": "misc.gfx/gore_drop.png", "frames": [
+      {"x": 0, "y": 0, "w": 8, "h": 14, "xSpot": 4, "ySpot": 5},
+      {"x": 8, "y": 0, "w": 10, "h": 12, "xSpot": 5, "ySpot": 5},
+      {"x": 18, "y": 0, "w": 12, "h": 8, "xSpot": 6, "ySpot": 4},
+      {"x": 30, "y": 0, "w": 17, "h": 6, "xSpot": 7, "ySpot": 3},
+      {"x": 47, "y": 0, "w": 16, "h": 8, "xSpot": 6, "ySpot": 3},
+      {"x": 63, "y": 0, "w": 11, "h": 13, "xSpot": 5, "ySpot": 6},
+      {"x": 74, "y": 0, "w": 9, "h": 17, "xSpot": 4, "ySpot": 8},
+      {"from": "gore_drop", "frame": 0, "op": "flip_h", "xSpot": 3, "ySpot": 5},
+      {"from": "gore_drop", "frame": 1, "op": "flip_h", "xSpot": 5, "ySpot": 5},
+      {"from": "gore_drop", "frame": 2, "op": "flip_h", "xSpot": 5, "ySpot": 4},
+      {"from": "gore_drop", "frame": 3, "op": "flip_h", "xSpot": 9, "ySpot": 2},
+      {"from": "gore_drop", "frame": 4, "op": "flip_h", "xSpot": 9, "ySpot": 3},
+      {"from": "gore_drop", "frame": 5, "op": "flip_h", "xSpot": 6, "ySpot": 7},
+      {"from": "gore_drop", "frame": 6, "op": "flip_h", "xSpot": 4, "ySpot": 9}
+    ]}
+  ]
+}

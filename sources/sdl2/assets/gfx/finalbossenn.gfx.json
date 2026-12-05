@@ -1,0 +1,125 @@
+{
+  "sheets": [
+    {"name": "mario_walk_right", "path": "finalbossenn.gfx/mario_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 45, "h": 84, "xSpot": 22, "ySpot": 83},
+      {"x": 45, "y": 0, "w": 48, "h": 84, "xSpot": 22, "ySpot": 83},
+      {"x": 93, "y": 0, "w": 48, "h": 81, "xSpot": 22, "ySpot": 80}
+    ]},
+    {"name": "mario_walk_left", "frames": [
+      {"from": "mario_walk_right", "frame": 0, "op": "flip_h", "xSpot": 22, "ySpot": 83},
+      {"from": "mario_walk_right", "frame": 1, "op": "flip_h", "xSpot": 25, "ySpot": 83},
+      {"from": "mario_walk_right", "frame": 2, "op": "flip_h", "xSpot": 25, "ySpot": 80}
+    ]},
+    {"name": "mario_jump_right", "path": "finalbossenn.gfx/mario_jump_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 48, "h": 93, "xSpot": 22, "ySpot": 92},
+      {"x": 48, "y": 0, "w": 48, "h": 87, "xSpot": 22, "ySpot": 86}
+    ]},
+    {"name": "mario_jump_left", "frames": [
+      {"from": "mario_jump_right", "frame": 0, "op": "flip_h", "xSpot": 25, "ySpot": 92},
+      {"from": "mario_jump_right", "frame": 1, "op": "flip_h", "xSpot": 25, "ySpot": 86}
+    ]},
+    {"name": "mario_shoot_right", "path": "finalbossenn.gfx/mario_shoot_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 59, "h": 84, "xSpot": 22, "ySpot": 83}
+    ]},
+    {"name": "mario_shoot_left", "frames": [
+      {"from": "mario_shoot_right", "frame": 0, "op": "flip_h", "xSpot": 36, "ySpot": 83}
+    ]},
+    {"name": "fireball_left_slow", "path": "finalbossenn.gfx/fireball_left_slow.png", "frames": [
+      {"x": 0, "y": 0, "w": 77, "h": 31, "xSpot": 4, "ySpot": 16},
+      {"x": 77, "y": 0, "w": 81, "h": 31, "xSpot": 4, "ySpot": 16},
+      {"x": 158, "y": 0, "w": 82, "h": 30, "xSpot": 4, "ySpot": 15}
+    ]},
+    {"name": "fireball_left_medium", "path": "finalbossenn.gfx/fireball_left_medium.png", "frames": [
+      {"x": 0, "y": 0, "w": 163, "h": 29, "xSpot": 4, "ySpot": 15},
+      {"x": 163, "y": 0, "w": 134, "h": 29, "xSpot": 4, "ySpot": 15},
+      {"x": 297, "y": 0, "w": 138, "h": 29, "xSpot": 4, "ySpot": 15}
+    ]},
+    {"name": "fireball_left_fast", "path": "finalbossenn.gfx/fireball_left_fast.png", "frames": [
+      {"x": 0, "y": 0, "w": 186, "h": 31, "xSpot": 4, "ySpot": 16},
+      {"x": 186, "y": 0, "w": 170, "h": 29, "xSpot": 4, "ySpot": 15},
+      {"x": 356, "y": 0, "w": 167, "h": 30, "xSpot": 4, "ySpot": 16}
+    ]},
+    {"name": "fireball_right_slow", "frames": [
+      {"from": "fireball_left_slow", "frame": 0, "op": "flip_h", "xSpot": 72, "ySpot": 16},
+      {"from": "fireball_left_slow", "frame": 2, "op": "flip_h", "xSpot": 77, "ySpot": 15},
+      {"from": "fireball_left_slow", "frame": 1, "op": "flip_h", "xSpot": 76, "ySpot": 16}
+    ]},
+    {"name": "fireball_right_medium", "frames": [
+      {"from": "fireball_left_medium", "frame": 0, "op": "flip_h", "xSpot": 158, "ySpot": 15},
+      {"from": "fireball_left_medium", "frame": 1, "op": "flip_h", "xSpot": 129, "ySpot": 15},
+      {"from": "fireball_left_medium", "frame": 2, "op": "flip_h", "xSpot": 133, "ySpot": 15}
+    ]},
+    {"name": "fireball_right_fast", "frames": [
+      {"from": "fireball_left_fast", "frame": 0, "op": "flip_h", "xSpot": 181, "ySpot": 16},
+      {"from": "fireball_left_fast", "frame": 1, "op": "flip_h", "xSpot": 165, "ySpot": 15},
+      {"from": "fireball_left_fast", "frame": 2, "op": "flip_h", "xSpot": 162, "ySpot": 16}
+    ]},
+    {"name": "fireball_up_slow", "frames": [
+      {"from": "fireball_left_slow", "frame": 0, "op": "transpose", "xSpot": 15, "ySpot": 3},
+      {"from": "fireball_left_slow", "frame": 2, "op": "transpose", "xSpot": 14, "ySpot": 3},
+      {"from": "fireball_left_slow", "frame": 1, "op": "transpose", "xSpot": 15, "ySpot": 3}
+    ]},
+    {"name": "fireball_up_medium", "frames": [
+      {"from": "fireball_left_medium", "frame": 0, "op": "transpose", "xSpot": 14, "ySpot": 3},
+      {"from": "fireball_left_medium", "frame": 1, "op": "transpose", "xSpot": 14, "ySpot": 3},
+      {"from": "fireball_left_medium", "frame": 2, "op": "transpose", "xSpot": 14, "ySpot": 3}
+    ]},
+    {"name": "fireball_up_fast", "frames": [
+      {"from": "fireball_left_fast", "frame": 0, "op": "transpose", "xSpot": 15, "ySpot": 3},
+      {"from": "fireball_left_fast", "frame": 1, "op": "transpose", "xSpot": 14, "ySpot": 3},
+      {"from": "fireball_left_fast", "frame": 2, "op": "transpose", "xSpot": 15, "ySpot": 3}
+    ]},
+    {"name": "fireball_down_slow", "frames": [
+      {"from": "fireball_left_slow", "frame": 0, "op": "transverse", "xSpot": 15, "ySpot": 73},
+      {"from": "fireball_left_slow", "frame": 2, "op": "transverse", "xSpot": 15, "ySpot": 78},
+      {"from": "fireball_left_slow", "frame": 1, "op": "transverse", "xSpot": 15, "ySpot": 77}
+    ]},
+    {"name": "fireball_down_medium", "frames": [
+      {"from": "fireball_left_medium", "frame": 0, "op": "transverse", "xSpot": 14, "ySpot": 159},
+      {"from": "fireball_left_medium", "frame": 1, "op": "transverse", "xSpot": 14, "ySpot": 130},
+      {"from": "fireball_left_medium", "frame": 2, "op": "transverse", "xSpot": 14, "ySpot": 134}
+    ]},
+    {"name": "fireball_down_fast", "frames": [
+      {"from": "fireball_left_fast", "frame": 0, "op": "transverse", "xSpot": 15, "ySpot": 182},
+      {"from": "fireball_left_fast", "frame": 1, "op": "transverse", "xSpot": 14, "ySpot": 166},
+      {"from": "fireball_left_fast", "frame": 2, "op": "transverse", "xSpot": 14, "ySpot": 163}
+    ]},
+    {"name": "mario_muzzle_right", "path": "finalbossenn.gfx/mario_muzzle_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 36, "h": 29, "xSpot": 17, "ySpot": 14},
+      {"x": 36, "y": 0, "w": 36, "h": 29, "xSpot": 17, "ySpot": 14},
+      {"x": 72, "y": 0, "w": 36, "h": 29, "xSpot": 17, "ySpot": 14}
+    ]},
+    {"name": "mario_muzzle_left", "frames": [
+      {"from": "mario_muzzle_right", "frame": 0, "op": "flip_h", "xSpot": 17, "ySpot": 14},
+      {"from": "mario_muzzle_right", "frame": 1, "op": "flip_h", "xSpot": 17, "ySpot": 14},
+      {"from": "mario_muzzle_right", "frame": 2, "op": "flip_h", "xSpot": 17, "ySpot": 14}
+    ]},
+    {"name": "hologram_walk_right", "path": "finalbossenn.gfx/hologram_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 45, "h": 84, "xSpot": 22, "ySpot": 83},
+      {"x": 45, "y": 0, "w": 48, "h": 84, "xSpot": 22, "ySpot": 83},
+      {"x": 93, "y": 0, "w": 48, "h": 81, "xSpot": 22, "ySpot": 80}
+    ]},
+    {"name": "hologram_walk_left", "path": "finalbossenn.gfx/hologram_walk_left.png", "frames": [
+      {"x": 0, "y": 0, "w": 45, "h": 84, "xSpot": 22, "ySpot": 83},
+      {"x": 45, "y": 0, "w": 48, "h": 84, "xSpot": 25, "ySpot": 83},
+      {"x": 93, "y": 0, "w": 48, "h": 81, "xSpot": 25, "ySpot": 80}
+    ]},
+    {"name": "hologram_jump_right", "path": "finalbossenn.gfx/hologram_jump_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 48, "h": 93, "xSpot": 22, "ySpot": 92},
+      {"x": 48, "y": 0, "w": 48, "h": 87, "xSpot": 22, "ySpot": 86}
+    ]},
+    {"name": "hologram_jump_left", "path": "finalbossenn.gfx/hologram_jump_left.png", "frames": [
+      {"x": 0, "y": 0, "w": 48, "h": 93, "xSpot": 25, "ySpot": 92},
+      {"x": 48, "y": 0, "w": 48, "h": 87, "xSpot": 25, "ySpot": 86}
+    ]},
+    {"name": "hologram_shoot_right", "path": "finalbossenn.gfx/hologram_shoot_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 59, "h": 84, "xSpot": 22, "ySpot": 83}
+    ]},
+    {"name": "hologram_shoot_left", "path": "finalbossenn.gfx/hologram_shoot_left.png", "frames": [
+      {"x": 0, "y": 0, "w": 59, "h": 84, "xSpot": 36, "ySpot": 83}
+    ]},
+    {"name": "red_car", "path": "finalbossenn.gfx/red_car.png", "frames": [
+      {"x": 0, "y": 0, "w": 264, "h": 101, "xSpot": 121, "ySpot": 100}
+    ]}
+  ]
+}

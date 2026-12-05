@@ -1,0 +1,76 @@
+{
+  "sheets": [
+    {"name": "cube_spin", "path": "videofonda.gfx/cube_spin.png", "frames": [
+      {"x": 0, "y": 0, "w": 32, "h": 32, "xSpot": 0, "ySpot": 0},
+      {"x": 32, "y": 0, "w": 32, "h": 32, "xSpot": 0, "ySpot": 0},
+      {"x": 64, "y": 0, "w": 32, "h": 32, "xSpot": 0, "ySpot": 0},
+      {"x": 96, "y": 0, "w": 32, "h": 32, "xSpot": 0, "ySpot": 0},
+      {"x": 128, "y": 0, "w": 32, "h": 32, "xSpot": 0, "ySpot": 0},
+      {"x": 160, "y": 0, "w": 32, "h": 32, "xSpot": 0, "ySpot": 0},
+      {"x": 192, "y": 0, "w": 32, "h": 32, "xSpot": 0, "ySpot": 0},
+      {"x": 224, "y": 0, "w": 32, "h": 32, "xSpot": 0, "ySpot": 0},
+      {"x": 256, "y": 0, "w": 32, "h": 32, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "coin_spin", "path": "videofonda.gfx/coin_spin.png", "frames": [
+      {"x": 0, "y": 0, "w": 12, "h": 32, "xSpot": 5, "ySpot": 0},
+      {"x": 12, "y": 0, "w": 16, "h": 32, "xSpot": 7, "ySpot": 0},
+      {"x": 28, "y": 0, "w": 24, "h": 32, "xSpot": 11, "ySpot": 0},
+      {"x": 52, "y": 0, "w": 16, "h": 32, "xSpot": 7, "ySpot": 0}
+    ]},
+    {"name": "ring_spin", "path": "videofonda.gfx/ring_spin.png", "frames": [
+      {"x": 0, "y": 0, "w": 32, "h": 32, "xSpot": 15, "ySpot": 0},
+      {"x": 32, "y": 0, "w": 24, "h": 32, "xSpot": 11, "ySpot": 0},
+      {"x": 56, "y": 0, "w": 12, "h": 32, "xSpot": 5, "ySpot": 0},
+      {"from": "ring_spin", "frame": 1, "op": "flip_h", "xSpot": 12, "ySpot": 0}
+    ]},
+    {"name": "castle_drawbridge_left", "path": "videofonda.gfx/castle_drawbridge_left.png", "frames": [
+      {"x": 0, "y": 0, "w": 385, "h": 480, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "castle_drawbridge_right", "path": "videofonda.gfx/castle_drawbridge_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 375, "h": 480, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "castle_tower", "path": "videofonda.gfx/castle_tower.png", "frames": [
+      {"x": 0, "y": 0, "w": 62, "h": 449, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "sunflower_1", "path": "videofonda.gfx/sunflower_1.png", "frames": [
+      {"x": 0, "y": 0, "w": 68, "h": 70, "xSpot": 0, "ySpot": 0},
+      {"x": 68, "y": 0, "w": 68, "h": 70, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "sunflower_2", "path": "videofonda.gfx/sunflower_2.png", "frames": [
+      {"x": 0, "y": 0, "w": 68, "h": 70, "xSpot": 0, "ySpot": 0},
+      {"x": 68, "y": 0, "w": 68, "h": 70, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "sunflower_3", "path": "videofonda.gfx/sunflower_3.png", "frames": [
+      {"x": 0, "y": 0, "w": 68, "h": 70, "xSpot": 0, "ySpot": 0},
+      {"x": 68, "y": 0, "w": 68, "h": 70, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "sunflower_4", "path": "videofonda.gfx/sunflower_4.png", "frames": [
+      {"x": 0, "y": 0, "w": 68, "h": 70, "xSpot": 0, "ySpot": 0},
+      {"x": 68, "y": 0, "w": 68, "h": 70, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "loop_checkered", "path": "videofonda.gfx/loop_checkered.png", "frames": [
+      {"x": 0, "y": 0, "w": 435, "h": 480, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "pipe_green", "path": "videofonda.gfx/pipe_green.png", "frames": [
+      {"x": 0, "y": 0, "w": 62, "h": 128, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "pipe_cyan", "path": "videofonda.gfx/pipe_cyan.png", "frames": [
+      {"x": 0, "y": 0, "w": 62, "h": 90, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "flag_wave", "path": "videofonda.gfx/flag_wave.png", "frames": [
+      {"x": 0, "y": 0, "w": 119, "h": 54, "xSpot": 0, "ySpot": 0},
+      {"x": 119, "y": 0, "w": 119, "h": 54, "xSpot": 0, "ySpot": 0},
+      {"x": 238, "y": 0, "w": 119, "h": 54, "xSpot": 0, "ySpot": 1},
+      {"x": 357, "y": 0, "w": 119, "h": 54, "xSpot": 0, "ySpot": 3},
+      {"x": 476, "y": 0, "w": 119, "h": 54, "xSpot": 0, "ySpot": 5},
+      {"x": 595, "y": 0, "w": 119, "h": 54, "xSpot": 0, "ySpot": 6},
+      {"x": 714, "y": 0, "w": 119, "h": 54, "xSpot": 0, "ySpot": 6},
+      {"x": 833, "y": 0, "w": 119, "h": 54, "xSpot": 0, "ySpot": 6},
+      {"x": 952, "y": 0, "w": 119, "h": 54, "xSpot": 0, "ySpot": 4},
+      {"x": 1071, "y": 0, "w": 119, "h": 54, "xSpot": 0, "ySpot": 2}
+    ]},
+    {"name": "unused_flag_wave", "path": "videofonda.gfx/unused_flag_wave.png", "frames": [
+      {"x": 0, "y": 0, "w": 119, "h": 54, "xSpot": 0, "ySpot": 0}
+    ]}
+  ]
+}

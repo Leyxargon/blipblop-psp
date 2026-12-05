@@ -1,0 +1,9 @@
+{
+  "sheets": [
+    {"name": "portraits", "path": "bisourpg.gfx/portraits.png", "frames": [
+      {"x": 0, "y": 0, "w": 100, "h": 100, "xSpot": 0, "ySpot": 0},
+      {"x": 100, "y": 0, "w": 100, "h": 100, "xSpot": 0, "ySpot": 0},
+      {"x": 200, "y": 0, "w": 100, "h": 100, "xSpot": 0, "ySpot": 0}
+    ]}
+  ]
+}

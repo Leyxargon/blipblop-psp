@@ -1,0 +1,688 @@
+--- a/cinematics/cine_player.cpp
++++ b/cinematics/cine_player.cpp
+@@ -8,6 +8,7 @@
+ #include "core/app.h"
+ #include "psp_json.h"
+ #include "core/asset_path.h"
++#include "native_view.h"
+ 
+ using json = PspJson;
+ 
+@@ -34,6 +35,11 @@
+ 
+ Task<bool> CINEPlayer::playScene(const char* file, SDL::Surface* back, bool anyInputSkips) {
+ 	bool skiped = false;
++	struct RestoreView {
++		PspView::Layer previous = PspView::layer();
++		~RestoreView() { PspView::select(previous); }
++	} restoreView;
++	PspView::select(PspView::Layer::Cinematic);
+ 	initPlayer();
+ 
+ 	back_surf = back;
+--- a/core/game.cpp
++++ b/core/game.cpp
+@@ -45,10 +45,8 @@
+ #include "core/asset_path.h"
+ #include <base64.h>
+ #include "perf.h"
+-#if PSP_WATER_PROBE
+-#include "water_probe.h"
+-#endif
+ #include "platform.h"
++#include "gameplay_ge.h"
+ #include "native_view.h"
+ #include "decor_tiles.h"
+ 
+@@ -253,10 +251,8 @@
+ 	debug << "PSP level load_us=" << PspPerf::now() - loadingStarted << '\n';
+ 	logPspMemory("level loaded");
+ 
+-#if PSP_WATER_PROBE
+-	PspWaterProbe::selectLevel(std::string_view(level_name) == "lvl/snorkniv.lvl");
+-#endif
+ 	level().rules.flamethrower_ok = std::string_view(level_name) != "lvl/snorkniv.lvl" && std::string_view(level_name) != "lvl/snorkniv2.lvl";
++	PspGameplayGe::invalidateAtlas();
+ 
+ 	if (player1 != nullptr && player1->nb_life > 0) {
+ 		player1->x = xstart1;
+@@ -352,18 +348,8 @@
+ 	}
+ 
+ 	if (briefing) {
+-		Rect r;
+-
+-		r.left = 0;
+-		r.right = 640;
+-		r.top = 0;
+-		r.bottom = 480;
+-
+-		graphics.back()->FillRect(&r, 0);
+-
+-		pbk_briefing.pic("briefing")->PasteTo(graphics.back(), 0, 0);
+-		assets().fonts.rpg.printC(graphics.back(), 320, 460, "Press a key to start.");
+-		graphics.Flip();
++		drawBriefing("Press a button to start");
++		debug << "PSP briefing waiting for input\n";
+ 
+ 		assets().music.inter.play(2);
+ 		co_await in.waitClean();
+@@ -372,14 +358,16 @@
+ 			abortDebugLevel();
+ 			co_return true;
+ 		}
+-		briefing = false;
+-		pbk_briefing = {};
+ 	}
+ 
+ 	if (!in.quitRequested() && audio.sound()) {
+ 		// Charge the most common combat sounds while the level is still loading.
+-		drawLoading();
+-		graphics.Flip();
++		if (briefing) {
++			drawBriefing("Loading");
++		} else {
++			drawLoading();
++			graphics.Flip();
++		}
+ 		const auto started = PspPerf::now();
+ 		constexpr std::size_t warmBudget = 2 * 1024 * 1024 + 384 * 1024;
+ 		std::size_t remaining = warmBudget;
+@@ -396,15 +384,18 @@
+ 		debug << "PSP WAV precache bytes=" << warmBudget - remaining
+ 		      << " load_us=" << PspPerf::now() - started << '\n';
+ 	}
++	if (briefing) {
++		briefing = false;
++		pbk_briefing = {};
++	}
+ 
+ 	if (!in.quitRequested()) {
+ 		const auto started = PspPerf::now();
+ 		world_.scroll.prepare(level().camera, level().terrain);
+-		if (std::string_view(level_name) == "lvl/snuf1.lvl" && level().camera.offset == 0) {
+-			const auto prefetchStarted = PspPerf::now();
+-			const auto bytes = PspDecor::cacheRemainingStrips();
+-			debug << "PSP opening decor prefetched=" << bytes << " load_us=" << PspPerf::now() - prefetchStarted << '\n';
+-		}
++		const auto prefetchStarted = PspPerf::now();
++		const auto bytes = PspDecor::cacheRemainingStrips();
++		if (bytes) debug << "PSP opening decor prefetched=" << bytes
++		                 << " load_us=" << PspPerf::now() - prefetchStarted << '\n';
+ 		debug << "PSP decor prefill_us=" << PspPerf::now() - started << '\n';
+ 		debug << "Now getting into game loop.\n";
+ 		logPspMemory("gameplay start");
+@@ -901,6 +892,7 @@
+ 
+ void Game::drawAll(bool flip) {
+ 	const auto drawStarted = PspPerf::now();
++	graphics.StartGameplayFrame();
+ 	Entities& entities = level().entities;
+ 	if (!flip) {
+ 		session().phase = false;
+@@ -926,6 +918,7 @@
+ 	DrawCollection(entities.splatters);
+ 	DrawCollection(entities.gore);
+ 
++	graphics.BeginGameplayGe();
+ 	DrawCollection(entities.enemies);
+ 	DrawCollection(entities.enemy_shots);
+ 	DrawCollection(entities.bonus);
+--- a/core/game.h
++++ b/core/game.h
+@@ -159,6 +159,7 @@
+ 	Task<> showHighScores();
+ 
+ 	void showBriefing(const char* fn);
++	void drawBriefing(const char* message);
+ 
+ 	Task<> showCredits(bool theEnd = false);
+ 
+--- a/core/game_screens.cpp
++++ b/core/game_screens.cpp
+@@ -1,4 +1,5 @@
+ #include "core/game.h"
++#include "native_view.h"
+ #include "platform.h"
+ #include "perf.h"
+ 
+@@ -450,19 +451,18 @@
+ 
+ void Game::showBriefing(const char* fn) {
+ 	briefing = pbk_briefing.loadGFX(fn) && pbk_briefing.pic("briefing");
+-	debug << "PSP briefing " << fn << (briefing ? " ready for shared texture\n" : " unavailable\n");
+-
+-	Rect r;
+-
+-	r.left = 0;
+-	r.right = 640;
+-	r.top = 0;
+-	r.bottom = 480;
+-
+-	graphics.back()->FillRect(&r, 0);
+-
+-	if (briefing) pbk_briefing.pic("briefing")->PasteTo(graphics.back(), 0, 0);
+-	assets().fonts.rpg.printC(graphics.back(), 320, 460, "Loading...");
++	debug << "PSP briefing " << fn << (briefing ? " ready at 480x257\n" : " unavailable\n");
++	drawBriefing("Loading");
++}
++
++void Game::drawBriefing(const char* message) {
++	auto* back = graphics.back();
++	PspView::select(PspView::Layer::Briefing);
++	back->FillRect(nullptr, 0xff000000);
++	if (briefing) pbk_briefing.pic("briefing")->PasteTo(back, 0, 0);
++
++	PspView::select(PspView::Layer::BriefingText);
++	assets().fonts.rpg.printC(back, 320, 0, message);
+ 	graphics.Flip();
+ }
+ 
+--- a/engine/font.cpp
++++ b/engine/font.cpp
+@@ -40,7 +40,7 @@
+ 	const auto name = font_path.substr(font_path.find_last_of('/') + 1);
+ 	std::ifstream packed("assets/psp-cache/sprites/" + name + ".bbf", std::ios::binary);
+ 	char magic[4];
+-	bool havePack = packed.read(magic, 4) && std::string_view(magic, 4) == "BBS1";
++	bool havePack = packed.read(magic, 4) && std::string_view(magic, 4) == "BBS2";
+ 	gameplay_glyphs_.clear();
+ 	if (havePack) gameplay_glyphs_.resize(256);
+ 
+@@ -66,7 +66,7 @@
+ 
+ void Font::drawGlyph(SDL::Surface* target, unsigned char code, int x, int y) {
+ 	const auto& glyph = *pictab_[code];
+-	if (!PspView::pillarbox() && !gameplay_glyphs_.empty() && gameplay_glyphs_[code]) {
++	if (PspView::usesGameplayGlyphs() && !gameplay_glyphs_.empty() && gameplay_glyphs_[code]) {
+ 		Picture(gameplay_glyphs_[code].get(), {0, 0, glyph.xSize(), glyph.ySize()}, 0, 0).BlitTo(target, x, y);
+ 	} else {
+ 		glyph.BlitTo(target, x, y);
+--- a/engine/graphics.h
++++ b/engine/graphics.h
+@@ -19,7 +19,13 @@
+ 	// Tests compare the printed hashes to prove a refactor draws exactly the same frames
+ 	void EnableFrameHash() { frame_hash_ = true; }
+ 	void Flip();
+-	bool TryDrawWaterRows(int phase);
++	void DrawWaterRows(int phase);
++	void StartGameplayFrame();
++	void SubmitGameplayBatch();
++	void AccessBack();
++	SDL_Texture* CreateReadableSpriteTexture(int width, int height, SDL_Surface*& pixels);
++	SDL_Texture* CreateReadableSpriteTexture(SDL_Surface* image, SDL_Surface*& pixels);
++	void BeginGameplayGe();
+ 	void SetDirectSelection(bool enabled) { direct_selection_ = enabled; }
+ 	bool DirectSelection() const { return direct_selection_; }
+ 	SDL_Renderer* renderer() const { return renderer_.get(); }
+--- a/engine/picture_bank.cpp
++++ b/engine/picture_bank.cpp
+@@ -24,7 +24,7 @@
+ 	if (k == static_cast<int>(std::size(OPS))) return nullptr;
+ 	int w = r.w, h = r.h;
+ 	bool turned = k >= 4;
+-	SDL_Surface* dst = SDL_CreateRGBSurfaceWithFormat(0, turned ? h : w, turned ? w : h, 32, SDL_PIXELFORMAT_ARGB8888);
++	SDL_Surface* dst = SDL_CreateRGBSurfaceWithFormat(0, turned ? h : w, turned ? w : h, 32, SDL_PIXELFORMAT_ABGR8888);
+ 	if (!dst) return nullptr;
+ 	for (int y = 0; y < dst->h; y++) {
+ 		Uint32* row = reinterpret_cast<Uint32*>(static_cast<Uint8*>(dst->pixels) + y * dst->pitch);
+@@ -61,8 +61,9 @@
+ 
+ static SDL_Surface* loadImage(const std::string& path) {
+ 	SDL_Surface* loaded = IMG_Load(asset_path_prefix("gfx", path.c_str()).c_str());
+-	if (loaded && loaded->format->format == SDL_PIXELFORMAT_ARGB8888) return loaded;
+-	SDL_Surface* image = loaded ? SDL_ConvertSurfaceFormat(loaded, SDL_PIXELFORMAT_ARGB8888, 0) : nullptr;
++	if (!loaded || loaded->format->format == SDL_PIXELFORMAT_ABGR8888) return loaded;
++	const PspPerf::Scope color(PspPerf::Phase::AssetColor);
++	SDL_Surface* image = loaded ? SDL_ConvertSurfaceFormat(loaded, SDL_PIXELFORMAT_ABGR8888, 0) : nullptr;
+ 	SDL_FreeSurface(loaded);
+ 	return image;
+ }
+@@ -80,11 +81,7 @@
+ 	json data = json::parse(input);
+ 	const auto& bank_sheets = data["sheets"];
+ 	const auto bank = std::string_view(dir).substr(dir.find_last_of('/') + 1);
+-	const char* levelPack = nullptr;
+-	if (bank == "dorkfonda.gfx" || bank == "pokeenn.gfx") levelPack = "assets/psp-cache/dork/";
+-	else if (bank == "bisouenn.gfx") levelPack = "assets/psp-cache/bisou/";
+-	else if (bank == "videoenn.gfx" || bank == "videofondaboss.gfx" || bank == "videobossenn.gfx") levelPack = "assets/psp-cache/video/";
+-	const bool menuBank = bank == "intro.gfx" || bank == "inter.gfx";
++	const bool menuBank = bank == "intro.gfx" || bank == "inter.gfx" || bank == "end.gfx" || bank == "theend.gfx";
+ 	const bool briefingBank = bank.starts_with("brief");
+ 	const bool decor = bank_sheets.size() == 1 && bank_sheets[0]["name"] == "screens";
+ 	std::ifstream packed;
+@@ -92,16 +89,17 @@
+ 	char magic[4];
+ 	if (!decor && !briefingBank && !menuBank) {
+ 		packed.open("assets/psp-cache/sprites/" + std::string(bank) + ".bbf", std::ios::binary);
+-		if (packed.read(magic, 4) && std::string_view(magic, 4) == "BBS1")
++		if (packed.read(magic, 4) && std::string_view(magic, 4) == "BBS2")
+ 			format = SDL::FramePack::Sprites;
+ 		else
+ 			packed.close();
+ 	}
+-	if (decor || format == SDL::FramePack::Sprites || levelPack || menuBank || bank == "end.gfx" ||
+-		bank == "credits.gfx" || bank == "theend.gfx" || briefingBank) {
++	if (decor || format == SDL::FramePack::Sprites || menuBank ||
++		bank == "credits.gfx" || briefingBank) {
+ 		struct Source {
+ 			std::string path, transform;
+ 			SDL_Rect region{};
++			bool nativeScreen = false;
+ 		};
+ 		std::vector<Source> sources;
+ 		std::vector<std::unique_ptr<SDL::Surface>> textures;
+@@ -109,11 +107,10 @@
+ 		decltype(sheets_) sheets;
+ 		bool havePack = format == SDL::FramePack::Sprites;
+ 		size_t packedFrames = 0;
+-		if (!havePack && (levelPack || menuBank)) {
+-			const char* directory = menuBank ? "assets/psp-cache/menu/" : levelPack;
+-			packed.open(std::string(directory) + std::string(bank) + ".bbf", std::ios::binary);
+-			havePack = packed.read(magic, 4) && std::string_view(magic, 4) == (menuBank ? "BBM2" : "BBF1");
+-			if (menuBank) format = SDL::FramePack::Menu;
++		if (menuBank) {
++			packed.open("assets/psp-cache/menu/" + std::string(bank) + ".bbf", std::ios::binary);
++			havePack = packed.read(magic, 4) && std::string_view(magic, 4) == "BBM4";
++			format = SDL::FramePack::Menu;
+ 		}
+ 		for (const auto& sheet : bank_sheets) {
+ 			const std::string name = sheet["name"];
+@@ -146,10 +143,13 @@
+ 					source.path = sheet_path;
+ 					source.region = {frame["x"], frame["y"], frame["w"], frame["h"]};
+ 					const auto& r = source.region;
+-					if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 ||
+-						r.w > sheet_width - r.x || r.h > sheet_height - r.y) return false;
+-				}
+-				textures.push_back(std::make_unique<SDL::Surface>(source.path, source.region, source.transform, decor || briefingBank));
++					// Native PNGs stand in for a full frame. Script coordinates remain 640x480.
++					source.nativeScreen = menuBank && sheet_width == 480 && sheet_height == 272 &&
++						r.x == 0 && r.y == 0 && r.w == 640 && r.h == 480;
++					if (!source.nativeScreen && (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 ||
++						r.w > sheet_width - r.x || r.h > sheet_height - r.y)) return false;
++				}
++				textures.push_back(std::make_unique<SDL::Surface>(source.path, source.region, source.transform, decor || briefingBank, source.nativeScreen));
+ 				auto* texture = textures.back().get();
+ 				if (havePack) {
+ 					havePack = texture->loadPackedFrame(packed, format);
+@@ -163,7 +163,7 @@
+ 		}
+ 		if (menuBank) {
+ 			const auto started = PspPerf::now();
+-			if (havePack) {
++			if (havePack && (bank == "intro.gfx" || bank == "inter.gfx")) {
+ 				// Load ready-to-draw textures before the animation begins.
+ 				for (const auto& texture : textures) texture->Get();
+ 			}
+@@ -172,8 +172,6 @@
+ 		}
+ 		if (format == SDL::FramePack::Sprites)
+ 			debug << "PSP sprite bank " << file << " packed=" << packedFrames << "/" << pictures.size() << '\n';
+-		else if (levelPack)
+-			debug << "PSP packed level bank " << file << " packed=" << packedFrames << "/" << pictures.size() << '\n';
+ 		textures_ = std::move(textures);
+ 		frames_ = std::move(pictures);
+ 		sheets_ = std::move(sheets);
+--- a/engine/sdl_surface.cpp
++++ b/engine/sdl_surface.cpp
+@@ -14,11 +14,9 @@
+ #include "engine/errors.h"
+ #include "perf.h"
+ #include "rotated_sprite.h"
+-#if PSP_WATER_PROBE
+-#include "water_probe.h"
+-#endif
+ #include "menu_image.h"
+ #include "platform.h"
++#include "gameplay_ge.h"
+ #include "native_view.h"
+ #include "png_region.h"
+ 
+@@ -28,10 +26,11 @@
+ 
+ Surface::Surface(SDL_Surface* image) : texture_(nullptr), w_(image ? image->w : 0), h_(image ? image->h : 0) {
+ 	std::unique_ptr<SDL_Surface, decltype(&SDL_FreeSurface)> owned(SDL_ErrWrap(image), SDL_FreeSurface);
+-	if (image->format->format != SDL_PIXELFORMAT_ARGB8888) {
+-		owned.reset(SDL_ErrWrap(SDL_ConvertSurfaceFormat(image, SDL_PIXELFORMAT_ARGB8888, 0)));
+-	}
+-	texture_ = SDL_ErrWrap(SDL_CreateTextureFromSurface(renderer(), owned.get()));
++	if (image->format->format != SDL_PIXELFORMAT_ABGR8888) {
++		const PspPerf::Scope color(PspPerf::Phase::AssetColor);
++		owned.reset(SDL_ErrWrap(SDL_ConvertSurfaceFormat(image, SDL_PIXELFORMAT_ABGR8888, 0)));
++	}
++	texture_ = SDL_ErrWrap(graphics.CreateReadableSpriteTexture(owned.get(), spritePixels_));
+ 	SDL_SetTextureBlendMode(texture_, SDL_BLENDMODE_BLEND);
+ 	// Nearest sampling preserves sprite colors and transparent edges.
+ 	SDL_SetTextureScaleMode(texture_, SDL_ScaleModeNearest);
+@@ -41,7 +40,7 @@
+ 	: texture_(nullptr), worldTarget_(worldTarget),
+ 	  w_(worldTarget ? PspView::worldEdge(width) : width),
+ 	  h_(worldTarget ? PspView::worldEdge(height) : height) {
+-	texture_ = SDL_CreateTexture(renderer(), SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, w_, h_);
++	texture_ = SDL_CreateTexture(renderer(), SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_TARGET, w_, h_);
+ 	if (!texture_) throw std::runtime_error("Render target " + std::to_string(w_) + "x" +
+ 		std::to_string(h_) + ": " + SDL_GetError());
+ 	// Copies between targets blend on alpha like the software surfaces did
+@@ -57,8 +56,8 @@
+ static size_t cached_bytes = 0;
+ static constexpr size_t cache_limit = 4 * 1024 * 1024;
+ 
+-Surface::Surface(std::string path, SDL_Rect region, std::string transform, bool decor)
+-	: texture_(nullptr), path_(std::move(path)), region_(region), transform_(std::move(transform)), decor_(decor), w_(region.w), h_(region.h) {
++Surface::Surface(std::string path, SDL_Rect region, std::string transform, bool decor, bool nativeScreen)
++	: texture_(nullptr), path_(std::move(path)), region_(region), transform_(std::move(transform)), decor_(decor), nativeScreen_(nativeScreen), w_(region.w), h_(region.h) {
+ 	if (transform_ == "rot90cw" || transform_ == "rot90ccw" || transform_ == "transpose" || transform_ == "transverse")
+ 		std::swap(w_, h_);
+ }
+@@ -67,12 +66,14 @@
+ static int spriteSize(int size) { return std::max(1, (size * 3 + 2) / 4); }
+ 
+ int Surface::textureWidth() const {
+-	if (nativeMenu_) return std::max(1, (w_ * 362 + 320) / 640);
++	if (nativeScreen_) return 480;
++	if (nativeMenu_) return spriteSize(w_);
+ 	return spriteScaled_ ? spriteSize(w_) : w_;
+ }
+ 
+ int Surface::textureHeight() const {
+-	if (nativeMenu_) return std::max(1, (h_ * 272 + 240) / 480);
++	if (nativeScreen_) return 272;
++	if (nativeMenu_) return spriteSize(h_);
+ 	return spriteScaled_ ? spriteSize(h_) : h_;
+ }
+ 
+@@ -173,6 +174,7 @@
+ 		cached_bytes -= oldest->bytes();
+ 		SDL_DestroyTexture(oldest->texture_);
+ 		oldest->texture_ = nullptr;
++		oldest->spritePixels_ = nullptr;
+ 		recent[active_count] = nullptr;
+ 	};
+ 	const size_t budget = nativeMenu_ ? 7 * 1024 * 1024 : cache_limit;
+@@ -181,12 +183,14 @@
+ 	auto textureError = [&](const char* operation) {
+ 		return std::runtime_error(std::string(operation) + " " + path_ + ": " + SDL_GetError());
+ 	};
+-	const bool menuImage = isMenuImage(path_);
++	spritePixels_ = nullptr;
+ 	bool opaque = false;
+-	if (transform_.empty() || menuImage || packed_) {
++	if (transform_.empty() || packed_) {
+ 		// Decode into one texture instead of allocating a second full-size copy for the upload.
+ 		auto createTexture = [&] {
+-			return SDL_CreateTexture(renderer(), SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, textureWidth(), textureHeight());
++			if (!nativeMenu_)
++				return graphics.CreateReadableSpriteTexture(textureWidth(), textureHeight(), spritePixels_);
++			return SDL_CreateTexture(renderer(), SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, textureWidth(), textureHeight());
+ 		};
+ 		std::unique_ptr<SDL_Texture, decltype(&SDL_DestroyTexture)> texture(createTexture(), SDL_DestroyTexture);
+ 		while (!texture && active_count) {
+@@ -216,11 +220,8 @@
+ 		if (decoded) {
+ 			opaque = packedOpaque_;
+ 			PspPerf::record(nativeMenu_ ? PspPerf::Phase::MenuImage : PspPerf::Phase::DorkFrame, started);
+-		} else if (menuImage && readMenuImage(path_, region_, transform_, pixels, pitch, opaque)) {
+-			decoded = true;
+-			PspPerf::record(PspPerf::Phase::MenuImage, started);
+ 		} else if (transform_.empty()) {
+-			decoded = read_png_region(path_.c_str(), region_.x, region_.y, w_, h_, pixels, pitch);
++			decoded = read_png_region(path_.c_str(), region_.x, region_.y, textureWidth(), textureHeight(), pixels, pitch);
+ 			PspPerf::record(PspPerf::Phase::Png, started);
+ 		}
+ 		SDL_UnlockTexture(texture.get());
+@@ -228,15 +229,16 @@
+ 		else if (transform_.empty()) throw std::runtime_error("Cannot decode " + path_);
+ 	}
+ 	if (!texture_) {
++		spritePixels_ = nullptr;
+ 		PspPerf::Scope sample(PspPerf::Phase::Png);
+ 		std::unique_ptr<SDL_Surface, decltype(&SDL_FreeSurface)> image(
+-			SDL_CreateRGBSurfaceWithFormat(0, region_.w, region_.h, 32, SDL_PIXELFORMAT_ARGB8888), SDL_FreeSurface);
++			SDL_CreateRGBSurfaceWithFormat(0, region_.w, region_.h, 32, SDL_PIXELFORMAT_ABGR8888), SDL_FreeSurface);
+ 		if (!image) throw textureError("Cannot allocate surface for");
+ 		if (!read_png_region(path_.c_str(), region_.x, region_.y, region_.w, region_.h, image->pixels, image->pitch))
+ 			throw std::runtime_error("Cannot decode " + path_);
+ 		image.reset(deriveFrame(image.get(), SDL_Rect{0, 0, region_.w, region_.h}, transform_));
+ 		if (!image) throw textureError("Cannot transform");
+-		texture_ = SDL_CreateTextureFromSurface(renderer(), image.get());
++		texture_ = graphics.CreateReadableSpriteTexture(image.get(), spritePixels_);
+ 		if (!texture_) throw textureError("Cannot upload");
+ 	}
+ 	SDL_SetTextureBlendMode(texture_, opaque ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
+@@ -271,6 +273,7 @@
+ }
+ 
+ void Surface::BltPixels(int x, int y, Surface* src, const SDL_Rect& pixels) {
++	if (this == graphics.back() || src == graphics.back()) graphics.AccessBack();
+ 	Target();
+ 	const SDL_Rect dst{x, y, pixels.w, pixels.h};
+ 	if (SDL_RenderCopy(renderer(), src->Get(), &pixels, &dst) < 0)
+@@ -278,6 +281,7 @@
+ }
+ 
+ void Surface::BltFast(int x, int y, Surface* src, Rect* r) {
++	if (src == graphics.back()) graphics.AccessBack();
+ 	SDL_Rect s = r ? SDL_Rect{r->left, r->top, r->right - r->left, r->bottom - r->top} : SDL_Rect{0, 0, src->w_, src->h_};
+ 	SDL_Rect d{x, y, 0, 0};
+ 	// Clip the source to the image and move the destination with it, RenderCopy would stretch instead
+@@ -297,7 +301,20 @@
+ 	d.w = s.w;
+ 	d.h = s.h;
+ 
+-	if (this == graphics.back()) d = PspView::map(d);
++	const bool screen = this == graphics.back() && PspView::screenArtwork() && isMenuImage(src->path_);
++	const auto scaleSource = [&](int width, int height) {
++		const auto edge = [](int n, int source, int target) { return (n * target + source / 2) / source; };
++		const int left = edge(s.x, src->w_, width);
++		const int top = edge(s.y, src->h_, height);
++		return SDL_Rect{left, top, edge(s.x + s.w, src->w_, width) - left,
++		                edge(s.y + s.h, src->h_, height) - top};
++	};
++	SDL_Rect artworkSource{};
++	if (screen) {
++		const auto full = PspView::artwork({d.x - s.x, d.y - s.y, src->w_, src->h_}, src->nativeScreen_);
++		artworkSource = scaleSource(full.w, full.h);
++		d = {full.x + artworkSource.x, full.y + artworkSource.y, artworkSource.w, artworkSource.h};
++	} else if (this == graphics.back()) d = PspView::map(d);
+ 	else if (worldTarget_) d = PspView::scaleWorld(d);
+ 	if (d.w <= 0 || d.h <= 0 || d.x >= w_ || d.y >= h_ || d.x + d.w <= 0 || d.y + d.h <= 0) return;
+ 	if (src == this) {
+@@ -317,39 +334,23 @@
+ 		const int copied = SDL_RenderCopy(renderer(), texture_, &clipped, &s);
+ 		SDL_SetTextureBlendMode(texture_, SDL_BLENDMODE_BLEND);
+ 		if (copied < 0) throw std::runtime_error(SDL_GetError());
+-#if PSP_WATER_PROBE
+-		PspWaterProbe::countSelfBlit();
+-#endif
+ 		src = &scratch;
+ 	}
+ 	Target();
+ 	auto* texture = src->Get(&s);
+-	if (src->nativeMenu_) {
+-		if (this == graphics.back() && PspView::pillarbox()) {
+-			// The prepared sprite is already at LCD scale. Use its full origin so
+-			// consecutive star tiles share the same edge while crossing the screen.
+-			auto full = PspView::map({x - s.x, y - s.y, src->w_, src->h_});
+-			SDL_Rect crop{d.x - full.x, d.y - full.y, d.w, d.h};
+-			SDL_Rect bounds{0, 0, src->textureWidth(), src->textureHeight()};
+-			if (!SDL_IntersectRect(&crop, &bounds, &s)) return;
+-			d.x += s.x - crop.x;
+-			d.y += s.y - crop.y;
+-			d.w = s.w;
+-			d.h = s.h;
+-		} else {
+-			const int right = (s.x + s.w) * src->textureWidth() / src->w_;
+-			const int bottom = (s.y + s.h) * src->textureHeight() / src->h_;
+-			s.x = s.x * src->textureWidth() / src->w_;
+-			s.y = s.y * src->textureHeight() / src->h_;
+-			s.w = right - s.x;
+-			s.h = bottom - s.y;
+-		}
++	if (src->nativeMenu_ || src->nativeScreen_) {
++		s = screen ? artworkSource : scaleSource(src->textureWidth(), src->textureHeight());
+ 	}
+ 	s = decor_texture == src && decor_tiled ? PspView::scaleWorld(s) : src->spriteSource(s);
++	if (this == graphics.back()) {
++		if (PspGameplayGe::record(src->spriteGeIdentity_, texture, src->spritePixels_, s, d)) return;
++		graphics.AccessBack();
++	}
+ 	SDL_RenderCopy(renderer(), texture, &s, &d);
+ }
+ 
+ void Surface::BltRotated(int x, int y, Surface* src, Rect* r, SDL_Point center, float clockwise_deg) {
++	if (src == graphics.back()) graphics.AccessBack();
+ 	Target();
+ 	SDL_Rect s = r ? SDL_Rect{r->left, r->top, r->right - r->left, r->bottom - r->top} : SDL_Rect{0, 0, src->w_, src->h_};
+ 	SDL_Rect d{x, y, s.w, s.h};
+@@ -360,19 +361,29 @@
+ 	}
+ 	auto* texture = src->Get(&s);
+ 	s = src->spriteSource(s);
++	if (this == graphics.back()) {
++		if (PspGameplayGe::recordRotated(src->spriteGeIdentity_, texture, src->spritePixels_, s, d, center, clockwise_deg)) return;
++		graphics.AccessBack();
++	}
+ 	if (renderRotatedSprite(renderer(), texture, s, d, center, clockwise_deg) < 0)
+ 		throw std::runtime_error(SDL_GetError());
+ }
+ 
+ void Surface::BltStretched(const SDL_Rect& dst, Surface* src, const SDL_Rect& r) {
++	if (src == graphics.back()) graphics.AccessBack();
+ 	Target();
+ 	const auto d = this == graphics.back() ? PspView::map(dst) : dst;
+ 	auto* texture = src->Get(&r);
+ 	const auto source = src->spriteSource(r);
++	if (this == graphics.back()) {
++		if (PspGameplayGe::record(src->spriteGeIdentity_, texture, src->spritePixels_, source, d)) return;
++		graphics.AccessBack();
++	}
+ 	SDL_RenderCopy(renderer(), texture, &source, &d);
+ }
+ 
+ void Surface::FillRect(Rect* r, unsigned int color) {
++	if (this == graphics.back()) graphics.AccessBack();
+ 	Target();
+ 	SDL_SetRenderDrawBlendMode(renderer(), SDL_BLENDMODE_NONE);
+ 	SDL_SetRenderDrawColor(renderer(), color & 0xFF, (color >> 8) & 0xFF, (color >> 16) & 0xFF, color >> 24);
+@@ -388,6 +399,7 @@
+ }
+ 
+ void Surface::Darken(Rect* r) {
++	if (this == graphics.back()) graphics.AccessBack();
+ 	Target();
+ 	SDL_SetRenderDrawBlendMode(renderer(), SDL_BLENDMODE_BLEND);
+ 	SDL_SetRenderDrawColor(renderer(), 0, 0, 0, 128);
+@@ -397,8 +409,10 @@
+ }
+ 
+ void Surface::ReadPixels(void* pixels) {
+-	Target();
+-	SDL_RenderReadPixels(renderer(), nullptr, SDL_PIXELFORMAT_ABGR8888, pixels, w_ * 4);
++	if (this == graphics.back()) graphics.AccessBack();
++	Target();
++	if (SDL_RenderReadPixels(renderer(), nullptr, SDL_PIXELFORMAT_ABGR8888, pixels, w_ * 4) < 0)
++		throw std::runtime_error(SDL_GetError());
+ }
+ 
+ }  // namespace SDL
+--- a/engine/sdl_surface.h
++++ b/engine/sdl_surface.h
+@@ -2,6 +2,7 @@
+ 
+ #include <SDL2/SDL.h>
+ #include <string>
++#include <cstdint>
+ #include <memory>
+ #include <iosfwd>
+ 
+@@ -23,7 +24,7 @@
+    public:
+ 	// Uploads the image and frees it
+ 	explicit Surface(SDL_Surface *image);
+-	Surface(std::string path, SDL_Rect region, std::string transform, bool decor);
++	Surface(std::string path, SDL_Rect region, std::string transform, bool decor, bool nativeScreen = false);
+ 	// Opaque black render target
+ 	Surface(int width, int height, bool worldTarget = false);
+ 	~Surface();
+@@ -50,6 +51,8 @@
+ 	void Target();
+ 
+ 	SDL_Texture *texture_;
++	SDL_Surface* spritePixels_ = nullptr;
++	std::uint32_t spriteGeIdentity_ = 0;
+ 	std::string path_;
+ 	SDL_Rect region_{};
+ 	std::string transform_;
+@@ -58,6 +61,7 @@
+ 	std::unique_ptr<unsigned char[]> packed_;
+ 	unsigned packedSize_ = 0;
+ 	bool nativeMenu_ = false;
++	bool nativeScreen_ = false;
+ 	bool spriteScaled_ = false;
+ 	SDL_Rect spriteSource(SDL_Rect logical) const;
+ 	bool packedOpaque_ = false;
+--- a/level/effects.cpp
++++ b/level/effects.cpp
+@@ -6,9 +6,6 @@
+ #include "level/world.h"
+ #include "perf.h"
+ #include "water_offsets.h"
+-#if PSP_WATER_PROBE
+-#include "water_probe.h"
+-#endif
+ 
+ void Effects::update() {
+ 	if (level().rules.flags[FLAG_BUBBLES]) updateBubbles();
+@@ -119,50 +116,9 @@
+ 	}
+ }
+ 
+-namespace {
+-void drawWater(int phi) {
+-	const int stride = 2;
+-	Rect r;
+-
+-	for (int y = 0; y < 480; y += stride) {
+-		phi = (phi + 1) % 360;
+-
+-		r.top = y;
+-		r.bottom = y + stride;
+-
+-		int x = waterOffsets[phi];
+-		int xt = x;
+-
+-		if (x < 0) {
+-			r.left = -x;
+-			r.right = 640;
+-			x = 0;
+-		} else {
+-			r.left = 0;
+-			r.right = 640 - x;
+-		}
+-
+-		graphics.back()->BltFast(x, y, graphics.back(), &r);
+-
+-		if (xt < 0) {
+-			r.left = 640 + xt;
+-			r.right = 640;
+-		} else {
+-			r.left = 0;
+-			r.right = xt;
+-		}
+-
+-		graphics.back()->FillRect(&r, 0);
+-	}
+-}
+-}
+-
+ void Effects::drawDistortion() const {
+ 	if (level().rules.weather_type != WEATHER_DISTORT || level().rules.weather_intensity == 0) return;
+ 
+-#if PSP_WATER_PROBE
+-	if (PspWaterProbe::takeSample()) PspWaterProbe::compare(phi_distort_, drawWater);
+-#endif
+ 	PspPerf::Scope sample(PspPerf::Phase::WaterDraw);
+-	if (!graphics.TryDrawWaterRows(phi_distort_)) drawWater(phi_distort_);
++	graphics.DrawWaterRows(phi_distort_);
+ }

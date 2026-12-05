@@ -1,0 +1,20 @@
+{
+  "sheets": [
+    {"name": "screens", "frames": [
+      {"path": "snorkfond1.gfx/screens_0.png", "xSpot": 0, "ySpot": 0},
+      {"path": "snorkfond1.gfx/screens_1.png", "xSpot": 0, "ySpot": 0},
+      {"path": "snorkfond1.gfx/screens_2.png", "xSpot": 0, "ySpot": 0},
+      {"path": "snorkfond1.gfx/screens_3.png", "xSpot": 0, "ySpot": 0},
+      {"path": "snorkfond1.gfx/screens_4.png", "xSpot": 0, "ySpot": 0},
+      {"path": "snorkfond1.gfx/screens_5.png", "xSpot": 0, "ySpot": 0},
+      {"path": "snorkfond1.gfx/screens_6.png", "xSpot": 0, "ySpot": 0},
+      {"path": "snorkfond1.gfx/screens_7.png", "xSpot": 0, "ySpot": 0},
+      {"path": "snorkfond1.gfx/screens_8.png", "xSpot": 0, "ySpot": 0},
+      {"path": "snorkfond1.gfx/screens_9.png", "xSpot": 0, "ySpot": 0},
+      {"path": "snorkfond1.gfx/screens_10.png", "xSpot": 0, "ySpot": 0},
+      {"path": "snorkfond1.gfx/screens_11.png", "xSpot": 0, "ySpot": 0},
+      {"path": "snorkfond1.gfx/screens_12.png", "xSpot": 0, "ySpot": 0},
+      {"path": "snorkfond1.gfx/screens_13.png", "xSpot": 0, "ySpot": 0}
+    ]}
+  ]
+}

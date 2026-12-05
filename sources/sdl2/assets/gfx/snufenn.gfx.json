@@ -1,0 +1,498 @@
+{
+  "sheets": [
+    {"name": "smurf_walk_right", "path": "snufenn.gfx/smurf_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 26, "h": 40, "xSpot": 13, "ySpot": 39},
+      {"x": 26, "y": 0, "w": 23, "h": 39, "xSpot": 11, "ySpot": 38},
+      {"x": 49, "y": 0, "w": 22, "h": 40, "xSpot": 10, "ySpot": 39},
+      {"x": 71, "y": 0, "w": 22, "h": 39, "xSpot": 10, "ySpot": 38},
+      {"x": 93, "y": 0, "w": 25, "h": 39, "xSpot": 12, "ySpot": 38}
+    ]},
+    {"name": "smurf_walk_left", "frames": [
+      {"from": "smurf_walk_right", "frame": 0, "op": "flip_h", "xSpot": 12, "ySpot": 39},
+      {"from": "smurf_walk_right", "frame": 1, "op": "flip_h", "xSpot": 11, "ySpot": 38},
+      {"from": "smurf_walk_right", "frame": 2, "op": "flip_h", "xSpot": 11, "ySpot": 39},
+      {"from": "smurf_walk_right", "frame": 3, "op": "flip_h", "xSpot": 11, "ySpot": 38},
+      {"from": "smurf_walk_right", "frame": 4, "op": "flip_h", "xSpot": 12, "ySpot": 38}
+    ]},
+    {"name": "smurf_jump_right", "path": "snufenn.gfx/smurf_jump_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 30, "h": 39, "xSpot": 14, "ySpot": 38}
+    ]},
+    {"name": "smurf_jump_left", "frames": [
+      {"from": "smurf_jump_right", "frame": 0, "op": "flip_h", "xSpot": 15, "ySpot": 38}
+    ]},
+    {"name": "smurf_die_right", "path": "snufenn.gfx/smurf_die_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 23, "h": 40, "xSpot": 11, "ySpot": 39},
+      {"x": 23, "y": 0, "w": 26, "h": 42, "xSpot": 14, "ySpot": 41},
+      {"x": 49, "y": 0, "w": 36, "h": 49, "xSpot": 18, "ySpot": 48},
+      {"x": 85, "y": 0, "w": 51, "h": 55, "xSpot": 26, "ySpot": 54},
+      {"x": 136, "y": 0, "w": 93, "h": 82, "xSpot": 46, "ySpot": 81},
+      {"x": 229, "y": 0, "w": 126, "h": 81, "xSpot": 61, "ySpot": 80},
+      {"x": 355, "y": 0, "w": 147, "h": 81, "xSpot": 71, "ySpot": 79},
+      {"x": 502, "y": 0, "w": 156, "h": 75, "xSpot": 79, "ySpot": 74},
+      {"x": 658, "y": 0, "w": 167, "h": 56, "xSpot": 75, "ySpot": 55},
+      {"x": 825, "y": 0, "w": 175, "h": 45, "xSpot": 88, "ySpot": 44},
+      {"x": 1000, "y": 0, "w": 182, "h": 35, "xSpot": 93, "ySpot": 34}
+    ]},
+    {"name": "smurf_die_left", "frames": [
+      {"from": "smurf_die_right", "frame": 0, "op": "flip_h", "xSpot": 11, "ySpot": 39},
+      {"from": "smurf_die_right", "frame": 1, "op": "flip_h", "xSpot": 11, "ySpot": 41},
+      {"from": "smurf_die_right", "frame": 2, "op": "flip_h", "xSpot": 17, "ySpot": 48},
+      {"from": "smurf_die_right", "frame": 3, "op": "flip_h", "xSpot": 24, "ySpot": 54},
+      {"from": "smurf_die_right", "frame": 4, "op": "flip_h", "xSpot": 46, "ySpot": 81},
+      {"from": "smurf_die_right", "frame": 5, "op": "flip_h", "xSpot": 62, "ySpot": 80},
+      {"from": "smurf_die_right", "frame": 6, "op": "flip_h", "xSpot": 75, "ySpot": 79},
+      {"from": "smurf_die_right", "frame": 7, "op": "flip_h", "xSpot": 76, "ySpot": 73},
+      {"from": "smurf_die_right", "frame": 8, "op": "flip_h", "xSpot": 92, "ySpot": 55},
+      {"from": "smurf_die_right", "frame": 9, "op": "flip_h", "xSpot": 86, "ySpot": 44},
+      {"from": "smurf_die_right", "frame": 10, "op": "flip_h", "xSpot": 88, "ySpot": 34}
+    ]},
+    {"name": "smurf_burn_left", "path": "snufenn.gfx/smurf_burn_left.png", "frames": [
+      {"x": 0, "y": 0, "w": 22, "h": 40, "xSpot": 10, "ySpot": 39},
+      {"x": 22, "y": 0, "w": 22, "h": 52, "xSpot": 10, "ySpot": 51},
+      {"x": 44, "y": 0, "w": 21, "h": 57, "xSpot": 10, "ySpot": 56},
+      {"x": 65, "y": 0, "w": 20, "h": 52, "xSpot": 10, "ySpot": 51},
+      {"x": 85, "y": 0, "w": 20, "h": 47, "xSpot": 10, "ySpot": 46},
+      {"x": 105, "y": 0, "w": 18, "h": 49, "xSpot": 10, "ySpot": 48}
+    ]},
+    {"name": "smurf_burn_right", "frames": [
+      {"from": "smurf_burn_left", "frame": 0, "op": "flip_h", "xSpot": 11, "ySpot": 39},
+      {"from": "smurf_burn_left", "frame": 1, "op": "flip_h", "xSpot": 11, "ySpot": 51},
+      {"from": "smurf_burn_left", "frame": 2, "op": "flip_h", "xSpot": 11, "ySpot": 56},
+      {"from": "smurf_burn_left", "frame": 3, "op": "flip_h", "xSpot": 11, "ySpot": 51},
+      {"from": "smurf_burn_left", "frame": 4, "op": "flip_h", "xSpot": 11, "ySpot": 46},
+      {"from": "smurf_burn_left", "frame": 5, "op": "flip_h", "xSpot": 11, "ySpot": 48}
+    ]},
+    {"name": "smurf_jokey_walk_right", "path": "snufenn.gfx/smurf_jokey_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 27, "h": 39, "xSpot": 13, "ySpot": 37},
+      {"x": 27, "y": 0, "w": 25, "h": 39, "xSpot": 11, "ySpot": 37},
+      {"x": 52, "y": 0, "w": 24, "h": 39, "xSpot": 10, "ySpot": 37},
+      {"x": 76, "y": 0, "w": 24, "h": 39, "xSpot": 10, "ySpot": 37},
+      {"x": 100, "y": 0, "w": 25, "h": 39, "xSpot": 11, "ySpot": 37}
+    ]},
+    {"name": "smurf_jokey_walk_left", "frames": [
+      {"from": "smurf_jokey_walk_right", "frame": 0, "op": "flip_h", "xSpot": 13, "ySpot": 37},
+      {"from": "smurf_jokey_walk_right", "frame": 1, "op": "flip_h", "xSpot": 13, "ySpot": 37},
+      {"from": "smurf_jokey_walk_right", "frame": 2, "op": "flip_h", "xSpot": 13, "ySpot": 37},
+      {"from": "smurf_jokey_walk_right", "frame": 3, "op": "flip_h", "xSpot": 13, "ySpot": 37},
+      {"from": "smurf_jokey_walk_right", "frame": 4, "op": "flip_h", "xSpot": 13, "ySpot": 37}
+    ]},
+    {"name": "smurf_jokey_gift", "path": "snufenn.gfx/smurf_jokey_gift.png", "frames": [
+      {"x": 0, "y": 0, "w": 36, "h": 41, "xSpot": 17, "ySpot": 40}
+    ]},
+    {"name": "smurf_jokey_draw_right", "path": "snufenn.gfx/smurf_jokey_draw_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 40, "h": 40, "xSpot": 10, "ySpot": 38},
+      {"x": 40, "y": 0, "w": 54, "h": 48, "xSpot": 10, "ySpot": 46},
+      {"x": 94, "y": 0, "w": 55, "h": 48, "xSpot": 10, "ySpot": 46},
+      {"x": 149, "y": 0, "w": 56, "h": 50, "xSpot": 10, "ySpot": 48},
+      {"x": 205, "y": 0, "w": 52, "h": 51, "xSpot": 10, "ySpot": 49}
+    ]},
+    {"name": "smurf_jokey_draw_left", "frames": [
+      {"from": "smurf_jokey_draw_right", "frame": 0, "op": "flip_h", "xSpot": 29, "ySpot": 38},
+      {"from": "smurf_jokey_draw_right", "frame": 1, "op": "flip_h", "xSpot": 43, "ySpot": 46},
+      {"from": "smurf_jokey_draw_right", "frame": 2, "op": "flip_h", "xSpot": 44, "ySpot": 46},
+      {"from": "smurf_jokey_draw_right", "frame": 3, "op": "flip_h", "xSpot": 45, "ySpot": 48},
+      {"from": "smurf_jokey_draw_right", "frame": 4, "op": "flip_h", "xSpot": 41, "ySpot": 49}
+    ]},
+    {"name": "smurf_jokey_blown_right", "path": "snufenn.gfx/smurf_jokey_blown_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 23, "h": 40, "xSpot": 10, "ySpot": 38},
+      {"x": 23, "y": 0, "w": 23, "h": 40, "xSpot": 10, "ySpot": 38},
+      {"x": 46, "y": 0, "w": 23, "h": 40, "xSpot": 10, "ySpot": 38},
+      {"x": 69, "y": 0, "w": 23, "h": 40, "xSpot": 10, "ySpot": 38},
+      {"x": 92, "y": 0, "w": 32, "h": 40, "xSpot": 19, "ySpot": 38},
+      {"x": 124, "y": 0, "w": 36, "h": 40, "xSpot": 25, "ySpot": 38},
+      {"x": 160, "y": 0, "w": 44, "h": 41, "xSpot": 33, "ySpot": 39},
+      {"x": 204, "y": 0, "w": 40, "h": 37, "xSpot": 28, "ySpot": 35},
+      {"x": 244, "y": 0, "w": 40, "h": 38, "xSpot": 34, "ySpot": 36},
+      {"x": 284, "y": 0, "w": 38, "h": 36, "xSpot": 35, "ySpot": 34},
+      {"x": 322, "y": 0, "w": 28, "h": 35, "xSpot": 27, "ySpot": 33}
+    ]},
+    {"name": "smurf_jokey_blown_left", "frames": [
+      {"from": "smurf_jokey_blown_right", "frame": 0, "op": "flip_h", "xSpot": 12, "ySpot": 38},
+      {"from": "smurf_jokey_blown_right", "frame": 1, "op": "flip_h", "xSpot": 12, "ySpot": 38},
+      {"from": "smurf_jokey_blown_right", "frame": 2, "op": "flip_h", "xSpot": 12, "ySpot": 38},
+      {"from": "smurf_jokey_blown_right", "frame": 3, "op": "flip_h", "xSpot": 12, "ySpot": 38},
+      {"from": "smurf_jokey_blown_right", "frame": 4, "op": "flip_h", "xSpot": 12, "ySpot": 38},
+      {"from": "smurf_jokey_blown_right", "frame": 5, "op": "flip_h", "xSpot": 10, "ySpot": 38},
+      {"from": "smurf_jokey_blown_right", "frame": 6, "op": "flip_h", "xSpot": 10, "ySpot": 39},
+      {"from": "smurf_jokey_blown_right", "frame": 7, "op": "flip_h", "xSpot": 11, "ySpot": 35},
+      {"from": "smurf_jokey_blown_right", "frame": 8, "op": "flip_h", "xSpot": 5, "ySpot": 36},
+      {"from": "smurf_jokey_blown_right", "frame": 9, "op": "flip_h", "xSpot": 2, "ySpot": 34},
+      {"from": "smurf_jokey_blown_right", "frame": 10, "op": "flip_h", "xSpot": 0, "ySpot": 33}
+    ]},
+    {"name": "unused_gift_tumble", "path": "snufenn.gfx/unused_gift_tumble.png", "frames": [
+      {"x": 0, "y": 0, "w": 26, "h": 24, "xSpot": 14, "ySpot": 11},
+      {"x": 26, "y": 0, "w": 32, "h": 24, "xSpot": 20, "ySpot": 11},
+      {"x": 58, "y": 0, "w": 39, "h": 33, "xSpot": 26, "ySpot": 21},
+      {"x": 97, "y": 0, "w": 33, "h": 25, "xSpot": 23, "ySpot": 16},
+      {"x": 130, "y": 0, "w": 23, "h": 25, "xSpot": 10, "ySpot": 12},
+      {"x": 153, "y": 0, "w": 31, "h": 25, "xSpot": 11, "ySpot": 12},
+      {"x": 184, "y": 0, "w": 37, "h": 31, "xSpot": 12, "ySpot": 18},
+      {"x": 221, "y": 0, "w": 29, "h": 24, "xSpot": 10, "ySpot": 15},
+      {"x": 250, "y": 0, "w": 36, "h": 25, "xSpot": 19, "ySpot": 18},
+      {"x": 286, "y": 0, "w": 35, "h": 26, "xSpot": 19, "ySpot": 19},
+      {"x": 321, "y": 0, "w": 35, "h": 29, "xSpot": 19, "ySpot": 19}
+    ]},
+    {"name": "gift_explode", "path": "snufenn.gfx/gift_explode.png", "frames": [
+      {"x": 0, "y": 0, "w": 44, "h": 35, "xSpot": 25, "ySpot": 20},
+      {"x": 44, "y": 0, "w": 41, "h": 24, "xSpot": 20, "ySpot": 19},
+      {"x": 85, "y": 0, "w": 69, "h": 41, "xSpot": 36, "ySpot": 34},
+      {"x": 154, "y": 0, "w": 91, "h": 77, "xSpot": 45, "ySpot": 66},
+      {"x": 245, "y": 0, "w": 96, "h": 86, "xSpot": 46, "ySpot": 75},
+      {"x": 341, "y": 0, "w": 96, "h": 60, "xSpot": 47, "ySpot": 54},
+      {"x": 437, "y": 0, "w": 93, "h": 89, "xSpot": 45, "ySpot": 81},
+      {"x": 530, "y": 0, "w": 91, "h": 90, "xSpot": 46, "ySpot": 83},
+      {"x": 621, "y": 0, "w": 92, "h": 91, "xSpot": 46, "ySpot": 84},
+      {"x": 713, "y": 0, "w": 90, "h": 91, "xSpot": 44, "ySpot": 84},
+      {"x": 803, "y": 0, "w": 91, "h": 88, "xSpot": 45, "ySpot": 81},
+      {"x": 894, "y": 0, "w": 90, "h": 81, "xSpot": 46, "ySpot": 78},
+      {"x": 984, "y": 0, "w": 88, "h": 80, "xSpot": 42, "ySpot": 76},
+      {"x": 1072, "y": 0, "w": 89, "h": 72, "xSpot": 41, "ySpot": 67},
+      {"x": 1161, "y": 0, "w": 89, "h": 70, "xSpot": 40, "ySpot": 64},
+      {"x": 1250, "y": 0, "w": 91, "h": 74, "xSpot": 42, "ySpot": 65},
+      {"x": 1341, "y": 0, "w": 80, "h": 71, "xSpot": 44, "ySpot": 63}
+    ]},
+    {"name": "smurf_wild_rope", "path": "snufenn.gfx/smurf_wild_rope.png", "frames": [
+      {"x": 0, "y": 0, "w": 6, "h": 74, "xSpot": 1, "ySpot": 2}
+    ]},
+    {"name": "smurf_wild_die_right", "path": "snufenn.gfx/smurf_wild_die_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 22, "h": 73, "xSpot": 11, "ySpot": 2},
+      {"x": 22, "y": 0, "w": 23, "h": 76, "xSpot": 10, "ySpot": 2},
+      {"x": 45, "y": 0, "w": 23, "h": 76, "xSpot": 10, "ySpot": 2},
+      {"x": 68, "y": 0, "w": 23, "h": 76, "xSpot": 10, "ySpot": 2},
+      {"x": 91, "y": 0, "w": 23, "h": 76, "xSpot": 10, "ySpot": 2}
+    ]},
+    {"name": "smurf_wild_die_left", "frames": [
+      {"from": "smurf_wild_die_right", "frame": 0, "op": "flip_h", "xSpot": 7, "ySpot": 2},
+      {"from": "smurf_wild_die_right", "frame": 1, "op": "flip_h", "xSpot": 9, "ySpot": 2},
+      {"from": "smurf_wild_die_right", "frame": 2, "op": "flip_h", "xSpot": 9, "ySpot": 2},
+      {"from": "smurf_wild_die_right", "frame": 3, "op": "flip_h", "xSpot": 9, "ySpot": 2},
+      {"from": "smurf_wild_die_right", "frame": 4, "op": "flip_h", "xSpot": 9, "ySpot": 2}
+    ]},
+    {"name": "smurf_wild_gun_fire", "path": "snufenn.gfx/smurf_wild_gun_fire.png", "frames": [
+      {"x": 0, "y": 0, "w": 11, "h": 48, "xSpot": 3, "ySpot": 5},
+      {"x": 11, "y": 0, "w": 11, "h": 45, "xSpot": 3, "ySpot": 5},
+      {"from": "smurf_wild_gun_fire", "frame": 0, "op": "flip_h", "xSpot": 7, "ySpot": 5},
+      {"from": "smurf_wild_gun_fire", "frame": 1, "op": "flip_h", "xSpot": 7, "ySpot": 5},
+      {"x": 22, "y": 0, "w": 24, "h": 40, "xSpot": 4, "ySpot": 5},
+      {"x": 46, "y": 0, "w": 26, "h": 43, "xSpot": 5, "ySpot": 5},
+      {"from": "smurf_wild_gun_fire", "frame": 4, "op": "flip_h", "xSpot": 19, "ySpot": 5},
+      {"from": "smurf_wild_gun_fire", "frame": 5, "op": "flip_h", "xSpot": 20, "ySpot": 5},
+      {"x": 72, "y": 0, "w": 35, "h": 30, "xSpot": 5, "ySpot": 5},
+      {"x": 107, "y": 0, "w": 38, "h": 33, "xSpot": 5, "ySpot": 5},
+      {"from": "smurf_wild_gun_fire", "frame": 8, "op": "flip_h", "xSpot": 29, "ySpot": 5},
+      {"from": "smurf_wild_gun_fire", "frame": 9, "op": "flip_h", "xSpot": 32, "ySpot": 5}
+    ]},
+    {"name": "smurf_wild_hang_right", "path": "snufenn.gfx/smurf_wild_hang_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 24, "h": 60, "xSpot": 14, "ySpot": 0},
+      {"x": 24, "y": 0, "w": 24, "h": 59, "xSpot": 13, "ySpot": 0}
+    ]},
+    {"name": "smurf_wild_hang_left", "frames": [
+      {"from": "smurf_wild_hang_right", "frame": 0, "op": "flip_h", "xSpot": 6, "ySpot": 0},
+      {"from": "smurf_wild_hang_right", "frame": 1, "op": "flip_h", "xSpot": 7, "ySpot": 0}
+    ]},
+    {"name": "smurf_wild_shot", "path": "snufenn.gfx/smurf_wild_shot.png", "frames": [
+      {"x": 0, "y": 0, "w": 6, "h": 6, "xSpot": 3, "ySpot": 2}
+    ]},
+    {"name": "smurf_glasses_left", "path": "snufenn.gfx/smurf_glasses_left.png", "frames": [
+      {"x": 0, "y": 0, "w": 16, "h": 8, "xSpot": 4, "ySpot": 5}
+    ]},
+    {"name": "smurf_glasses_right", "frames": [
+      {"from": "smurf_glasses_left", "frame": 0, "op": "flip_h", "xSpot": 11, "ySpot": 5}
+    ]},
+    {"name": "smurf_chilly_scarf_left", "path": "snufenn.gfx/smurf_chilly_scarf_left.png", "frames": [
+      {"x": 0, "y": 0, "w": 14, "h": 16, "xSpot": 4, "ySpot": 4}
+    ]},
+    {"name": "smurf_chilly_scarf_right", "frames": [
+      {"from": "smurf_chilly_scarf_left", "frame": 0, "op": "flip_h", "xSpot": 9, "ySpot": 4}
+    ]},
+    {"name": "smurf_chilly_hat_left", "path": "snufenn.gfx/smurf_chilly_hat_left.png", "frames": [
+      {"x": 0, "y": 0, "w": 16, "h": 6, "xSpot": 7, "ySpot": 2}
+    ]},
+    {"name": "smurf_chilly_hat_right", "frames": [
+      {"from": "smurf_chilly_hat_left", "frame": 0, "op": "flip_h", "xSpot": 8, "ySpot": 2}
+    ]},
+    {"name": "smurf_vain_flower", "path": "snufenn.gfx/smurf_vain_flower.png", "frames": [
+      {"x": 0, "y": 0, "w": 7, "h": 7, "xSpot": 3, "ySpot": 3}
+    ]},
+    {"name": "unused_puff", "path": "snufenn.gfx/unused_puff.png", "frames": [
+      {"x": 0, "y": 0, "w": 10, "h": 9, "xSpot": 5, "ySpot": 4}
+    ]},
+    {"name": "smurf_peon_hat_left", "path": "snufenn.gfx/smurf_peon_hat_left.png", "frames": [
+      {"x": 0, "y": 0, "w": 25, "h": 20, "xSpot": 12, "ySpot": 10}
+    ]},
+    {"name": "smurf_peon_hat_right", "frames": [
+      {"from": "smurf_peon_hat_left", "frame": 0, "op": "flip_h", "xSpot": 12, "ySpot": 10}
+    ]},
+    {"name": "unused_peon_hat", "path": "snufenn.gfx/unused_peon_hat.png", "frames": [
+      {"x": 0, "y": 0, "w": 25, "h": 19, "xSpot": 11, "ySpot": 16}
+    ]},
+    {"name": "smurf_farmer_charge_right", "path": "snufenn.gfx/smurf_farmer_charge_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 55, "h": 44, "xSpot": 13, "ySpot": 42},
+      {"x": 55, "y": 0, "w": 55, "h": 43, "xSpot": 13, "ySpot": 41},
+      {"x": 110, "y": 0, "w": 55, "h": 45, "xSpot": 13, "ySpot": 43},
+      {"x": 165, "y": 0, "w": 57, "h": 44, "xSpot": 15, "ySpot": 42}
+    ]},
+    {"name": "smurf_farmer_charge_left", "path": "snufenn.gfx/smurf_farmer_charge_left.png", "frames": [
+      {"x": 0, "y": 0, "w": 55, "h": 44, "xSpot": 41, "ySpot": 42},
+      {"x": 55, "y": 0, "w": 55, "h": 43, "xSpot": 41, "ySpot": 41},
+      {"x": 110, "y": 0, "w": 55, "h": 45, "xSpot": 41, "ySpot": 43},
+      {"x": 165, "y": 0, "w": 57, "h": 44, "xSpot": 41, "ySpot": 42}
+    ]},
+    {"name": "smurf_farmer_head_right", "path": "snufenn.gfx/smurf_farmer_head_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 26, "h": 24, "xSpot": 14, "ySpot": 23},
+      {"x": 26, "y": 0, "w": 30, "h": 18, "xSpot": 22, "ySpot": 17},
+      {"x": 56, "y": 0, "w": 41, "h": 24, "xSpot": 34, "ySpot": 23},
+      {"x": 97, "y": 0, "w": 43, "h": 30, "xSpot": 40, "ySpot": 29},
+      {"x": 140, "y": 0, "w": 58, "h": 33, "xSpot": 57, "ySpot": 32}
+    ]},
+    {"name": "smurf_farmer_head_left", "frames": [
+      {"from": "smurf_farmer_head_right", "frame": 0, "op": "flip_h", "xSpot": 11, "ySpot": 23},
+      {"from": "smurf_farmer_head_right", "frame": 1, "op": "flip_h", "xSpot": 7, "ySpot": 17},
+      {"from": "smurf_farmer_head_right", "frame": 2, "op": "flip_h", "xSpot": 6, "ySpot": 23},
+      {"from": "smurf_farmer_head_right", "frame": 3, "op": "flip_h", "xSpot": 2, "ySpot": 29},
+      {"from": "smurf_farmer_head_right", "frame": 4, "op": "flip_h", "xSpot": 0, "ySpot": 32}
+    ]},
+    {"name": "smurf_farmer_beheaded_right", "path": "snufenn.gfx/smurf_farmer_beheaded_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 55, "h": 44, "xSpot": 13, "ySpot": 42},
+      {"x": 55, "y": 0, "w": 55, "h": 43, "xSpot": 13, "ySpot": 41},
+      {"x": 110, "y": 0, "w": 55, "h": 45, "xSpot": 13, "ySpot": 43},
+      {"x": 165, "y": 0, "w": 57, "h": 44, "xSpot": 15, "ySpot": 42}
+    ]},
+    {"name": "smurf_farmer_beheaded_left", "frames": [
+      {"from": "smurf_farmer_beheaded_right", "frame": 0, "op": "flip_h", "xSpot": 41, "ySpot": 42},
+      {"from": "smurf_farmer_beheaded_right", "frame": 1, "op": "flip_h", "xSpot": 41, "ySpot": 41},
+      {"from": "smurf_farmer_beheaded_right", "frame": 2, "op": "flip_h", "xSpot": 41, "ySpot": 43},
+      {"from": "smurf_farmer_beheaded_right", "frame": 3, "op": "flip_h", "xSpot": 41, "ySpot": 42}
+    ]},
+    {"name": "smurf_greedy_throw_right", "path": "snufenn.gfx/smurf_greedy_throw_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 45, "h": 44, "xSpot": 32, "ySpot": 42},
+      {"x": 45, "y": 0, "w": 36, "h": 44, "xSpot": 22, "ySpot": 42},
+      {"x": 81, "y": 0, "w": 27, "h": 45, "xSpot": 12, "ySpot": 43},
+      {"x": 108, "y": 0, "w": 28, "h": 45, "xSpot": 12, "ySpot": 43},
+      {"x": 136, "y": 0, "w": 34, "h": 45, "xSpot": 12, "ySpot": 43},
+      {"x": 170, "y": 0, "w": 27, "h": 43, "xSpot": 12, "ySpot": 41}
+    ]},
+    {"name": "smurf_greedy_throw_left", "frames": [
+      {"from": "smurf_greedy_throw_right", "frame": 0, "op": "flip_h", "xSpot": 12, "ySpot": 42},
+      {"from": "smurf_greedy_throw_right", "frame": 1, "op": "flip_h", "xSpot": 13, "ySpot": 42},
+      {"from": "smurf_greedy_throw_right", "frame": 2, "op": "flip_h", "xSpot": 14, "ySpot": 43},
+      {"from": "smurf_greedy_throw_right", "frame": 3, "op": "flip_h", "xSpot": 15, "ySpot": 43},
+      {"from": "smurf_greedy_throw_right", "frame": 4, "op": "flip_h", "xSpot": 21, "ySpot": 43},
+      {"from": "smurf_greedy_throw_right", "frame": 5, "op": "flip_h", "xSpot": 14, "ySpot": 41}
+    ]},
+    {"name": "smurf_greedy_cake", "path": "snufenn.gfx/smurf_greedy_cake.png", "frames": [
+      {"x": 0, "y": 0, "w": 19, "h": 25, "xSpot": 9, "ySpot": 15}
+    ]},
+    {"name": "smurf_greedy_die_right", "path": "snufenn.gfx/smurf_greedy_die_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 36, "h": 45, "xSpot": 19, "ySpot": 43},
+      {"x": 36, "y": 0, "w": 54, "h": 47, "xSpot": 38, "ySpot": 44},
+      {"x": 90, "y": 0, "w": 70, "h": 48, "xSpot": 52, "ySpot": 44},
+      {"x": 160, "y": 0, "w": 50, "h": 49, "xSpot": 32, "ySpot": 46},
+      {"x": 210, "y": 0, "w": 39, "h": 48, "xSpot": 25, "ySpot": 45},
+      {"x": 249, "y": 0, "w": 35, "h": 46, "xSpot": 22, "ySpot": 44},
+      {"x": 284, "y": 0, "w": 36, "h": 43, "xSpot": 20, "ySpot": 41},
+      {"x": 320, "y": 0, "w": 44, "h": 41, "xSpot": 24, "ySpot": 39},
+      {"x": 364, "y": 0, "w": 44, "h": 40, "xSpot": 24, "ySpot": 38},
+      {"x": 408, "y": 0, "w": 47, "h": 32, "xSpot": 25, "ySpot": 30},
+      {"x": 455, "y": 0, "w": 49, "h": 26, "xSpot": 25, "ySpot": 24},
+      {"x": 504, "y": 0, "w": 53, "h": 22, "xSpot": 27, "ySpot": 18}
+    ]},
+    {"name": "smurf_greedy_die_left", "frames": [
+      {"from": "smurf_greedy_die_right", "frame": 0, "op": "flip_h", "xSpot": 16, "ySpot": 43},
+      {"from": "smurf_greedy_die_right", "frame": 1, "op": "flip_h", "xSpot": 15, "ySpot": 44},
+      {"from": "smurf_greedy_die_right", "frame": 2, "op": "flip_h", "xSpot": 17, "ySpot": 45},
+      {"from": "smurf_greedy_die_right", "frame": 3, "op": "flip_h", "xSpot": 17, "ySpot": 47},
+      {"from": "smurf_greedy_die_right", "frame": 4, "op": "flip_h", "xSpot": 15, "ySpot": 46},
+      {"from": "smurf_greedy_die_right", "frame": 5, "op": "flip_h", "xSpot": 15, "ySpot": 44},
+      {"from": "smurf_greedy_die_right", "frame": 6, "op": "flip_h", "xSpot": 16, "ySpot": 41},
+      {"from": "smurf_greedy_die_right", "frame": 7, "op": "flip_h", "xSpot": 20, "ySpot": 39},
+      {"from": "smurf_greedy_die_right", "frame": 8, "op": "flip_h", "xSpot": 20, "ySpot": 38},
+      {"from": "smurf_greedy_die_right", "frame": 9, "op": "flip_h", "xSpot": 22, "ySpot": 30},
+      {"from": "smurf_greedy_die_right", "frame": 10, "op": "flip_h", "xSpot": 25, "ySpot": 24},
+      {"from": "smurf_greedy_die_right", "frame": 11, "op": "flip_h", "xSpot": 25, "ySpot": 18}
+    ]},
+    {"name": "smurf_hefty_hadoken_right", "path": "snufenn.gfx/smurf_hefty_hadoken_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 56, "h": 29, "xSpot": 30, "ySpot": 15},
+      {"x": 56, "y": 0, "w": 43, "h": 33, "xSpot": 22, "ySpot": 17}
+    ]},
+    {"name": "smurf_hefty_hadoken_left", "frames": [
+      {"from": "smurf_hefty_hadoken_right", "frame": 0, "op": "flip_h", "xSpot": 23, "ySpot": 15},
+      {"from": "smurf_hefty_hadoken_right", "frame": 1, "op": "flip_h", "xSpot": 21, "ySpot": 16}
+    ]},
+    {"name": "smurf_hefty_uppercut_right", "path": "snufenn.gfx/smurf_hefty_uppercut_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 43, "h": 53, "xSpot": 22, "ySpot": 52},
+      {"x": 43, "y": 0, "w": 49, "h": 55, "xSpot": 24, "ySpot": 54},
+      {"x": 92, "y": 0, "w": 42, "h": 62, "xSpot": 23, "ySpot": 61},
+      {"x": 134, "y": 0, "w": 41, "h": 90, "xSpot": 24, "ySpot": 61},
+      {"x": 175, "y": 0, "w": 41, "h": 66, "xSpot": 25, "ySpot": 62},
+      {"x": 216, "y": 0, "w": 34, "h": 59, "xSpot": 19, "ySpot": 56},
+      {"x": 250, "y": 0, "w": 41, "h": 60, "xSpot": 20, "ySpot": 56}
+    ]},
+    {"name": "smurf_hefty_uppercut_left", "frames": [
+      {"from": "smurf_hefty_uppercut_right", "frame": 0, "op": "flip_h", "xSpot": 20, "ySpot": 52},
+      {"from": "smurf_hefty_uppercut_right", "frame": 1, "op": "flip_h", "xSpot": 24, "ySpot": 54},
+      {"from": "smurf_hefty_uppercut_right", "frame": 2, "op": "flip_h", "xSpot": 18, "ySpot": 61},
+      {"from": "smurf_hefty_uppercut_right", "frame": 3, "op": "flip_h", "xSpot": 15, "ySpot": 61},
+      {"from": "smurf_hefty_uppercut_right", "frame": 4, "op": "flip_h", "xSpot": 15, "ySpot": 61},
+      {"from": "smurf_hefty_uppercut_right", "frame": 5, "op": "flip_h", "xSpot": 14, "ySpot": 55},
+      {"from": "smurf_hefty_uppercut_right", "frame": 6, "op": "flip_h", "xSpot": 19, "ySpot": 56}
+    ]},
+    {"name": "smurf_hefty_throw_right", "path": "snufenn.gfx/smurf_hefty_throw_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 34, "h": 52, "xSpot": 15, "ySpot": 51},
+      {"x": 34, "y": 0, "w": 34, "h": 51, "xSpot": 15, "ySpot": 50},
+      {"x": 68, "y": 0, "w": 37, "h": 49, "xSpot": 16, "ySpot": 48},
+      {"x": 105, "y": 0, "w": 50, "h": 49, "xSpot": 23, "ySpot": 48},
+      {"x": 155, "y": 0, "w": 50, "h": 49, "xSpot": 23, "ySpot": 48}
+    ]},
+    {"name": "smurf_hefty_throw_left", "frames": [
+      {"from": "smurf_hefty_throw_right", "frame": 0, "op": "flip_h", "xSpot": 17, "ySpot": 51},
+      {"from": "smurf_hefty_throw_right", "frame": 1, "op": "flip_h", "xSpot": 17, "ySpot": 50},
+      {"from": "smurf_hefty_throw_right", "frame": 2, "op": "flip_h", "xSpot": 19, "ySpot": 48},
+      {"from": "smurf_hefty_throw_right", "frame": 3, "op": "flip_h", "xSpot": 25, "ySpot": 48},
+      {"from": "smurf_hefty_throw_right", "frame": 4, "op": "flip_h", "xSpot": 25, "ySpot": 48}
+    ]},
+    {"name": "smurf_hefty_spin_kick", "path": "snufenn.gfx/smurf_hefty_spin_kick.png", "frames": [
+      {"x": 0, "y": 0, "w": 40, "h": 57, "xSpot": 20, "ySpot": 50},
+      {"x": 40, "y": 0, "w": 31, "h": 52, "xSpot": 11, "ySpot": 50},
+      {"x": 71, "y": 0, "w": 46, "h": 54, "xSpot": 23, "ySpot": 50},
+      {"x": 117, "y": 0, "w": 34, "h": 54, "xSpot": 15, "ySpot": 50},
+      {"x": 151, "y": 0, "w": 39, "h": 54, "xSpot": 13, "ySpot": 50},
+      {"x": 190, "y": 0, "w": 41, "h": 54, "xSpot": 22, "ySpot": 50}
+    ]},
+    {"name": "smurf_hefty_burn_right", "path": "snufenn.gfx/smurf_hefty_burn_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 29, "h": 55, "xSpot": 14, "ySpot": 53},
+      {"x": 29, "y": 0, "w": 28, "h": 69, "xSpot": 13, "ySpot": 65},
+      {"x": 57, "y": 0, "w": 28, "h": 73, "xSpot": 13, "ySpot": 69},
+      {"x": 85, "y": 0, "w": 25, "h": 71, "xSpot": 11, "ySpot": 68},
+      {"x": 110, "y": 0, "w": 26, "h": 61, "xSpot": 13, "ySpot": 58},
+      {"x": 136, "y": 0, "w": 26, "h": 54, "xSpot": 13, "ySpot": 51}
+    ]},
+    {"name": "smurf_hefty_burn_left", "frames": [
+      {"from": "smurf_hefty_burn_right", "frame": 0, "op": "flip_h", "xSpot": 14, "ySpot": 51},
+      {"from": "smurf_hefty_burn_right", "frame": 1, "op": "flip_h", "xSpot": 14, "ySpot": 65},
+      {"from": "smurf_hefty_burn_right", "frame": 2, "op": "flip_h", "xSpot": 14, "ySpot": 69},
+      {"from": "smurf_hefty_burn_right", "frame": 3, "op": "flip_h", "xSpot": 13, "ySpot": 67},
+      {"from": "smurf_hefty_burn_right", "frame": 4, "op": "flip_h", "xSpot": 13, "ySpot": 57},
+      {"from": "smurf_hefty_burn_right", "frame": 5, "op": "flip_h", "xSpot": 13, "ySpot": 50}
+    ]},
+    {"name": "smurf_hefty_walk_right", "path": "snufenn.gfx/smurf_hefty_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 32, "h": 55, "xSpot": 16, "ySpot": 53},
+      {"x": 32, "y": 0, "w": 29, "h": 55, "xSpot": 15, "ySpot": 53},
+      {"x": 61, "y": 0, "w": 23, "h": 57, "xSpot": 12, "ySpot": 54},
+      {"x": 84, "y": 0, "w": 25, "h": 57, "xSpot": 12, "ySpot": 54}
+    ]},
+    {"name": "smurf_hefty_walk_left", "frames": [
+      {"from": "smurf_hefty_walk_right", "frame": 0, "op": "flip_h", "xSpot": 15, "ySpot": 53},
+      {"from": "smurf_hefty_walk_right", "frame": 1, "op": "flip_h", "xSpot": 13, "ySpot": 53},
+      {"from": "smurf_hefty_walk_right", "frame": 2, "op": "flip_h", "xSpot": 10, "ySpot": 54},
+      {"from": "smurf_hefty_walk_right", "frame": 3, "op": "flip_h", "xSpot": 12, "ySpot": 54}
+    ]},
+    {"name": "smurf_hefty_die_right", "path": "snufenn.gfx/smurf_hefty_die_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 29, "h": 53, "xSpot": 15, "ySpot": 52},
+      {"x": 29, "y": 0, "w": 31, "h": 49, "xSpot": 17, "ySpot": 45},
+      {"x": 60, "y": 0, "w": 32, "h": 46, "xSpot": 18, "ySpot": 44},
+      {"x": 92, "y": 0, "w": 32, "h": 46, "xSpot": 18, "ySpot": 44},
+      {"x": 124, "y": 0, "w": 36, "h": 46, "xSpot": 21, "ySpot": 44},
+      {"x": 160, "y": 0, "w": 36, "h": 46, "xSpot": 18, "ySpot": 44},
+      {"x": 196, "y": 0, "w": 38, "h": 46, "xSpot": 18, "ySpot": 44},
+      {"x": 234, "y": 0, "w": 36, "h": 46, "xSpot": 18, "ySpot": 44},
+      {"x": 270, "y": 0, "w": 39, "h": 45, "xSpot": 18, "ySpot": 43},
+      {"x": 309, "y": 0, "w": 46, "h": 47, "xSpot": 18, "ySpot": 45},
+      {"x": 355, "y": 0, "w": 52, "h": 46, "xSpot": 18, "ySpot": 42},
+      {"x": 407, "y": 0, "w": 55, "h": 36, "xSpot": 18, "ySpot": 34},
+      {"x": 462, "y": 0, "w": 55, "h": 30, "xSpot": 18, "ySpot": 28},
+      {"x": 517, "y": 0, "w": 61, "h": 23, "xSpot": 18, "ySpot": 18}
+    ]},
+    {"name": "smurf_hefty_die_left", "frames": [
+      {"from": "smurf_hefty_die_right", "frame": 0, "op": "flip_h", "xSpot": 13, "ySpot": 52},
+      {"from": "smurf_hefty_die_right", "frame": 1, "op": "flip_h", "xSpot": 13, "ySpot": 45},
+      {"from": "smurf_hefty_die_right", "frame": 2, "op": "flip_h", "xSpot": 13, "ySpot": 44},
+      {"from": "smurf_hefty_die_right", "frame": 3, "op": "flip_h", "xSpot": 13, "ySpot": 44},
+      {"from": "smurf_hefty_die_right", "frame": 4, "op": "flip_h", "xSpot": 14, "ySpot": 44},
+      {"from": "smurf_hefty_die_right", "frame": 5, "op": "flip_h", "xSpot": 17, "ySpot": 44},
+      {"from": "smurf_hefty_die_right", "frame": 6, "op": "flip_h", "xSpot": 19, "ySpot": 44},
+      {"from": "smurf_hefty_die_right", "frame": 7, "op": "flip_h", "xSpot": 17, "ySpot": 44},
+      {"from": "smurf_hefty_die_right", "frame": 8, "op": "flip_h", "xSpot": 20, "ySpot": 43},
+      {"from": "smurf_hefty_die_right", "frame": 9, "op": "flip_h", "xSpot": 27, "ySpot": 45},
+      {"from": "smurf_hefty_die_right", "frame": 10, "op": "flip_h", "xSpot": 33, "ySpot": 42},
+      {"from": "smurf_hefty_die_right", "frame": 11, "op": "flip_h", "xSpot": 36, "ySpot": 34},
+      {"from": "smurf_hefty_die_right", "frame": 12, "op": "flip_h", "xSpot": 36, "ySpot": 28},
+      {"from": "smurf_hefty_die_right", "frame": 13, "op": "flip_h", "xSpot": 42, "ySpot": 18}
+    ]},
+    {"name": "smurfette_shoot_right", "path": "snufenn.gfx/smurfette_shoot_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 26, "h": 41, "xSpot": 15, "ySpot": 39},
+      {"x": 26, "y": 0, "w": 26, "h": 41, "xSpot": 15, "ySpot": 39},
+      {"x": 52, "y": 0, "w": 28, "h": 41, "xSpot": 16, "ySpot": 39},
+      {"x": 80, "y": 0, "w": 28, "h": 41, "xSpot": 16, "ySpot": 39},
+      {"x": 108, "y": 0, "w": 28, "h": 41, "xSpot": 16, "ySpot": 39}
+    ]},
+    {"name": "smurfette_shoot_left", "frames": [
+      {"from": "smurfette_shoot_right", "frame": 0, "op": "flip_h", "xSpot": 10, "ySpot": 39},
+      {"from": "smurfette_shoot_right", "frame": 1, "op": "flip_h", "xSpot": 10, "ySpot": 39},
+      {"from": "smurfette_shoot_right", "frame": 2, "op": "flip_h", "xSpot": 11, "ySpot": 39},
+      {"from": "smurfette_shoot_right", "frame": 3, "op": "flip_h", "xSpot": 11, "ySpot": 39},
+      {"from": "smurfette_shoot_right", "frame": 4, "op": "flip_h", "xSpot": 11, "ySpot": 39}
+    ]},
+    {"name": "smurfette_kiss_right", "path": "snufenn.gfx/smurfette_kiss_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 18, "h": 15, "xSpot": 8, "ySpot": 7},
+      {"x": 18, "y": 0, "w": 17, "h": 15, "xSpot": 8, "ySpot": 7}
+    ]},
+    {"name": "smurfette_kiss_left", "frames": [
+      {"from": "smurfette_kiss_right", "frame": 0, "op": "flip_h", "xSpot": 8, "ySpot": 7},
+      {"from": "smurfette_kiss_right", "frame": 1, "op": "flip_h", "xSpot": 8, "ySpot": 7}
+    ]},
+    {"name": "smurfette_walk_right", "path": "snufenn.gfx/smurfette_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 29, "h": 41, "xSpot": 17, "ySpot": 39},
+      {"x": 29, "y": 0, "w": 28, "h": 41, "xSpot": 16, "ySpot": 39},
+      {"x": 57, "y": 0, "w": 28, "h": 41, "xSpot": 16, "ySpot": 40},
+      {"x": 85, "y": 0, "w": 26, "h": 41, "xSpot": 15, "ySpot": 39},
+      {"x": 111, "y": 0, "w": 26, "h": 41, "xSpot": 15, "ySpot": 39}
+    ]},
+    {"name": "smurfette_walk_left", "frames": [
+      {"from": "smurfette_walk_right", "frame": 0, "op": "flip_h", "xSpot": 11, "ySpot": 39},
+      {"from": "smurfette_walk_right", "frame": 1, "op": "flip_h", "xSpot": 11, "ySpot": 39},
+      {"from": "smurfette_walk_right", "frame": 2, "op": "flip_h", "xSpot": 11, "ySpot": 40},
+      {"from": "smurfette_walk_right", "frame": 3, "op": "flip_h", "xSpot": 10, "ySpot": 39},
+      {"from": "smurfette_walk_right", "frame": 4, "op": "flip_h", "xSpot": 10, "ySpot": 39}
+    ]},
+    {"name": "smurfette_die_right", "path": "snufenn.gfx/smurfette_die_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 28, "h": 41, "xSpot": 14, "ySpot": 40},
+      {"x": 28, "y": 0, "w": 30, "h": 48, "xSpot": 15, "ySpot": 47},
+      {"x": 58, "y": 0, "w": 46, "h": 55, "xSpot": 24, "ySpot": 54},
+      {"x": 104, "y": 0, "w": 70, "h": 62, "xSpot": 34, "ySpot": 61},
+      {"x": 174, "y": 0, "w": 106, "h": 71, "xSpot": 49, "ySpot": 70},
+      {"x": 280, "y": 0, "w": 127, "h": 71, "xSpot": 63, "ySpot": 70},
+      {"x": 407, "y": 0, "w": 137, "h": 72, "xSpot": 66, "ySpot": 70},
+      {"x": 544, "y": 0, "w": 155, "h": 67, "xSpot": 77, "ySpot": 65},
+      {"x": 699, "y": 0, "w": 142, "h": 43, "xSpot": 60, "ySpot": 41},
+      {"x": 841, "y": 0, "w": 54, "h": 20, "xSpot": 26, "ySpot": 18},
+      {"x": 895, "y": 0, "w": 54, "h": 13, "xSpot": 26, "ySpot": 11},
+      {"x": 949, "y": 0, "w": 54, "h": 13, "xSpot": 26, "ySpot": 11}
+    ]},
+    {"name": "smurfette_die_left", "frames": [
+      {"from": "smurfette_die_right", "frame": 0, "op": "flip_h", "xSpot": 13, "ySpot": 40},
+      {"from": "smurfette_die_right", "frame": 1, "op": "flip_h", "xSpot": 14, "ySpot": 47},
+      {"from": "smurfette_die_right", "frame": 2, "op": "flip_h", "xSpot": 21, "ySpot": 54},
+      {"from": "smurfette_die_right", "frame": 3, "op": "flip_h", "xSpot": 35, "ySpot": 61},
+      {"from": "smurfette_die_right", "frame": 4, "op": "flip_h", "xSpot": 56, "ySpot": 70},
+      {"from": "smurfette_die_right", "frame": 5, "op": "flip_h", "xSpot": 63, "ySpot": 70},
+      {"from": "smurfette_die_right", "frame": 6, "op": "flip_h", "xSpot": 70, "ySpot": 70},
+      {"from": "smurfette_die_right", "frame": 7, "op": "flip_h", "xSpot": 77, "ySpot": 65},
+      {"from": "smurfette_die_right", "frame": 8, "op": "flip_h", "xSpot": 81, "ySpot": 41},
+      {"from": "smurfette_die_right", "frame": 9, "op": "flip_h", "xSpot": 27, "ySpot": 18},
+      {"from": "smurfette_die_right", "frame": 10, "op": "flip_h", "xSpot": 27, "ySpot": 11},
+      {"from": "smurfette_die_right", "frame": 11, "op": "flip_h", "xSpot": 27, "ySpot": 11}
+    ]},
+    {"name": "smurf_wild_gun_idle", "path": "snufenn.gfx/smurf_wild_gun_idle.png", "frames": [
+      {"x": 0, "y": 0, "w": 24, "h": 40, "xSpot": 5, "ySpot": 5},
+      {"from": "smurf_wild_gun_idle", "frame": 0, "op": "flip_h", "xSpot": 18, "ySpot": 5},
+      {"x": 24, "y": 0, "w": 38, "h": 33, "xSpot": 6, "ySpot": 5},
+      {"from": "smurf_wild_gun_idle", "frame": 2, "op": "flip_h", "xSpot": 31, "ySpot": 5},
+      {"x": 62, "y": 0, "w": 11, "h": 48, "xSpot": 4, "ySpot": 6},
+      {"x": 73, "y": 0, "w": 11, "h": 48, "xSpot": 6, "ySpot": 6}
+    ]},
+    {"name": "smurf_stork", "path": "snufenn.gfx/smurf_stork.png", "frames": [
+      {"x": 0, "y": 0, "w": 232, "h": 130, "xSpot": 96, "ySpot": 119}
+    ]}
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "sheets": [
+    {"name": "stone_pillar_1", "path": "snufpplan1.gfx/stone_pillar_1.png", "frames": [
+      {"x": 0, "y": 0, "w": 58, "h": 317, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "unused_candle", "path": "snufpplan1.gfx/unused_candle.png", "frames": [
+      {"x": 0, "y": 0, "w": 25, "h": 32, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "bush", "path": "snufpplan1.gfx/bush.png", "frames": [
+      {"x": 0, "y": 0, "w": 118, "h": 60, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "unused_lab_props", "path": "snufpplan1.gfx/unused_lab_props.png", "frames": [
+      {"x": 0, "y": 0, "w": 38, "h": 52, "xSpot": 0, "ySpot": 0},
+      {"x": 38, "y": 0, "w": 42, "h": 65, "xSpot": 0, "ySpot": 0},
+      {"x": 80, "y": 0, "w": 30, "h": 59, "xSpot": 0, "ySpot": 0},
+      {"x": 110, "y": 0, "w": 58, "h": 36, "xSpot": 0, "ySpot": 0},
+      {"x": 168, "y": 0, "w": 385, "h": 48, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "mushroom_small", "path": "snufpplan1.gfx/mushroom_small.png", "frames": [
+      {"x": 0, "y": 0, "w": 74, "h": 32, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "mushroom_small_flipped", "frames": [
+      {"from": "mushroom_small", "frame": 0, "op": "flip_h", "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "mushroom_large", "path": "snufpplan1.gfx/mushroom_large.png", "frames": [
+      {"x": 0, "y": 0, "w": 125, "h": 56, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "mushroom_large_flipped", "frames": [
+      {"from": "mushroom_large", "frame": 0, "op": "flip_h", "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "stump", "path": "snufpplan1.gfx/stump.png", "frames": [
+      {"x": 0, "y": 0, "w": 104, "h": 56, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "stone_pillar_2", "path": "snufpplan1.gfx/stone_pillar_2.png", "frames": [
+      {"x": 0, "y": 0, "w": 52, "h": 335, "xSpot": 0, "ySpot": 0}
+    ]}
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "main.high_scores": {
+    "en": "HIGH SCORES",
+    "it": "RECORD"
+  },
+  "main.options": {
+    "en": "OPTIONS",
+    "it": "OPZIONI"
+  },
+  "options.audio": {
+    "en": "AUDIO SETTINGS",
+    "it": "IMPOSTAZIONI AUDIO"
+  },
+  "options.music": {
+    "en": "MUSIC",
+    "it": "MUSICA"
+  },
+  "options.sound": {
+    "en": "SOUND FX",
+    "it": "EFFETTI SONORI"
+  },
+  "options.controls": {
+    "en": "CONTROLS",
+    "it": "COMANDI"
+  },
+  "options.analog": {
+    "en": "ANALOG STICKS",
+    "it": "LEVETTA ANALOGICA"
+  },
+  "options.guide": {
+    "en": "CONTROLS GUIDE",
+    "it": "GUIDA COMANDI"
+  },
+  "options.configure": {
+    "en": "CONFIGURE BUTTONS",
+    "it": "CONFIGURA TASTI"
+  },
+  "options.save": {
+    "en": "SAVE",
+    "it": "SALVA"
+  },
+  "options.load": {
+    "en": "LOAD",
+    "it": "CARICA"
+  },
+  "options.autosave": {
+    "en": "AUTOSAVE",
+    "it": "AUTOSALVATAGGIO"
+  },
+  "options.return": {
+    "en": "RETURN",
+    "it": "INDIETRO"
+  },
+  "options.language": {
+    "en": "LANGUAGE",
+    "it": "LINGUA"
+  },
+  "language.en": {
+    "en": "ENGLISH",
+    "it": "ENGLISH"
+  },
+  "language.it": {
+    "en": "ITALIANO",
+    "it": "ITALIANO"
+  },
+  "language.first_title": {
+    "en": "SELECT LANGUAGE",
+    "it": "SELEZIONA LINGUA"
+  },
+  "controls.unassigned": {
+    "en": "UNASSIGNED",
+    "it": "NON ASSEGNATO"
+  },
+  "controls.dpad_up": {
+    "en": "D-PAD UP",
+    "it": "CROCE SU"
+  },
+  "controls.dpad_down": {
+    "en": "D-PAD DOWN",
+    "it": "CROCE GIU'"
+  },
+  "controls.dpad_left": {
+    "en": "D-PAD LEFT",
+    "it": "CROCE SINISTRA"
+  },
+  "controls.dpad_right": {
+    "en": "D-PAD RIGHT",
+    "it": "CROCE DESTRA"
+  },
+  "controls.square": {
+    "en": "SQUARE",
+    "it": "QUADRATO"
+  },
+  "controls.circle": {
+    "en": "CIRCLE",
+    "it": "CERCHIO"
+  },
+  "controls.triangle": {
+    "en": "TRIANGLE",
+    "it": "TRIANGOLO"
+  },
+  "results.complete": {
+    "en": "LEVEL COMPLETE!",
+    "it": "LIVELLO COMPLETATO!"
+  },
+  "results.failed": {
+    "en": "BONUS STAGE FAILED!",
+    "it": "BONUS FALLITO!"
+  },
+  "results.life": {
+    "en": "LIFE UP",
+    "it": "VITA EXTRA"
+  },
+  "results.perfect": {
+    "en": "PERFECT",
+    "it": "PERFETTO"
+  },
+  "results.objective": {
+    "en": "Objective",
+    "it": "Obiettivo"
+  },
+  "results.casualties": {
+    "en": "Casualties",
+    "it": "Uccisioni"
+  },
+  "results.time_left": {
+    "en": "Time left",
+    "it": "Tempo rimasto"
+  },
+  "results.bonus": {
+    "en": "BONUS",
+    "it": "BONUS"
+  },
+  "results.score": {
+    "en": "SCORE",
+    "it": "PUNTEGGIO"
+  },
+  "loading.title": {
+    "en": "Loading...",
+    "it": "Caricamento..."
+  },
+  "loading.wait": {
+    "en": "PLEASE WAIT",
+    "it": "ATTENDERE"
+  },
+  "record.title": {
+    "en": "CONGRATULATIONS!",
+    "it": "CONGRATULAZIONI!"
+  },
+  "record.prompt": {
+    "en": "Press START to enter your name",
+    "it": "Premi il tasto START per inserire il nome"
+  },
+  "record.osk": {
+    "en": "Enter your name",
+    "it": "Inserisci il tuo nome"
+  },
+  "briefing.loading": {
+    "en": "Loading",
+    "it": "Caricamento"
+  },
+  "briefing.press": {
+    "en": "Press",
+    "it": "Premi"
+  },
+  "briefing.continue": {
+    "en": "to continue",
+    "it": "per continuare"
+  },
+  "savedata.saving": {
+    "en": "Saving...",
+    "it": "Salvataggio..."
+  },
+  "savedata.loaded": {
+    "en": "Load completed.",
+    "it": "Salvataggio caricato."
+  },
+  "savedata.save_failed": {
+    "en": "Save failed.",
+    "it": "Salvataggio non riuscito."
+  },
+  "savedata.load_failed": {
+    "en": "Load failed.",
+    "it": "Caricamento non riuscito."
+  },
+  "savedata.title": {
+    "en": "Settings and High Scores",
+    "it": "Impostazioni e record"
+  },
+  "savedata.detail": {
+    "en": "Game settings and high scores for Blip & Blop: Balls of Steel",
+    "it": "Impostazioni e record di Blip & Blop: Balls of Steel"
+  },
+  "record.message": {
+    "en": "You've set a new high score!",
+    "it": "Hai totalizzato un nuovo record!"
+  }
+}

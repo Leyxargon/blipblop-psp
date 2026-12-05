@@ -1,0 +1,602 @@
+{
+  "sheets": [
+    {"name": "snorky_walk_right", "path": "snorkenn2.gfx/snorky_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 27, "h": 45, "xSpot": 13, "ySpot": 44},
+      {"x": 27, "y": 0, "w": 27, "h": 44, "xSpot": 13, "ySpot": 43},
+      {"x": 54, "y": 0, "w": 27, "h": 44, "xSpot": 13, "ySpot": 43},
+      {"x": 81, "y": 0, "w": 27, "h": 45, "xSpot": 13, "ySpot": 44},
+      {"x": 108, "y": 0, "w": 27, "h": 45, "xSpot": 13, "ySpot": 44}
+    ]},
+    {"name": "snorky_walk_left", "frames": [
+      {"from": "snorky_walk_right", "frame": 0, "op": "flip_h", "xSpot": 13, "ySpot": 44},
+      {"from": "snorky_walk_right", "frame": 1, "op": "flip_h", "xSpot": 13, "ySpot": 43},
+      {"from": "snorky_walk_right", "frame": 2, "op": "flip_h", "xSpot": 13, "ySpot": 43},
+      {"from": "snorky_walk_right", "frame": 3, "op": "flip_h", "xSpot": 13, "ySpot": 44},
+      {"from": "snorky_walk_right", "frame": 4, "op": "flip_h", "xSpot": 13, "ySpot": 44}
+    ]},
+    {"name": "snorky_shoot_right", "path": "snorkenn2.gfx/snorky_shoot_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 28, "h": 44, "xSpot": 14, "ySpot": 43},
+      {"x": 28, "y": 0, "w": 28, "h": 44, "xSpot": 12, "ySpot": 43},
+      {"x": 56, "y": 0, "w": 28, "h": 44, "xSpot": 11, "ySpot": 42},
+      {"x": 84, "y": 0, "w": 31, "h": 46, "xSpot": 0, "ySpot": 45},
+      {"x": 115, "y": 0, "w": 31, "h": 46, "xSpot": 0, "ySpot": 45},
+      {"x": 146, "y": 0, "w": 31, "h": 46, "xSpot": 0, "ySpot": 45},
+      {"x": 177, "y": 0, "w": 31, "h": 46, "xSpot": 0, "ySpot": 45},
+      {"x": 208, "y": 0, "w": 34, "h": 46, "xSpot": 0, "ySpot": 45},
+      {"x": 242, "y": 0, "w": 38, "h": 46, "xSpot": 0, "ySpot": 45},
+      {"x": 280, "y": 0, "w": 42, "h": 47, "xSpot": 0, "ySpot": 46},
+      {"x": 322, "y": 0, "w": 31, "h": 46, "xSpot": 0, "ySpot": 45}
+    ]},
+    {"name": "snorky_shoot_left", "frames": [
+      {"from": "snorky_shoot_right", "frame": 0, "op": "flip_h", "xSpot": 13, "ySpot": 43},
+      {"from": "snorky_shoot_right", "frame": 1, "op": "flip_h", "xSpot": 15, "ySpot": 43},
+      {"from": "snorky_shoot_right", "frame": 2, "op": "flip_h", "xSpot": 16, "ySpot": 43},
+      {"from": "snorky_shoot_right", "frame": 3, "op": "flip_h", "xSpot": 28, "ySpot": 45},
+      {"from": "snorky_shoot_right", "frame": 4, "op": "flip_h", "xSpot": 28, "ySpot": 45},
+      {"from": "snorky_shoot_right", "frame": 5, "op": "flip_h", "xSpot": 28, "ySpot": 45},
+      {"from": "snorky_shoot_right", "frame": 6, "op": "flip_h", "xSpot": 28, "ySpot": 45},
+      {"from": "snorky_shoot_right", "frame": 7, "op": "flip_h", "xSpot": 31, "ySpot": 45},
+      {"from": "snorky_shoot_right", "frame": 8, "op": "flip_h", "xSpot": 35, "ySpot": 45},
+      {"from": "snorky_shoot_right", "frame": 9, "op": "flip_h", "xSpot": 39, "ySpot": 46},
+      {"from": "snorky_shoot_right", "frame": 10, "op": "flip_h", "xSpot": 28, "ySpot": 45}
+    ]},
+    {"name": "snorky_shot_right", "path": "snorkenn2.gfx/snorky_shot_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 20, "h": 9, "xSpot": 12, "ySpot": 4},
+      {"x": 20, "y": 0, "w": 20, "h": 9, "xSpot": 12, "ySpot": 4},
+      {"x": 40, "y": 0, "w": 20, "h": 9, "xSpot": 12, "ySpot": 4}
+    ]},
+    {"name": "snorky_shot_left", "frames": [
+      {"from": "snorky_shot_right", "frame": 0, "op": "flip_h", "xSpot": 7, "ySpot": 4},
+      {"from": "snorky_shot_right", "frame": 1, "op": "flip_h", "xSpot": 7, "ySpot": 4},
+      {"from": "snorky_shot_right", "frame": 2, "op": "flip_h", "xSpot": 7, "ySpot": 4}
+    ]},
+    {"name": "snorky_die_right", "path": "snorkenn2.gfx/snorky_die_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 27, "h": 44, "xSpot": 13, "ySpot": 43},
+      {"x": 27, "y": 0, "w": 27, "h": 44, "xSpot": 13, "ySpot": 43},
+      {"x": 54, "y": 0, "w": 27, "h": 44, "xSpot": 13, "ySpot": 43},
+      {"x": 81, "y": 0, "w": 27, "h": 43, "xSpot": 13, "ySpot": 42},
+      {"x": 108, "y": 0, "w": 33, "h": 50, "xSpot": 16, "ySpot": 49},
+      {"x": 141, "y": 0, "w": 38, "h": 55, "xSpot": 19, "ySpot": 54},
+      {"x": 179, "y": 0, "w": 38, "h": 55, "xSpot": 16, "ySpot": 54},
+      {"x": 217, "y": 0, "w": 38, "h": 55, "xSpot": 17, "ySpot": 54},
+      {"x": 255, "y": 0, "w": 38, "h": 55, "xSpot": 17, "ySpot": 54},
+      {"x": 293, "y": 0, "w": 23, "h": 30, "xSpot": 9, "ySpot": 29},
+      {"x": 316, "y": 0, "w": 18, "h": 30, "xSpot": 8, "ySpot": 29},
+      {"x": 334, "y": 0, "w": 19, "h": 25, "xSpot": 8, "ySpot": 24},
+      {"x": 353, "y": 0, "w": 26, "h": 20, "xSpot": 7, "ySpot": 19},
+      {"x": 379, "y": 0, "w": 35, "h": 9, "xSpot": 8, "ySpot": 8}
+    ]},
+    {"name": "snorky_head_right", "path": "snorkenn2.gfx/snorky_head_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 31, "h": 30, "xSpot": 16, "ySpot": 29},
+      {"x": 31, "y": 0, "w": 39, "h": 35, "xSpot": 19, "ySpot": 34},
+      {"x": 70, "y": 0, "w": 50, "h": 32, "xSpot": 19, "ySpot": 31},
+      {"x": 120, "y": 0, "w": 20, "h": 19, "xSpot": 16, "ySpot": 15},
+      {"x": 140, "y": 0, "w": 24, "h": 18, "xSpot": 14, "ySpot": 17},
+      {"x": 164, "y": 0, "w": 27, "h": 17, "xSpot": 14, "ySpot": 15},
+      {"x": 191, "y": 0, "w": 41, "h": 16, "xSpot": 25, "ySpot": 12}
+    ]},
+    {"name": "snorky_head_back_right", "path": "snorkenn2.gfx/snorky_head_back_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 42, "h": 33, "xSpot": 26, "ySpot": 32},
+      {"x": 42, "y": 0, "w": 38, "h": 39, "xSpot": 27, "ySpot": 36},
+      {"x": 80, "y": 0, "w": 45, "h": 17, "xSpot": 38, "ySpot": 15},
+      {"x": 125, "y": 0, "w": 53, "h": 16, "xSpot": 40, "ySpot": 14}
+    ]},
+    {"name": "snorky_trunk", "path": "snorkenn2.gfx/snorky_trunk.png", "frames": [
+      {"x": 0, "y": 0, "w": 11, "h": 15, "xSpot": 4, "ySpot": 7},
+      {"x": 11, "y": 0, "w": 15, "h": 16, "xSpot": 7, "ySpot": 7},
+      {"x": 26, "y": 0, "w": 24, "h": 12, "xSpot": 13, "ySpot": 5},
+      {"x": 50, "y": 0, "w": 24, "h": 21, "xSpot": 11, "ySpot": 10},
+      {"x": 74, "y": 0, "w": 11, "h": 25, "xSpot": 5, "ySpot": 12},
+      {"x": 85, "y": 0, "w": 27, "h": 26, "xSpot": 13, "ySpot": 12},
+      {"x": 112, "y": 0, "w": 27, "h": 12, "xSpot": 13, "ySpot": 5},
+      {"x": 139, "y": 0, "w": 24, "h": 25, "xSpot": 11, "ySpot": 12}
+    ]},
+    {"name": "snorky_die_left", "path": "snorkenn2.gfx/snorky_die_left.png", "frames": [
+      {"from": "snorky_die_right", "frame": 0, "op": "flip_h", "xSpot": 13, "ySpot": 43},
+      {"from": "snorky_die_right", "frame": 1, "op": "flip_h", "xSpot": 13, "ySpot": 43},
+      {"from": "snorky_die_right", "frame": 2, "op": "flip_h", "xSpot": 13, "ySpot": 43},
+      {"from": "snorky_die_right", "frame": 3, "op": "flip_h", "xSpot": 13, "ySpot": 42},
+      {"x": 0, "y": 0, "w": 19, "h": 29, "xSpot": 10, "ySpot": 28},
+      {"x": 19, "y": 0, "w": 34, "h": 35, "xSpot": 17, "ySpot": 34},
+      {"x": 53, "y": 0, "w": 29, "h": 33, "xSpot": 16, "ySpot": 32},
+      {"x": 82, "y": 0, "w": 31, "h": 33, "xSpot": 15, "ySpot": 32},
+      {"x": 113, "y": 0, "w": 31, "h": 37, "xSpot": 16, "ySpot": 36},
+      {"from": "snorky_die_right", "frame": 9, "op": "flip_h", "xSpot": 13, "ySpot": 29},
+      {"from": "snorky_die_right", "frame": 10, "op": "flip_h", "xSpot": 9, "ySpot": 29},
+      {"from": "snorky_die_right", "frame": 11, "op": "flip_h", "xSpot": 10, "ySpot": 24},
+      {"from": "snorky_die_right", "frame": 12, "op": "flip_h", "xSpot": 18, "ySpot": 19},
+      {"from": "snorky_die_right", "frame": 13, "op": "flip_h", "xSpot": 26, "ySpot": 8}
+    ]},
+    {"name": "snorky_head_left", "frames": [
+      {"from": "snorky_head_right", "frame": 0, "op": "flip_h", "xSpot": 13, "ySpot": 29},
+      {"from": "snorky_head_right", "frame": 1, "op": "flip_h", "xSpot": 18, "ySpot": 34},
+      {"from": "snorky_head_right", "frame": 2, "op": "flip_h", "xSpot": 29, "ySpot": 31},
+      {"from": "snorky_head_right", "frame": 3, "op": "flip_h", "xSpot": 3, "ySpot": 15},
+      {"from": "snorky_head_right", "frame": 4, "op": "flip_h", "xSpot": 8, "ySpot": 17},
+      {"from": "snorky_head_right", "frame": 5, "op": "flip_h", "xSpot": 12, "ySpot": 15},
+      {"from": "snorky_head_right", "frame": 6, "op": "flip_h", "xSpot": 15, "ySpot": 12}
+    ]},
+    {"name": "snorky_head_back_left", "frames": [
+      {"from": "snorky_head_back_right", "frame": 0, "op": "flip_h", "xSpot": 14, "ySpot": 32},
+      {"from": "snorky_head_back_right", "frame": 1, "op": "flip_h", "xSpot": 8, "ySpot": 35},
+      {"from": "snorky_head_back_right", "frame": 2, "op": "flip_h", "xSpot": 10, "ySpot": 15},
+      {"from": "snorky_head_back_right", "frame": 3, "op": "flip_h", "xSpot": 14, "ySpot": 14}
+    ]},
+    {"name": "snorky_burn_right", "path": "snorkenn2.gfx/snorky_burn_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 27, "h": 44, "xSpot": 13, "ySpot": 43},
+      {"x": 27, "y": 0, "w": 27, "h": 44, "xSpot": 13, "ySpot": 43},
+      {"x": 54, "y": 0, "w": 27, "h": 44, "xSpot": 13, "ySpot": 43},
+      {"x": 81, "y": 0, "w": 27, "h": 44, "xSpot": 13, "ySpot": 43},
+      {"x": 108, "y": 0, "w": 27, "h": 53, "xSpot": 13, "ySpot": 52},
+      {"x": 135, "y": 0, "w": 27, "h": 69, "xSpot": 13, "ySpot": 68},
+      {"x": 162, "y": 0, "w": 27, "h": 57, "xSpot": 13, "ySpot": 56},
+      {"x": 189, "y": 0, "w": 27, "h": 55, "xSpot": 13, "ySpot": 54},
+      {"x": 216, "y": 0, "w": 27, "h": 40, "xSpot": 13, "ySpot": 39}
+    ]},
+    {"name": "snorky_burn_left", "frames": [
+      {"from": "snorky_burn_right", "frame": 0, "op": "flip_h", "xSpot": 13, "ySpot": 43},
+      {"from": "snorky_burn_right", "frame": 1, "op": "flip_h", "xSpot": 13, "ySpot": 43},
+      {"from": "snorky_burn_right", "frame": 2, "op": "flip_h", "xSpot": 13, "ySpot": 43},
+      {"from": "snorky_burn_right", "frame": 3, "op": "flip_h", "xSpot": 13, "ySpot": 43},
+      {"from": "snorky_burn_right", "frame": 4, "op": "flip_h", "xSpot": 13, "ySpot": 52},
+      {"from": "snorky_burn_right", "frame": 5, "op": "flip_h", "xSpot": 13, "ySpot": 68},
+      {"from": "snorky_burn_right", "frame": 6, "op": "flip_h", "xSpot": 13, "ySpot": 56},
+      {"from": "snorky_burn_right", "frame": 7, "op": "flip_h", "xSpot": 13, "ySpot": 54},
+      {"from": "snorky_burn_right", "frame": 8, "op": "flip_h", "xSpot": 13, "ySpot": 39}
+    ]},
+    {"name": "snorky2_walk_right", "path": "snorkenn2.gfx/snorky2_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 51, "h": 53, "xSpot": 26, "ySpot": 52},
+      {"x": 51, "y": 0, "w": 51, "h": 51, "xSpot": 26, "ySpot": 50},
+      {"x": 102, "y": 0, "w": 51, "h": 51, "xSpot": 26, "ySpot": 50},
+      {"x": 153, "y": 0, "w": 51, "h": 51, "xSpot": 26, "ySpot": 50},
+      {"x": 204, "y": 0, "w": 51, "h": 53, "xSpot": 26, "ySpot": 52}
+    ]},
+    {"name": "snorky2_walk_left", "frames": [
+      {"from": "snorky2_walk_right", "frame": 0, "op": "flip_h", "xSpot": 24, "ySpot": 52},
+      {"from": "snorky2_walk_right", "frame": 1, "op": "flip_h", "xSpot": 24, "ySpot": 50},
+      {"from": "snorky2_walk_right", "frame": 2, "op": "flip_h", "xSpot": 24, "ySpot": 50},
+      {"from": "snorky2_walk_right", "frame": 3, "op": "flip_h", "xSpot": 24, "ySpot": 50},
+      {"from": "snorky2_walk_right", "frame": 4, "op": "flip_h", "xSpot": 24, "ySpot": 52}
+    ]},
+    {"name": "snorky2_shoot_right", "path": "snorkenn2.gfx/snorky2_shoot_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 51, "h": 51, "xSpot": 26, "ySpot": 50},
+      {"x": 51, "y": 0, "w": 51, "h": 51, "xSpot": 26, "ySpot": 50},
+      {"x": 102, "y": 0, "w": 51, "h": 51, "xSpot": 26, "ySpot": 50},
+      {"x": 153, "y": 0, "w": 51, "h": 51, "xSpot": 26, "ySpot": 50},
+      {"x": 204, "y": 0, "w": 51, "h": 51, "xSpot": 26, "ySpot": 50},
+      {"x": 255, "y": 0, "w": 51, "h": 51, "xSpot": 26, "ySpot": 50},
+      {"x": 306, "y": 0, "w": 51, "h": 51, "xSpot": 26, "ySpot": 50},
+      {"x": 357, "y": 0, "w": 51, "h": 51, "xSpot": 26, "ySpot": 50},
+      {"x": 408, "y": 0, "w": 51, "h": 54, "xSpot": 26, "ySpot": 53},
+      {"x": 459, "y": 0, "w": 51, "h": 54, "xSpot": 26, "ySpot": 53}
+    ]},
+    {"name": "snorky2_shoot_left", "frames": [
+      {"from": "snorky2_shoot_right", "frame": 0, "op": "flip_h", "xSpot": 24, "ySpot": 50},
+      {"from": "snorky2_shoot_right", "frame": 1, "op": "flip_h", "xSpot": 24, "ySpot": 50},
+      {"from": "snorky2_shoot_right", "frame": 2, "op": "flip_h", "xSpot": 24, "ySpot": 50},
+      {"from": "snorky2_shoot_right", "frame": 3, "op": "flip_h", "xSpot": 24, "ySpot": 50},
+      {"from": "snorky2_shoot_right", "frame": 4, "op": "flip_h", "xSpot": 24, "ySpot": 50},
+      {"from": "snorky2_shoot_right", "frame": 5, "op": "flip_h", "xSpot": 24, "ySpot": 50},
+      {"from": "snorky2_shoot_right", "frame": 6, "op": "flip_h", "xSpot": 24, "ySpot": 50},
+      {"from": "snorky2_shoot_right", "frame": 7, "op": "flip_h", "xSpot": 24, "ySpot": 50},
+      {"from": "snorky2_shoot_right", "frame": 8, "op": "flip_h", "xSpot": 24, "ySpot": 53},
+      {"from": "snorky2_shoot_right", "frame": 9, "op": "flip_h", "xSpot": 24, "ySpot": 53}
+    ]},
+    {"name": "snorky2_die_right", "path": "snorkenn2.gfx/snorky2_die_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 51, "h": 53, "xSpot": 26, "ySpot": 52},
+      {"x": 51, "y": 0, "w": 51, "h": 53, "xSpot": 26, "ySpot": 52},
+      {"x": 102, "y": 0, "w": 60, "h": 53, "xSpot": 35, "ySpot": 52},
+      {"x": 162, "y": 0, "w": 66, "h": 58, "xSpot": 38, "ySpot": 57},
+      {"x": 228, "y": 0, "w": 68, "h": 48, "xSpot": 29, "ySpot": 47},
+      {"x": 296, "y": 0, "w": 105, "h": 43, "xSpot": 80, "ySpot": 29},
+      {"x": 401, "y": 0, "w": 71, "h": 43, "xSpot": 46, "ySpot": 30},
+      {"x": 472, "y": 0, "w": 59, "h": 32, "xSpot": 34, "ySpot": 31},
+      {"x": 531, "y": 0, "w": 50, "h": 35, "xSpot": 25, "ySpot": 31},
+      {"x": 581, "y": 0, "w": 55, "h": 36, "xSpot": 30, "ySpot": 31}
+    ]},
+    {"name": "snorky2_die_left", "frames": [
+      {"from": "snorky2_die_right", "frame": 0, "op": "flip_h", "xSpot": 24, "ySpot": 52},
+      {"from": "snorky2_die_right", "frame": 1, "op": "flip_h", "xSpot": 24, "ySpot": 52},
+      {"from": "snorky2_die_right", "frame": 2, "op": "flip_h", "xSpot": 24, "ySpot": 52},
+      {"from": "snorky2_die_right", "frame": 3, "op": "flip_h", "xSpot": 24, "ySpot": 57},
+      {"from": "snorky2_die_right", "frame": 4, "op": "flip_h", "xSpot": 33, "ySpot": 47},
+      {"from": "snorky2_die_right", "frame": 5, "op": "flip_h", "xSpot": 23, "ySpot": 30},
+      {"from": "snorky2_die_right", "frame": 6, "op": "flip_h", "xSpot": 23, "ySpot": 30},
+      {"from": "snorky2_die_right", "frame": 7, "op": "flip_h", "xSpot": 23, "ySpot": 29},
+      {"from": "snorky2_die_right", "frame": 8, "op": "flip_h", "xSpot": 23, "ySpot": 29},
+      {"from": "snorky2_die_right", "frame": 9, "op": "flip_h", "xSpot": 23, "ySpot": 29}
+    ]},
+    {"name": "snorky2_burn_right", "path": "snorkenn2.gfx/snorky2_burn_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 51, "h": 53, "xSpot": 26, "ySpot": 52},
+      {"x": 51, "y": 0, "w": 51, "h": 53, "xSpot": 26, "ySpot": 52},
+      {"x": 102, "y": 0, "w": 51, "h": 53, "xSpot": 26, "ySpot": 52},
+      {"x": 153, "y": 0, "w": 51, "h": 53, "xSpot": 26, "ySpot": 52},
+      {"x": 204, "y": 0, "w": 51, "h": 59, "xSpot": 26, "ySpot": 58},
+      {"x": 255, "y": 0, "w": 51, "h": 74, "xSpot": 26, "ySpot": 73},
+      {"x": 306, "y": 0, "w": 50, "h": 82, "xSpot": 26, "ySpot": 81},
+      {"x": 356, "y": 0, "w": 50, "h": 86, "xSpot": 26, "ySpot": 85},
+      {"x": 406, "y": 0, "w": 47, "h": 86, "xSpot": 26, "ySpot": 85}
+    ]},
+    {"name": "snorky2_burn_left", "frames": [
+      {"from": "snorky2_burn_right", "frame": 0, "op": "flip_h", "xSpot": 24, "ySpot": 52},
+      {"from": "snorky2_burn_right", "frame": 1, "op": "flip_h", "xSpot": 24, "ySpot": 52},
+      {"from": "snorky2_burn_right", "frame": 2, "op": "flip_h", "xSpot": 24, "ySpot": 52},
+      {"from": "snorky2_burn_right", "frame": 3, "op": "flip_h", "xSpot": 24, "ySpot": 52},
+      {"from": "snorky2_burn_right", "frame": 4, "op": "flip_h", "xSpot": 24, "ySpot": 58},
+      {"from": "snorky2_burn_right", "frame": 5, "op": "flip_h", "xSpot": 24, "ySpot": 73},
+      {"from": "snorky2_burn_right", "frame": 6, "op": "flip_h", "xSpot": 24, "ySpot": 81},
+      {"from": "snorky2_burn_right", "frame": 7, "op": "copy", "xSpot": 24, "ySpot": 85},
+      {"from": "snorky2_burn_right", "frame": 8, "op": "flip_h", "xSpot": 24, "ySpot": 85}
+    ]},
+    {"name": "snorky2_shot", "path": "snorkenn2.gfx/snorky2_shot.png", "frames": [
+      {"x": 0, "y": 0, "w": 7, "h": 7, "xSpot": 3, "ySpot": 3}
+    ]},
+    {"name": "governor_walk_right", "path": "snorkenn2.gfx/governor_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 38, "h": 58, "xSpot": 21, "ySpot": 57},
+      {"x": 38, "y": 0, "w": 38, "h": 58, "xSpot": 21, "ySpot": 57},
+      {"x": 76, "y": 0, "w": 38, "h": 59, "xSpot": 21, "ySpot": 58},
+      {"x": 114, "y": 0, "w": 38, "h": 59, "xSpot": 21, "ySpot": 58}
+    ]},
+    {"name": "governor_walk_left", "frames": [
+      {"from": "governor_walk_right", "frame": 0, "op": "flip_h", "xSpot": 16, "ySpot": 57},
+      {"from": "governor_walk_right", "frame": 1, "op": "flip_h", "xSpot": 16, "ySpot": 57},
+      {"from": "governor_walk_right", "frame": 2, "op": "flip_h", "xSpot": 16, "ySpot": 58},
+      {"from": "governor_walk_right", "frame": 3, "op": "flip_h", "xSpot": 16, "ySpot": 58}
+    ]},
+    {"name": "governor_shoot_right", "path": "snorkenn2.gfx/governor_shoot_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 38, "h": 59, "xSpot": 21, "ySpot": 58},
+      {"x": 38, "y": 0, "w": 42, "h": 59, "xSpot": 21, "ySpot": 58},
+      {"x": 80, "y": 0, "w": 42, "h": 66, "xSpot": 21, "ySpot": 65},
+      {"x": 122, "y": 0, "w": 42, "h": 69, "xSpot": 21, "ySpot": 68},
+      {"x": 164, "y": 0, "w": 42, "h": 69, "xSpot": 21, "ySpot": 68},
+      {"x": 206, "y": 0, "w": 42, "h": 69, "xSpot": 21, "ySpot": 68},
+      {"x": 248, "y": 0, "w": 42, "h": 72, "xSpot": 21, "ySpot": 71}
+    ]},
+    {"name": "governor_shoot_left", "frames": [
+      {"from": "governor_shoot_right", "frame": 0, "op": "flip_h", "xSpot": 16, "ySpot": 58},
+      {"from": "governor_shoot_right", "frame": 1, "op": "flip_h", "xSpot": 20, "ySpot": 58},
+      {"from": "governor_shoot_right", "frame": 2, "op": "flip_h", "xSpot": 20, "ySpot": 65},
+      {"from": "governor_shoot_right", "frame": 3, "op": "flip_h", "xSpot": 20, "ySpot": 68},
+      {"from": "governor_shoot_right", "frame": 4, "op": "flip_h", "xSpot": 20, "ySpot": 68},
+      {"from": "governor_shoot_right", "frame": 5, "op": "flip_h", "xSpot": 20, "ySpot": 68},
+      {"from": "governor_shoot_right", "frame": 6, "op": "flip_h", "xSpot": 20, "ySpot": 71}
+    ]},
+    {"name": "governor_die_right", "path": "snorkenn2.gfx/governor_die_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 38, "h": 58, "xSpot": 21, "ySpot": 57},
+      {"x": 38, "y": 0, "w": 48, "h": 58, "xSpot": 21, "ySpot": 57},
+      {"x": 86, "y": 0, "w": 59, "h": 53, "xSpot": 18, "ySpot": 48},
+      {"x": 145, "y": 0, "w": 77, "h": 43, "xSpot": 36, "ySpot": 34},
+      {"x": 222, "y": 0, "w": 81, "h": 48, "xSpot": 38, "ySpot": 34}
+    ]},
+    {"name": "governor_die_left", "frames": [
+      {"from": "governor_die_right", "frame": 0, "op": "flip_h", "xSpot": 16, "ySpot": 57},
+      {"from": "governor_die_right", "frame": 1, "op": "flip_h", "xSpot": 26, "ySpot": 57},
+      {"from": "governor_die_right", "frame": 2, "op": "flip_h", "xSpot": 40, "ySpot": 48},
+      {"from": "governor_die_right", "frame": 3, "op": "flip_h", "xSpot": 46, "ySpot": 34},
+      {"from": "governor_die_right", "frame": 4, "op": "flip_h", "xSpot": 48, "ySpot": 34}
+    ]},
+    {"name": "governor_burn_right", "path": "snorkenn2.gfx/governor_burn_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 38, "h": 58, "xSpot": 21, "ySpot": 57},
+      {"x": 38, "y": 0, "w": 38, "h": 58, "xSpot": 21, "ySpot": 57},
+      {"x": 76, "y": 0, "w": 38, "h": 58, "xSpot": 21, "ySpot": 57},
+      {"x": 114, "y": 0, "w": 38, "h": 58, "xSpot": 21, "ySpot": 57},
+      {"x": 152, "y": 0, "w": 38, "h": 70, "xSpot": 21, "ySpot": 69},
+      {"x": 190, "y": 0, "w": 38, "h": 90, "xSpot": 21, "ySpot": 89},
+      {"x": 228, "y": 0, "w": 38, "h": 112, "xSpot": 21, "ySpot": 111},
+      {"x": 266, "y": 0, "w": 38, "h": 79, "xSpot": 21, "ySpot": 78},
+      {"x": 304, "y": 0, "w": 38, "h": 80, "xSpot": 21, "ySpot": 79}
+    ]},
+    {"name": "governor_burn_left", "frames": [
+      {"from": "governor_burn_right", "frame": 0, "op": "flip_h", "xSpot": 16, "ySpot": 57},
+      {"from": "governor_burn_right", "frame": 1, "op": "flip_h", "xSpot": 16, "ySpot": 57},
+      {"from": "governor_burn_right", "frame": 2, "op": "flip_h", "xSpot": 16, "ySpot": 57},
+      {"from": "governor_burn_right", "frame": 3, "op": "flip_h", "xSpot": 16, "ySpot": 57},
+      {"from": "governor_burn_right", "frame": 4, "op": "flip_h", "xSpot": 16, "ySpot": 69},
+      {"from": "governor_burn_right", "frame": 5, "op": "flip_h", "xSpot": 16, "ySpot": 89},
+      {"from": "governor_burn_right", "frame": 6, "op": "flip_h", "xSpot": 16, "ySpot": 111},
+      {"from": "governor_burn_right", "frame": 7, "op": "flip_h", "xSpot": 16, "ySpot": 78},
+      {"from": "governor_burn_right", "frame": 8, "op": "flip_h", "xSpot": 16, "ySpot": 79}
+    ]},
+    {"name": "governor_shot", "path": "snorkenn2.gfx/governor_shot.png", "frames": [
+      {"x": 0, "y": 0, "w": 9, "h": 9, "xSpot": 4, "ySpot": 4},
+      {"from": "governor_shot", "frame": 0, "op": "rot90ccw", "xSpot": 4, "ySpot": 4},
+      {"from": "governor_shot", "frame": 0, "op": "rot180", "xSpot": 4, "ySpot": 4},
+      {"from": "governor_shot", "frame": 0, "op": "rot90cw", "xSpot": 4, "ySpot": 4}
+    ]},
+    {"name": "mage_float", "path": "snorkenn2.gfx/mage_float.png", "frames": [
+      {"x": 0, "y": 0, "w": 38, "h": 87, "xSpot": 19, "ySpot": 86},
+      {"x": 38, "y": 0, "w": 38, "h": 88, "xSpot": 19, "ySpot": 87},
+      {"x": 76, "y": 0, "w": 38, "h": 88, "xSpot": 19, "ySpot": 87},
+      {"x": 114, "y": 0, "w": 38, "h": 87, "xSpot": 19, "ySpot": 86},
+      {"from": "mage_float", "frame": 2, "op": "copy", "xSpot": 19, "ySpot": 87},
+      {"from": "mage_float", "frame": 1, "op": "copy", "xSpot": 19, "ySpot": 87}
+    ]},
+    {"name": "mage_concentrate", "path": "snorkenn2.gfx/mage_concentrate.png", "frames": [
+      {"x": 0, "y": 0, "w": 38, "h": 91, "xSpot": 19, "ySpot": 90},
+      {"x": 38, "y": 0, "w": 38, "h": 89, "xSpot": 19, "ySpot": 88},
+      {"x": 76, "y": 0, "w": 38, "h": 88, "xSpot": 19, "ySpot": 87},
+      {"x": 114, "y": 0, "w": 38, "h": 87, "xSpot": 19, "ySpot": 86},
+      {"x": 152, "y": 0, "w": 38, "h": 88, "xSpot": 19, "ySpot": 87},
+      {"from": "mage_concentrate", "frame": 1, "op": "copy", "xSpot": 19, "ySpot": 88}
+    ]},
+    {"name": "mage_cast_right", "path": "snorkenn2.gfx/mage_cast_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 38, "h": 91, "xSpot": 19, "ySpot": 90},
+      {"x": 38, "y": 0, "w": 38, "h": 85, "xSpot": 19, "ySpot": 84},
+      {"x": 76, "y": 0, "w": 39, "h": 82, "xSpot": 19, "ySpot": 81}
+    ]},
+    {"name": "mage_shot_right", "path": "snorkenn2.gfx/mage_shot_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 18, "h": 18, "xSpot": 7, "ySpot": 7},
+      {"x": 18, "y": 0, "w": 23, "h": 24, "xSpot": 18, "ySpot": 20},
+      {"x": 41, "y": 0, "w": 27, "h": 28, "xSpot": 21, "ySpot": 23},
+      {"x": 68, "y": 0, "w": 30, "h": 30, "xSpot": 24, "ySpot": 25},
+      {"x": 98, "y": 0, "w": 29, "h": 28, "xSpot": 22, "ySpot": 21}
+    ]},
+    {"name": "mage_cast_left", "path": "snorkenn2.gfx/mage_cast_left.png", "frames": [
+      {"x": 0, "y": 0, "w": 38, "h": 90, "xSpot": 19, "ySpot": 89},
+      {"x": 38, "y": 0, "w": 38, "h": 91, "xSpot": 19, "ySpot": 90},
+      {"x": 76, "y": 0, "w": 38, "h": 85, "xSpot": 19, "ySpot": 84},
+      {"x": 114, "y": 0, "w": 38, "h": 82, "xSpot": 19, "ySpot": 81}
+    ]},
+    {"name": "mage_shot_left", "frames": [
+      {"from": "mage_shot_right", "frame": 0, "op": "flip_h", "xSpot": 10, "ySpot": 7},
+      {"from": "mage_shot_right", "frame": 1, "op": "flip_h", "xSpot": 4, "ySpot": 19},
+      {"from": "mage_shot_right", "frame": 2, "op": "flip_h", "xSpot": 5, "ySpot": 22},
+      {"from": "mage_shot_right", "frame": 3, "op": "flip_h", "xSpot": 5, "ySpot": 25},
+      {"from": "mage_shot_right", "frame": 4, "op": "flip_h", "xSpot": 6, "ySpot": 21}
+    ]},
+    {"name": "mage_die", "path": "snorkenn2.gfx/mage_die.png", "frames": [
+      {"x": 0, "y": 0, "w": 56, "h": 84, "xSpot": 30, "ySpot": 83},
+      {"x": 56, "y": 0, "w": 38, "h": 79, "xSpot": 19, "ySpot": 78},
+      {"x": 94, "y": 0, "w": 38, "h": 59, "xSpot": 19, "ySpot": 58},
+      {"x": 132, "y": 0, "w": 38, "h": 59, "xSpot": 19, "ySpot": 58},
+      {"x": 170, "y": 0, "w": 38, "h": 61, "xSpot": 19, "ySpot": 60},
+      {"x": 208, "y": 0, "w": 38, "h": 61, "xSpot": 19, "ySpot": 60},
+      {"x": 246, "y": 0, "w": 38, "h": 59, "xSpot": 19, "ySpot": 58},
+      {"x": 284, "y": 0, "w": 38, "h": 59, "xSpot": 19, "ySpot": 58},
+      {"x": 322, "y": 0, "w": 36, "h": 33, "xSpot": 18, "ySpot": 32},
+      {"x": 358, "y": 0, "w": 38, "h": 50, "xSpot": 18, "ySpot": 44},
+      {"x": 396, "y": 0, "w": 41, "h": 51, "xSpot": 18, "ySpot": 44},
+      {"x": 437, "y": 0, "w": 53, "h": 48, "xSpot": 25, "ySpot": 39}
+    ]},
+    {"name": "mage_burn", "path": "snorkenn2.gfx/mage_burn.png", "frames": [
+      {"x": 0, "y": 0, "w": 38, "h": 77, "xSpot": 19, "ySpot": 76},
+      {"x": 38, "y": 0, "w": 56, "h": 84, "xSpot": 30, "ySpot": 83},
+      {"x": 94, "y": 0, "w": 38, "h": 59, "xSpot": 18, "ySpot": 58},
+      {"x": 132, "y": 0, "w": 38, "h": 68, "xSpot": 18, "ySpot": 67},
+      {"x": 170, "y": 0, "w": 38, "h": 79, "xSpot": 18, "ySpot": 78},
+      {"x": 208, "y": 0, "w": 38, "h": 83, "xSpot": 18, "ySpot": 82},
+      {"x": 246, "y": 0, "w": 38, "h": 75, "xSpot": 18, "ySpot": 74},
+      {"x": 284, "y": 0, "w": 38, "h": 63, "xSpot": 18, "ySpot": 62}
+    ]},
+    {"name": "hyporider_ride_right", "path": "snorkenn2.gfx/hyporider_ride_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 99, "h": 90, "xSpot": 55, "ySpot": 56}
+    ]},
+    {"name": "hyporider_fin_right", "path": "snorkenn2.gfx/hyporider_fin_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 37, "h": 15, "xSpot": 17, "ySpot": 5},
+      {"x": 37, "y": 0, "w": 31, "h": 31, "xSpot": 15, "ySpot": 14},
+      {"x": 68, "y": 0, "w": 15, "h": 37, "xSpot": 9, "ySpot": 17},
+      {"x": 83, "y": 0, "w": 31, "h": 30, "xSpot": 16, "ySpot": 15}
+    ]},
+    {"name": "hyporider_ride_left", "frames": [
+      {"from": "hyporider_ride_right", "frame": 0, "op": "flip_h", "xSpot": 42, "ySpot": 56}
+    ]},
+    {"name": "hyporider_fin_left", "frames": [
+      {"from": "hyporider_fin_right", "frame": 0, "op": "flip_h", "xSpot": 19, "ySpot": 5},
+      {"from": "hyporider_fin_right", "frame": 1, "op": "flip_h", "xSpot": 14, "ySpot": 15},
+      {"from": "hyporider_fin_right", "frame": 2, "op": "flip_h", "xSpot": 5, "ySpot": 17},
+      {"from": "hyporider_fin_right", "frame": 3, "op": "flip_h", "xSpot": 14, "ySpot": 15}
+    ]},
+    {"name": "hyporider_charge_right", "path": "snorkenn2.gfx/hyporider_charge_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 111, "h": 92, "xSpot": 62, "ySpot": 59},
+      {"x": 111, "y": 0, "w": 172, "h": 94, "xSpot": 90, "ySpot": 70}
+    ]},
+    {"name": "hyporider_charge_left", "frames": [
+      {"from": "hyporider_charge_right", "frame": 0, "op": "flip_h", "xSpot": 47, "ySpot": 59},
+      {"from": "hyporider_charge_right", "frame": 1, "op": "flip_h", "xSpot": 82, "ySpot": 69}
+    ]},
+    {"name": "hyporider_die_right", "path": "snorkenn2.gfx/hyporider_die_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 99, "h": 90, "xSpot": 55, "ySpot": 56},
+      {"x": 99, "y": 0, "w": 99, "h": 90, "xSpot": 55, "ySpot": 56},
+      {"x": 198, "y": 0, "w": 99, "h": 90, "xSpot": 55, "ySpot": 56},
+      {"x": 297, "y": 0, "w": 108, "h": 90, "xSpot": 64, "ySpot": 56},
+      {"from": "hyporider_die_right", "frame": 2, "op": "copy", "xSpot": 55, "ySpot": 56},
+      {"from": "hyporider_die_right", "frame": 1, "op": "copy", "xSpot": 55, "ySpot": 56},
+      {"from": "hyporider_die_right", "frame": 0, "op": "copy", "xSpot": 55, "ySpot": 56}
+    ]},
+    {"name": "hyporider_rider_fall_right", "path": "snorkenn2.gfx/hyporider_rider_fall_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 67, "h": 67, "xSpot": 32, "ySpot": 43},
+      {"x": 67, "y": 0, "w": 81, "h": 50, "xSpot": 42, "ySpot": 40},
+      {"x": 148, "y": 0, "w": 86, "h": 53, "xSpot": 44, "ySpot": 37},
+      {"x": 234, "y": 0, "w": 94, "h": 39, "xSpot": 53, "ySpot": 24},
+      {"x": 328, "y": 0, "w": 98, "h": 39, "xSpot": 57, "ySpot": 24}
+    ]},
+    {"name": "hyporider_mount_right", "path": "snorkenn2.gfx/hyporider_mount_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 172, "h": 62, "xSpot": 93, "ySpot": 40}
+    ]},
+    {"name": "hyporider_die_left", "frames": [
+      {"from": "hyporider_die_right", "frame": 0, "op": "flip_h", "xSpot": 42, "ySpot": 56},
+      {"from": "hyporider_die_right", "frame": 1, "op": "flip_h", "xSpot": 42, "ySpot": 56},
+      {"from": "hyporider_die_right", "frame": 2, "op": "flip_h", "xSpot": 42, "ySpot": 56},
+      {"from": "hyporider_die_right", "frame": 3, "op": "flip_h", "xSpot": 42, "ySpot": 56},
+      {"from": "hyporider_die_right", "frame": 2, "op": "flip_h", "xSpot": 42, "ySpot": 56},
+      {"from": "hyporider_die_right", "frame": 1, "op": "flip_h", "xSpot": 42, "ySpot": 56},
+      {"from": "hyporider_die_right", "frame": 0, "op": "flip_h", "xSpot": 42, "ySpot": 56}
+    ]},
+    {"name": "hyporider_rider_fall_left", "frames": [
+      {"from": "hyporider_rider_fall_right", "frame": 0, "op": "flip_h", "xSpot": 34, "ySpot": 43},
+      {"from": "hyporider_rider_fall_right", "frame": 1, "op": "flip_h", "xSpot": 38, "ySpot": 37},
+      {"from": "hyporider_rider_fall_right", "frame": 2, "op": "flip_h", "xSpot": 38, "ySpot": 34},
+      {"from": "hyporider_rider_fall_right", "frame": 3, "op": "flip_h", "xSpot": 37, "ySpot": 21},
+      {"from": "hyporider_rider_fall_right", "frame": 4, "op": "flip_h", "xSpot": 37, "ySpot": 21}
+    ]},
+    {"name": "hyporider_mount_left", "frames": [
+      {"from": "hyporider_mount_right", "frame": 0, "op": "flip_h", "xSpot": 79, "ySpot": 40}
+    ]},
+    {"name": "hyporider_burn_right", "path": "snorkenn2.gfx/hyporider_burn_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 45, "h": 69, "xSpot": 33, "ySpot": 56},
+      {"x": 45, "y": 0, "w": 45, "h": 69, "xSpot": 33, "ySpot": 56},
+      {"x": 90, "y": 0, "w": 45, "h": 69, "xSpot": 33, "ySpot": 56},
+      {"x": 135, "y": 0, "w": 45, "h": 69, "xSpot": 33, "ySpot": 56},
+      {"x": 180, "y": 0, "w": 45, "h": 82, "xSpot": 33, "ySpot": 72},
+      {"x": 225, "y": 0, "w": 44, "h": 77, "xSpot": 33, "ySpot": 76},
+      {"x": 269, "y": 0, "w": 43, "h": 64, "xSpot": 33, "ySpot": 63},
+      {"x": 312, "y": 0, "w": 43, "h": 69, "xSpot": 33, "ySpot": 68},
+      {"x": 355, "y": 0, "w": 39, "h": 66, "xSpot": 33, "ySpot": 65}
+    ]},
+    {"name": "hyporider_burn_left", "frames": [
+      {"from": "hyporider_burn_right", "frame": 0, "op": "flip_h", "xSpot": 10, "ySpot": 56},
+      {"from": "hyporider_burn_right", "frame": 1, "op": "flip_h", "xSpot": 10, "ySpot": 56},
+      {"from": "hyporider_burn_right", "frame": 2, "op": "flip_h", "xSpot": 10, "ySpot": 56},
+      {"from": "hyporider_burn_right", "frame": 3, "op": "flip_h", "xSpot": 10, "ySpot": 56},
+      {"from": "hyporider_burn_right", "frame": 4, "op": "flip_h", "xSpot": 10, "ySpot": 63},
+      {"from": "hyporider_burn_right", "frame": 5, "op": "flip_h", "xSpot": 10, "ySpot": 76},
+      {"from": "hyporider_burn_right", "frame": 6, "op": "flip_h", "xSpot": 10, "ySpot": 63},
+      {"from": "hyporider_burn_right", "frame": 7, "op": "flip_h", "xSpot": 10, "ySpot": 68},
+      {"from": "hyporider_burn_right", "frame": 8, "op": "flip_h", "xSpot": 10, "ySpot": 65}
+    ]},
+    {"name": "snork_in_black_walk_right", "path": "snorkenn2.gfx/snork_in_black_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 64, "h": 50, "xSpot": 18, "ySpot": 49},
+      {"x": 64, "y": 0, "w": 64, "h": 49, "xSpot": 19, "ySpot": 48},
+      {"x": 128, "y": 0, "w": 64, "h": 49, "xSpot": 18, "ySpot": 48}
+    ]},
+    {"name": "snork_in_black_walk_left", "frames": [
+      {"from": "snork_in_black_walk_right", "frame": 0, "op": "flip_h", "xSpot": 45, "ySpot": 49},
+      {"from": "snork_in_black_walk_right", "frame": 1, "op": "flip_h", "xSpot": 44, "ySpot": 48},
+      {"from": "snork_in_black_walk_right", "frame": 2, "op": "flip_h", "xSpot": 45, "ySpot": 48}
+    ]},
+    {"name": "snork_in_black_shoot_right", "path": "snorkenn2.gfx/snork_in_black_shoot_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 90, "h": 48, "xSpot": 19, "ySpot": 47},
+      {"x": 90, "y": 0, "w": 90, "h": 49, "xSpot": 18, "ySpot": 48}
+    ]},
+    {"name": "snork_in_black_shoot_left", "frames": [
+      {"from": "snork_in_black_shoot_right", "frame": 0, "op": "flip_h", "xSpot": 70, "ySpot": 47},
+      {"from": "snork_in_black_shoot_right", "frame": 1, "op": "flip_h", "xSpot": 71, "ySpot": 47}
+    ]},
+    {"name": "snork_in_black_die_right", "path": "snorkenn2.gfx/snork_in_black_die_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 64, "h": 49, "xSpot": 18, "ySpot": 48},
+      {"x": 64, "y": 0, "w": 64, "h": 50, "xSpot": 29, "ySpot": 42},
+      {"x": 128, "y": 0, "w": 58, "h": 65, "xSpot": 28, "ySpot": 51},
+      {"x": 186, "y": 0, "w": 63, "h": 65, "xSpot": 33, "ySpot": 51},
+      {"x": 249, "y": 0, "w": 67, "h": 65, "xSpot": 37, "ySpot": 51}
+    ]},
+    {"name": "snork_in_black_die_left", "frames": [
+      {"from": "snork_in_black_die_right", "frame": 0, "op": "flip_h", "xSpot": 45, "ySpot": 48},
+      {"from": "snork_in_black_die_right", "frame": 1, "op": "flip_h", "xSpot": 33, "ySpot": 43},
+      {"from": "snork_in_black_die_right", "frame": 2, "op": "flip_h", "xSpot": 29, "ySpot": 51},
+      {"from": "snork_in_black_die_right", "frame": 3, "op": "flip_h", "xSpot": 29, "ySpot": 51},
+      {"from": "snork_in_black_die_right", "frame": 4, "op": "flip_h", "xSpot": 29, "ySpot": 51}
+    ]},
+    {"name": "snork_in_black_thorn", "path": "snorkenn2.gfx/snork_in_black_thorn.png", "frames": [
+      {"x": 0, "y": 0, "w": 12, "h": 6, "xSpot": 10, "ySpot": 2},
+      {"from": "snork_in_black_thorn", "frame": 0, "op": "flip_h", "xSpot": 1, "ySpot": 2}
+    ]},
+    {"name": "snork_in_black_burn_right", "path": "snorkenn2.gfx/snork_in_black_burn_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 64, "h": 50, "xSpot": 18, "ySpot": 49},
+      {"x": 64, "y": 0, "w": 64, "h": 50, "xSpot": 18, "ySpot": 49},
+      {"x": 128, "y": 0, "w": 64, "h": 50, "xSpot": 18, "ySpot": 49},
+      {"x": 192, "y": 0, "w": 64, "h": 53, "xSpot": 18, "ySpot": 52},
+      {"x": 256, "y": 0, "w": 64, "h": 58, "xSpot": 18, "ySpot": 57},
+      {"x": 320, "y": 0, "w": 62, "h": 72, "xSpot": 17, "ySpot": 70},
+      {"x": 382, "y": 0, "w": 32, "h": 91, "xSpot": 17, "ySpot": 90}
+    ]},
+    {"name": "snork_in_black_burn_left", "frames": [
+      {"from": "snork_in_black_burn_right", "frame": 0, "op": "flip_h", "xSpot": 45, "ySpot": 49},
+      {"from": "snork_in_black_burn_right", "frame": 1, "op": "flip_h", "xSpot": 45, "ySpot": 49},
+      {"from": "snork_in_black_burn_right", "frame": 2, "op": "flip_h", "xSpot": 45, "ySpot": 49},
+      {"from": "snork_in_black_burn_right", "frame": 3, "op": "flip_h", "xSpot": 45, "ySpot": 52},
+      {"from": "snork_in_black_burn_right", "frame": 4, "op": "flip_h", "xSpot": 45, "ySpot": 57},
+      {"from": "snork_in_black_burn_right", "frame": 5, "op": "flip_h", "xSpot": 43, "ySpot": 71},
+      {"from": "snork_in_black_burn_right", "frame": 6, "op": "flip_h", "xSpot": 13, "ySpot": 90}
+    ]},
+    {"name": "snork_boss_idle", "path": "snorkenn2.gfx/snork_boss_idle.png", "frames": [
+      {"x": 0, "y": 0, "w": 28, "h": 49, "xSpot": 13, "ySpot": 48},
+      {"x": 28, "y": 0, "w": 28, "h": 49, "xSpot": 13, "ySpot": 48},
+      {"x": 56, "y": 0, "w": 28, "h": 49, "xSpot": 13, "ySpot": 48}
+    ]},
+    {"name": "snork_boss_intro", "path": "snorkenn2.gfx/snork_boss_intro.png", "frames": [
+      {"x": 0, "y": 0, "w": 28, "h": 49, "xSpot": 13, "ySpot": 48},
+      {"x": 28, "y": 0, "w": 44, "h": 49, "xSpot": 29, "ySpot": 48},
+      {"x": 72, "y": 0, "w": 54, "h": 49, "xSpot": 39, "ySpot": 47},
+      {"x": 126, "y": 0, "w": 44, "h": 54, "xSpot": 29, "ySpot": 48},
+      {"x": 170, "y": 0, "w": 35, "h": 64, "xSpot": 20, "ySpot": 55},
+      {"x": 205, "y": 0, "w": 52, "h": 51, "xSpot": 37, "ySpot": 48},
+      {"x": 257, "y": 0, "w": 64, "h": 49, "xSpot": 45, "ySpot": 48},
+      {"x": 321, "y": 0, "w": 64, "h": 49, "xSpot": 45, "ySpot": 48},
+      {"x": 385, "y": 0, "w": 64, "h": 49, "xSpot": 45, "ySpot": 48},
+      {"x": 449, "y": 0, "w": 64, "h": 49, "xSpot": 45, "ySpot": 48},
+      {"x": 513, "y": 0, "w": 64, "h": 49, "xSpot": 45, "ySpot": 48},
+      {"x": 577, "y": 0, "w": 64, "h": 49, "xSpot": 45, "ySpot": 48},
+      {"x": 641, "y": 0, "w": 64, "h": 49, "xSpot": 45, "ySpot": 48},
+      {"x": 705, "y": 0, "w": 64, "h": 51, "xSpot": 45, "ySpot": 48},
+      {"x": 769, "y": 0, "w": 64, "h": 54, "xSpot": 45, "ySpot": 48},
+      {"x": 833, "y": 0, "w": 64, "h": 54, "xSpot": 45, "ySpot": 48},
+      {"x": 897, "y": 0, "w": 65, "h": 54, "xSpot": 46, "ySpot": 48},
+      {"x": 962, "y": 0, "w": 67, "h": 54, "xSpot": 48, "ySpot": 48}
+    ]},
+    {"name": "snork_boss_stand_right", "frames": [
+      {"from": "snork_boss_intro", "frame": 17, "op": "flip_h", "xSpot": 18, "ySpot": 48}
+    ]},
+    {"name": "snork_boss_shoot_right", "path": "snorkenn2.gfx/snork_boss_shoot_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 68, "h": 72, "xSpot": 14, "ySpot": 70},
+      {"x": 68, "y": 0, "w": 67, "h": 68, "xSpot": 14, "ySpot": 66},
+      {"x": 135, "y": 0, "w": 90, "h": 54, "xSpot": 18, "ySpot": 48},
+      {"x": 225, "y": 0, "w": 90, "h": 53, "xSpot": 18, "ySpot": 46},
+      {"x": 315, "y": 0, "w": 72, "h": 89, "xSpot": 18, "ySpot": 48},
+      {"x": 387, "y": 0, "w": 68, "h": 89, "xSpot": 18, "ySpot": 48}
+    ]},
+    {"name": "snork_boss_shoot_left", "frames": [
+      {"from": "snork_boss_shoot_right", "frame": 0, "op": "flip_h", "xSpot": 53, "ySpot": 70},
+      {"from": "snork_boss_shoot_right", "frame": 1, "op": "flip_h", "xSpot": 52, "ySpot": 66},
+      {"from": "snork_boss_shoot_right", "frame": 2, "op": "flip_h", "xSpot": 71, "ySpot": 48},
+      {"from": "snork_boss_shoot_right", "frame": 3, "op": "flip_h", "xSpot": 71, "ySpot": 47},
+      {"from": "snork_boss_shoot_right", "frame": 4, "op": "flip_h", "xSpot": 53, "ySpot": 48},
+      {"from": "snork_boss_shoot_right", "frame": 5, "op": "flip_h", "xSpot": 49, "ySpot": 48}
+    ]},
+    {"name": "snork_boss_jump_right", "path": "snorkenn2.gfx/snork_boss_jump_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 50, "h": 81, "xSpot": 18, "ySpot": 48},
+      {"x": 50, "y": 0, "w": 50, "h": 81, "xSpot": 18, "ySpot": 48},
+      {"x": 100, "y": 0, "w": 50, "h": 81, "xSpot": 18, "ySpot": 48}
+    ]},
+    {"name": "snork_boss_jump_left", "frames": [
+      {"from": "snork_boss_jump_right", "frame": 0, "op": "flip_h", "xSpot": 31, "ySpot": 48},
+      {"from": "snork_boss_jump_right", "frame": 1, "op": "flip_h", "xSpot": 31, "ySpot": 48},
+      {"from": "snork_boss_jump_right", "frame": 2, "op": "flip_h", "xSpot": 31, "ySpot": 48}
+    ]},
+    {"name": "snork_boss_aim_left", "path": "snorkenn2.gfx/snork_boss_aim_left.png", "frames": [
+      {"x": 0, "y": 0, "w": 99, "h": 54, "xSpot": 80, "ySpot": 48}
+    ]},
+    {"name": "snork_boss_aim_right", "frames": [
+      {"from": "snork_boss_aim_left", "frame": 0, "op": "flip_h", "xSpot": 18, "ySpot": 48}
+    ]},
+    {"name": "snork_boss_laser_right", "path": "snorkenn2.gfx/snork_boss_laser_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 45, "h": 12, "xSpot": 40, "ySpot": 5}
+    ]},
+    {"name": "snork_boss_laser_left", "frames": [
+      {"from": "snork_boss_laser_right", "frame": 0, "op": "flip_h", "xSpot": 5, "ySpot": 5}
+    ]},
+    {"name": "snork_boss_thorn", "path": "snorkenn2.gfx/snork_boss_thorn.png", "frames": [
+      {"from": "snork_in_black_thorn", "frame": 0, "op": "rot90ccw", "xSpot": 2, "ySpot": 1},
+      {"x": 0, "y": 0, "w": 8, "h": 11, "xSpot": 6, "ySpot": 1},
+      {"x": 8, "y": 0, "w": 9, "h": 10, "xSpot": 7, "ySpot": 1},
+      {"x": 17, "y": 0, "w": 10, "h": 8, "xSpot": 8, "ySpot": 1},
+      {"from": "snork_in_black_thorn", "frame": 0, "op": "copy", "xSpot": 10, "ySpot": 2},
+      {"from": "snork_boss_thorn", "frame": 3, "op": "flip_v", "xSpot": 8, "ySpot": 6},
+      {"from": "snork_boss_thorn", "frame": 2, "op": "flip_v", "xSpot": 7, "ySpot": 8},
+      {"from": "snork_boss_thorn", "frame": 1, "op": "flip_v", "xSpot": 6, "ySpot": 9},
+      {"from": "snork_in_black_thorn", "frame": 0, "op": "rot90cw", "xSpot": 3, "ySpot": 10},
+      {"from": "snork_boss_thorn", "frame": 1, "op": "rot180", "xSpot": 1, "ySpot": 9},
+      {"from": "snork_boss_thorn", "frame": 2, "op": "rot180", "xSpot": 1, "ySpot": 8},
+      {"from": "snork_boss_thorn", "frame": 3, "op": "rot180", "xSpot": 1, "ySpot": 6},
+      {"from": "snork_in_black_thorn", "frame": 0, "op": "flip_h", "xSpot": 1, "ySpot": 2},
+      {"from": "snork_boss_thorn", "frame": 3, "op": "flip_h", "xSpot": 1, "ySpot": 1},
+      {"from": "snork_boss_thorn", "frame": 2, "op": "flip_h", "xSpot": 1, "ySpot": 1},
+      {"from": "snork_boss_thorn", "frame": 1, "op": "flip_h", "xSpot": 1, "ySpot": 1}
+    ]},
+    {"name": "snork_boss_shark_swim", "path": "snorkenn2.gfx/snork_boss_shark_swim.png", "frames": [
+      {"x": 0, "y": 0, "w": 358, "h": 134, "xSpot": 239, "ySpot": 53}
+    ]},
+    {"name": "snork_boss_shark_bite", "path": "snorkenn2.gfx/snork_boss_shark_bite.png", "frames": [
+      {"x": 0, "y": 0, "w": 317, "h": 175, "xSpot": 239, "ySpot": 94}
+    ]}
+  ]
+}

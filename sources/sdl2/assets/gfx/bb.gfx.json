@@ -1,0 +1,116 @@
+{
+  "sheets": [
+    {"name": "eye_normal", "path": "bb.gfx/eye_normal.png", "frames": [
+      {"x": 0, "y": 0, "w": 6, "h": 9, "xSpot": 1, "ySpot": 7},
+      {"x": 6, "y": 0, "w": 6, "h": 9, "xSpot": 1, "ySpot": 7},
+      {"x": 12, "y": 0, "w": 6, "h": 9, "xSpot": 1, "ySpot": 7},
+      {"from": "eye_normal", "frame": 2, "op": "flip_h", "xSpot": 4, "ySpot": 7},
+      {"from": "eye_normal", "frame": 1, "op": "flip_h", "xSpot": 4, "ySpot": 7},
+      {"from": "eye_normal", "frame": 0, "op": "flip_h", "xSpot": 4, "ySpot": 7}
+    ]},
+    {"name": "eye_angry", "path": "bb.gfx/eye_angry.png", "frames": [
+      {"x": 0, "y": 0, "w": 6, "h": 9, "xSpot": 1, "ySpot": 7},
+      {"x": 6, "y": 0, "w": 6, "h": 9, "xSpot": 1, "ySpot": 7},
+      {"x": 12, "y": 0, "w": 6, "h": 9, "xSpot": 1, "ySpot": 7},
+      {"from": "eye_angry", "frame": 2, "op": "flip_h", "xSpot": 4, "ySpot": 7},
+      {"from": "eye_angry", "frame": 1, "op": "flip_h", "xSpot": 4, "ySpot": 7},
+      {"from": "eye_angry", "frame": 0, "op": "flip_h", "xSpot": 4, "ySpot": 7}
+    ]},
+    {"name": "flash_m16", "path": "bb.gfx/flash_m16.png", "frames": [
+      {"x": 0, "y": 0, "w": 5, "h": 19, "xSpot": 3, "ySpot": 0},
+      {"x": 5, "y": 0, "w": 7, "h": 24, "xSpot": 4, "ySpot": 0},
+      {"x": 12, "y": 0, "w": 9, "h": 26, "xSpot": 5, "ySpot": 0}
+    ]},
+    {"name": "flash_shotgun", "path": "bb.gfx/flash_shotgun.png", "frames": [
+      {"x": 0, "y": 0, "w": 5, "h": 10, "xSpot": 3, "ySpot": 0},
+      {"x": 5, "y": 0, "w": 6, "h": 13, "xSpot": 4, "ySpot": 0},
+      {"x": 11, "y": 0, "w": 6, "h": 14, "xSpot": 4, "ySpot": 0}
+    ]},
+    {"name": "shot_m16", "path": "bb.gfx/shot_m16.png", "frames": [
+      {"x": 0, "y": 0, "w": 6, "h": 12, "xSpot": 2, "ySpot": 6}
+    ]},
+    {"name": "shot_pellet", "path": "bb.gfx/shot_pellet.png", "frames": [
+      {"x": 0, "y": 0, "w": 9, "h": 32, "xSpot": 4, "ySpot": 16}
+    ]},
+    {"name": "laser_muzzle", "path": "bb.gfx/laser_muzzle.png", "frames": [
+      {"x": 0, "y": 0, "w": 16, "h": 22, "xSpot": 7, "ySpot": 0},
+      {"x": 16, "y": 0, "w": 12, "h": 22, "xSpot": 5, "ySpot": 0},
+      {"x": 28, "y": 0, "w": 12, "h": 22, "xSpot": 5, "ySpot": 0},
+      {"x": 40, "y": 0, "w": 12, "h": 22, "xSpot": 5, "ySpot": 0}
+    ]},
+    {"name": "laser_beam", "path": "bb.gfx/laser_beam.png", "frames": [
+      {"x": 0, "y": 0, "w": 640, "h": 6, "xSpot": 0, "ySpot": 0},
+      {"x": 640, "y": 0, "w": 640, "h": 6, "xSpot": 0, "ySpot": 0},
+      {"x": 1280, "y": 0, "w": 640, "h": 6, "xSpot": 0, "ySpot": 0},
+      {"x": 0, "y": 6, "w": 640, "h": 6, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "laser_glow", "path": "bb.gfx/laser_glow.png", "frames": [
+      {"x": 0, "y": 0, "w": 4, "h": 12, "xSpot": 3, "ySpot": 0},
+      {"x": 4, "y": 0, "w": 4, "h": 12, "xSpot": 3, "ySpot": 0},
+      {"x": 8, "y": 0, "w": 4, "h": 12, "xSpot": 3, "ySpot": 0},
+      {"x": 12, "y": 0, "w": 4, "h": 12, "xSpot": 3, "ySpot": 0}
+    ]},
+    {"name": "health_empty", "path": "bb.gfx/health_empty.png", "frames": [
+      {"x": 0, "y": 0, "w": 27, "h": 23, "xSpot": 0, "ySpot": 0},
+      {"x": 27, "y": 0, "w": 17, "h": 33, "xSpot": 0, "ySpot": 0},
+      {"x": 44, "y": 0, "w": 35, "h": 13, "xSpot": 0, "ySpot": 0},
+      {"x": 79, "y": 0, "w": 17, "h": 33, "xSpot": 0, "ySpot": 0},
+      {"x": 96, "y": 0, "w": 27, "h": 23, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "health_full", "path": "bb.gfx/health_full.png", "frames": [
+      {"x": 0, "y": 0, "w": 27, "h": 23, "xSpot": 0, "ySpot": 0},
+      {"x": 27, "y": 0, "w": 17, "h": 33, "xSpot": 0, "ySpot": 0},
+      {"x": 44, "y": 0, "w": 35, "h": 13, "xSpot": 0, "ySpot": 0},
+      {"x": 79, "y": 0, "w": 17, "h": 33, "xSpot": 0, "ySpot": 0},
+      {"x": 96, "y": 0, "w": 27, "h": 23, "xSpot": 0, "ySpot": 0}
+    ]},
+    {"name": "cow_fall", "path": "bb.gfx/cow_fall.png", "frames": [
+      {"x": 0, "y": 0, "w": 46, "h": 89, "xSpot": 24, "ySpot": 83},
+      {"x": 46, "y": 0, "w": 74, "h": 77, "xSpot": 32, "ySpot": 68},
+      {"x": 120, "y": 0, "w": 110, "h": 75, "xSpot": 40, "ySpot": 68},
+      {"x": 230, "y": 0, "w": 83, "h": 77, "xSpot": 29, "ySpot": 69},
+      {"x": 313, "y": 0, "w": 46, "h": 82, "xSpot": 23, "ySpot": 70},
+      {"x": 359, "y": 0, "w": 85, "h": 80, "xSpot": 52, "ySpot": 72},
+      {"x": 444, "y": 0, "w": 119, "h": 79, "xSpot": 62, "ySpot": 72},
+      {"x": 563, "y": 0, "w": 79, "h": 77, "xSpot": 46, "ySpot": 70}
+    ]},
+    {"name": "cow_splat_right", "path": "bb.gfx/cow_splat_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 126, "h": 65, "xSpot": 73, "ySpot": 43}
+    ]},
+    {"name": "cow_splat_left", "frames": [
+      {"from": "cow_splat_right", "frame": 0, "op": "flip_h", "xSpot": 50, "ySpot": 42}
+    ]},
+    {"name": "explosion_a", "path": "bb.gfx/explosion_a.png", "frames": [
+      {"x": 0, "y": 0, "w": 5, "h": 4, "xSpot": 2, "ySpot": 1},
+      {"x": 5, "y": 0, "w": 18, "h": 18, "xSpot": 8, "ySpot": 9},
+      {"x": 23, "y": 0, "w": 23, "h": 24, "xSpot": 10, "ySpot": 12},
+      {"x": 46, "y": 0, "w": 29, "h": 29, "xSpot": 13, "ySpot": 15},
+      {"x": 75, "y": 0, "w": 32, "h": 33, "xSpot": 15, "ySpot": 17},
+      {"x": 107, "y": 0, "w": 33, "h": 34, "xSpot": 15, "ySpot": 17},
+      {"x": 140, "y": 0, "w": 31, "h": 30, "xSpot": 14, "ySpot": 16}
+    ]},
+    {"name": "explosion_b", "path": "bb.gfx/explosion_b.png", "frames": [
+      {"x": 0, "y": 0, "w": 8, "h": 8, "xSpot": 3, "ySpot": 4},
+      {"x": 8, "y": 0, "w": 16, "h": 16, "xSpot": 7, "ySpot": 7},
+      {"x": 24, "y": 0, "w": 23, "h": 24, "xSpot": 11, "ySpot": 12},
+      {"x": 47, "y": 0, "w": 30, "h": 27, "xSpot": 14, "ySpot": 14},
+      {"x": 77, "y": 0, "w": 31, "h": 31, "xSpot": 14, "ySpot": 14},
+      {"x": 108, "y": 0, "w": 35, "h": 36, "xSpot": 17, "ySpot": 17},
+      {"x": 143, "y": 0, "w": 39, "h": 37, "xSpot": 19, "ySpot": 18},
+      {"x": 182, "y": 0, "w": 41, "h": 38, "xSpot": 19, "ySpot": 18},
+      {"x": 223, "y": 0, "w": 43, "h": 41, "xSpot": 21, "ySpot": 19},
+      {"x": 266, "y": 0, "w": 46, "h": 43, "xSpot": 22, "ySpot": 21},
+      {"x": 312, "y": 0, "w": 46, "h": 44, "xSpot": 23, "ySpot": 21},
+      {"x": 358, "y": 0, "w": 44, "h": 41, "xSpot": 21, "ySpot": 21}
+    ]},
+    {"name": "explosion_c", "path": "bb.gfx/explosion_c.png", "frames": [
+      {"x": 0, "y": 0, "w": 8, "h": 9, "xSpot": 3, "ySpot": 4},
+      {"x": 8, "y": 0, "w": 13, "h": 13, "xSpot": 5, "ySpot": 6},
+      {"x": 21, "y": 0, "w": 16, "h": 16, "xSpot": 7, "ySpot": 8},
+      {"x": 37, "y": 0, "w": 19, "h": 19, "xSpot": 9, "ySpot": 9},
+      {"x": 56, "y": 0, "w": 20, "h": 21, "xSpot": 9, "ySpot": 10},
+      {"x": 76, "y": 0, "w": 23, "h": 22, "xSpot": 11, "ySpot": 11},
+      {"x": 99, "y": 0, "w": 24, "h": 23, "xSpot": 11, "ySpot": 12}
+    ]}
+  ]
+}

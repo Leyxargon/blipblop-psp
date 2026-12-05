@@ -1,0 +1,335 @@
+{
+  "sheets": [
+    {"name": "luigi_walk_right", "path": "videobossenn.gfx/luigi_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 45, "h": 84, "xSpot": 21, "ySpot": 83},
+      {"x": 45, "y": 0, "w": 48, "h": 84, "xSpot": 21, "ySpot": 82},
+      {"x": 93, "y": 0, "w": 48, "h": 81, "xSpot": 21, "ySpot": 80}
+    ]},
+    {"name": "luigi_walk_left", "frames": [
+      {"from": "luigi_walk_right", "frame": 0, "op": "flip_h", "xSpot": 23, "ySpot": 83},
+      {"from": "luigi_walk_right", "frame": 1, "op": "flip_h", "xSpot": 26, "ySpot": 83},
+      {"from": "luigi_walk_right", "frame": 2, "op": "flip_h", "xSpot": 26, "ySpot": 80}
+    ]},
+    {"name": "luigi_jump_right", "path": "videobossenn.gfx/luigi_jump_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 48, "h": 93, "xSpot": 21, "ySpot": 92},
+      {"x": 48, "y": 0, "w": 48, "h": 87, "xSpot": 21, "ySpot": 86}
+    ]},
+    {"name": "luigi_jump_left", "frames": [
+      {"from": "luigi_jump_right", "frame": 0, "op": "flip_h", "xSpot": 26, "ySpot": 92},
+      {"from": "luigi_jump_right", "frame": 1, "op": "flip_h", "xSpot": 26, "ySpot": 86}
+    ]},
+    {"name": "luigi_attack_right", "path": "videobossenn.gfx/luigi_attack_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 59, "h": 84, "xSpot": 21, "ySpot": 83},
+      {"x": 59, "y": 0, "w": 57, "h": 84, "xSpot": 21, "ySpot": 83},
+      {"x": 116, "y": 0, "w": 60, "h": 84, "xSpot": 21, "ySpot": 83}
+    ]},
+    {"name": "luigi_attack_left", "frames": [
+      {"from": "luigi_attack_right", "frame": 0, "op": "flip_h", "xSpot": 23, "ySpot": 83},
+      {"from": "luigi_attack_right", "frame": 1, "op": "flip_h", "xSpot": 21, "ySpot": 83},
+      {"from": "luigi_attack_right", "frame": 2, "op": "flip_h", "xSpot": 24, "ySpot": 83}
+    ]},
+    {"name": "luigi_plunger_right", "path": "videobossenn.gfx/luigi_plunger_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 58, "h": 31, "xSpot": 0, "ySpot": 1},
+      {"x": 58, "y": 0, "w": 57, "h": 30, "xSpot": 0, "ySpot": 6},
+      {"x": 115, "y": 0, "w": 56, "h": 31, "xSpot": 0, "ySpot": 11},
+      {"x": 171, "y": 0, "w": 56, "h": 31, "xSpot": 0, "ySpot": 16},
+      {"x": 227, "y": 0, "w": 56, "h": 31, "xSpot": 0, "ySpot": 20},
+      {"x": 283, "y": 0, "w": 57, "h": 30, "xSpot": 0, "ySpot": 25},
+      {"x": 340, "y": 0, "w": 58, "h": 31, "xSpot": 0, "ySpot": 29}
+    ]},
+    {"name": "luigi_plunger_left", "frames": [
+      {"from": "luigi_plunger_right", "frame": 0, "op": "flip_h", "xSpot": 57, "ySpot": 1},
+      {"from": "luigi_plunger_right", "frame": 1, "op": "flip_h", "xSpot": 56, "ySpot": 6},
+      {"from": "luigi_plunger_right", "frame": 2, "op": "flip_h", "xSpot": 55, "ySpot": 11},
+      {"from": "luigi_plunger_right", "frame": 3, "op": "flip_h", "xSpot": 55, "ySpot": 15},
+      {"from": "luigi_plunger_right", "frame": 4, "op": "flip_h", "xSpot": 55, "ySpot": 20},
+      {"from": "luigi_plunger_right", "frame": 5, "op": "flip_h", "xSpot": 56, "ySpot": 25},
+      {"from": "luigi_plunger_right", "frame": 6, "op": "flip_h", "xSpot": 56, "ySpot": 29}
+    ]},
+    {"name": "sonic_walk_right", "path": "videobossenn.gfx/sonic_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 79, "h": 77, "xSpot": 38, "ySpot": 76},
+      {"x": 79, "y": 0, "w": 53, "h": 77, "xSpot": 27, "ySpot": 76},
+      {"x": 132, "y": 0, "w": 58, "h": 80, "xSpot": 32, "ySpot": 79},
+      {"x": 190, "y": 0, "w": 75, "h": 80, "xSpot": 38, "ySpot": 79},
+      {"x": 265, "y": 0, "w": 77, "h": 77, "xSpot": 39, "ySpot": 76},
+      {"x": 342, "y": 0, "w": 53, "h": 76, "xSpot": 28, "ySpot": 75},
+      {"x": 395, "y": 0, "w": 53, "h": 80, "xSpot": 30, "ySpot": 79},
+      {"x": 448, "y": 0, "w": 78, "h": 80, "xSpot": 39, "ySpot": 79}
+    ]},
+    {"name": "sonic_walk_left", "frames": [
+      {"from": "sonic_walk_right", "frame": 0, "op": "flip_h", "xSpot": 40, "ySpot": 76},
+      {"from": "sonic_walk_right", "frame": 1, "op": "flip_h", "xSpot": 24, "ySpot": 76},
+      {"from": "sonic_walk_right", "frame": 2, "op": "flip_h", "xSpot": 28, "ySpot": 79},
+      {"from": "sonic_walk_right", "frame": 3, "op": "flip_h", "xSpot": 38, "ySpot": 79},
+      {"from": "sonic_walk_right", "frame": 4, "op": "flip_h", "xSpot": 39, "ySpot": 76},
+      {"from": "sonic_walk_right", "frame": 5, "op": "flip_h", "xSpot": 22, "ySpot": 75},
+      {"from": "sonic_walk_right", "frame": 6, "op": "flip_h", "xSpot": 23, "ySpot": 79},
+      {"from": "sonic_walk_right", "frame": 7, "op": "flip_h", "xSpot": 37, "ySpot": 79}
+    ]},
+    {"name": "sonic_ball_right", "path": "videobossenn.gfx/sonic_ball_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 62, "h": 60, "xSpot": 31, "ySpot": 59},
+      {"x": 62, "y": 0, "w": 62, "h": 60, "xSpot": 31, "ySpot": 59},
+      {"x": 124, "y": 0, "w": 62, "h": 60, "xSpot": 31, "ySpot": 59},
+      {"x": 186, "y": 0, "w": 62, "h": 60, "xSpot": 31, "ySpot": 59},
+      {"x": 248, "y": 0, "w": 62, "h": 62, "xSpot": 31, "ySpot": 61}
+    ]},
+    {"name": "sonic_ball_left", "frames": [
+      {"from": "sonic_ball_right", "frame": 0, "op": "flip_h", "xSpot": 31, "ySpot": 59},
+      {"from": "sonic_ball_right", "frame": 1, "op": "flip_h", "xSpot": 31, "ySpot": 59},
+      {"from": "sonic_ball_right", "frame": 2, "op": "flip_h", "xSpot": 31, "ySpot": 59},
+      {"from": "sonic_ball_right", "frame": 3, "op": "flip_h", "xSpot": 31, "ySpot": 59},
+      {"from": "sonic_ball_right", "frame": 4, "op": "flip_h", "xSpot": 31, "ySpot": 61}
+    ]},
+    {"name": "sonic_lightning", "path": "videobossenn.gfx/sonic_lightning.png", "frames": [
+      {"x": 0, "y": 0, "w": 28, "h": 480, "xSpot": 13, "ySpot": 0},
+      {"x": 28, "y": 0, "w": 38, "h": 480, "xSpot": 18, "ySpot": 0},
+      {"x": 66, "y": 0, "w": 41, "h": 480, "xSpot": 18, "ySpot": 0}
+    ]},
+    {"name": "sonic_thorn", "path": "videobossenn.gfx/sonic_thorn.png", "frames": [
+      {"x": 0, "y": 0, "w": 30, "h": 10, "xSpot": 0, "ySpot": 2},
+      {"x": 30, "y": 0, "w": 26, "h": 16, "xSpot": 0, "ySpot": 7},
+      {"x": 56, "y": 0, "w": 20, "h": 22, "xSpot": 1, "ySpot": 9},
+      {"x": 76, "y": 0, "w": 12, "h": 24, "xSpot": 1, "ySpot": 10},
+      {"x": 88, "y": 0, "w": 10, "h": 30, "xSpot": 2, "ySpot": 14},
+      {"x": 98, "y": 0, "w": 6, "h": 12, "xSpot": 4, "ySpot": 11},
+      {"x": 104, "y": 0, "w": 10, "h": 11, "xSpot": 8, "ySpot": 9},
+      {"x": 114, "y": 0, "w": 13, "h": 8, "xSpot": 11, "ySpot": 6},
+      {"x": 127, "y": 0, "w": 15, "h": 5, "xSpot": 14, "ySpot": 2},
+      {"from": "sonic_thorn", "frame": 7, "op": "flip_v", "xSpot": 11, "ySpot": 1},
+      {"from": "sonic_thorn", "frame": 6, "op": "flip_v", "xSpot": 8, "ySpot": 1},
+      {"from": "sonic_thorn", "frame": 5, "op": "flip_v", "xSpot": 4, "ySpot": 1},
+      {"x": 142, "y": 0, "w": 5, "h": 15, "xSpot": 2, "ySpot": 0},
+      {"from": "sonic_thorn", "frame": 5, "op": "rot180", "xSpot": 1, "ySpot": 1},
+      {"from": "sonic_thorn", "frame": 6, "op": "rot180", "xSpot": 1, "ySpot": 1},
+      {"from": "sonic_thorn", "frame": 7, "op": "rot180", "xSpot": 1, "ySpot": 1}
+    ]},
+    {"name": "mario_walk_right", "path": "videobossenn.gfx/mario_walk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 45, "h": 84, "xSpot": 21, "ySpot": 83},
+      {"x": 45, "y": 0, "w": 48, "h": 84, "xSpot": 21, "ySpot": 83},
+      {"x": 93, "y": 0, "w": 48, "h": 81, "xSpot": 21, "ySpot": 80}
+    ]},
+    {"name": "mario_walk_left", "frames": [
+      {"from": "mario_walk_right", "frame": 0, "op": "flip_h", "xSpot": 23, "ySpot": 83},
+      {"from": "mario_walk_right", "frame": 1, "op": "flip_h", "xSpot": 26, "ySpot": 83},
+      {"from": "mario_walk_right", "frame": 2, "op": "flip_h", "xSpot": 26, "ySpot": 80}
+    ]},
+    {"name": "mario_jump_right", "path": "videobossenn.gfx/mario_jump_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 48, "h": 93, "xSpot": 21, "ySpot": 92},
+      {"x": 48, "y": 0, "w": 48, "h": 87, "xSpot": 21, "ySpot": 86}
+    ]},
+    {"name": "mario_jump_left", "frames": [
+      {"from": "mario_jump_right", "frame": 0, "op": "flip_h", "xSpot": 26, "ySpot": 92},
+      {"from": "mario_jump_right", "frame": 1, "op": "flip_h", "xSpot": 26, "ySpot": 86}
+    ]},
+    {"name": "sonic_dash_right", "path": "videobossenn.gfx/sonic_dash_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 58, "h": 52, "xSpot": 20, "ySpot": 51},
+      {"x": 58, "y": 0, "w": 58, "h": 52, "xSpot": 20, "ySpot": 51},
+      {"x": 116, "y": 0, "w": 59, "h": 52, "xSpot": 20, "ySpot": 51},
+      {"x": 175, "y": 0, "w": 58, "h": 52, "xSpot": 20, "ySpot": 51},
+      {"x": 233, "y": 0, "w": 58, "h": 52, "xSpot": 20, "ySpot": 51},
+      {"x": 291, "y": 0, "w": 60, "h": 52, "xSpot": 20, "ySpot": 51}
+    ]},
+    {"name": "sonic_dash_left", "frames": [
+      {"from": "sonic_dash_right", "frame": 0, "op": "flip_h", "xSpot": 38, "ySpot": 51},
+      {"from": "sonic_dash_right", "frame": 1, "op": "flip_h", "xSpot": 38, "ySpot": 51},
+      {"from": "sonic_dash_right", "frame": 2, "op": "flip_h", "xSpot": 38, "ySpot": 51},
+      {"from": "sonic_dash_right", "frame": 3, "op": "flip_h", "xSpot": 38, "ySpot": 51},
+      {"from": "sonic_dash_right", "frame": 4, "op": "flip_h", "xSpot": 38, "ySpot": 51},
+      {"from": "sonic_dash_right", "frame": 5, "op": "flip_h", "xSpot": 40, "ySpot": 51}
+    ]},
+    {"name": "sonic_power_up_right", "path": "videobossenn.gfx/sonic_power_up_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 58, "h": 96, "xSpot": 26, "ySpot": 95},
+      {"x": 58, "y": 0, "w": 58, "h": 96, "xSpot": 26, "ySpot": 95},
+      {"x": 116, "y": 0, "w": 58, "h": 96, "xSpot": 26, "ySpot": 95},
+      {"x": 174, "y": 0, "w": 58, "h": 96, "xSpot": 26, "ySpot": 95},
+      {"x": 232, "y": 0, "w": 58, "h": 96, "xSpot": 26, "ySpot": 95},
+      {"x": 290, "y": 0, "w": 58, "h": 96, "xSpot": 26, "ySpot": 95},
+      {"x": 348, "y": 0, "w": 58, "h": 96, "xSpot": 26, "ySpot": 95},
+      {"x": 406, "y": 0, "w": 58, "h": 96, "xSpot": 26, "ySpot": 95},
+      {"x": 464, "y": 0, "w": 58, "h": 96, "xSpot": 26, "ySpot": 95},
+      {"x": 522, "y": 0, "w": 58, "h": 96, "xSpot": 26, "ySpot": 95},
+      {"x": 580, "y": 0, "w": 58, "h": 96, "xSpot": 26, "ySpot": 95}
+    ]},
+    {"name": "sonic_power_up_left", "frames": [
+      {"from": "sonic_power_up_right", "frame": 0, "op": "flip_h", "xSpot": 31, "ySpot": 95},
+      {"from": "sonic_power_up_right", "frame": 1, "op": "flip_h", "xSpot": 31, "ySpot": 95},
+      {"from": "sonic_power_up_right", "frame": 2, "op": "flip_h", "xSpot": 31, "ySpot": 95},
+      {"from": "sonic_power_up_right", "frame": 3, "op": "flip_h", "xSpot": 31, "ySpot": 95},
+      {"from": "sonic_power_up_right", "frame": 4, "op": "flip_h", "xSpot": 31, "ySpot": 95},
+      {"from": "sonic_power_up_right", "frame": 5, "op": "flip_h", "xSpot": 31, "ySpot": 95},
+      {"from": "sonic_power_up_right", "frame": 6, "op": "flip_h", "xSpot": 31, "ySpot": 95},
+      {"from": "sonic_power_up_right", "frame": 7, "op": "flip_h", "xSpot": 31, "ySpot": 95},
+      {"from": "sonic_power_up_right", "frame": 8, "op": "flip_h", "xSpot": 31, "ySpot": 95},
+      {"from": "sonic_power_up_right", "frame": 9, "op": "flip_h", "xSpot": 31, "ySpot": 95},
+      {"from": "sonic_power_up_right", "frame": 10, "op": "flip_h", "xSpot": 31, "ySpot": 95}
+    ]},
+    {"name": "sonic_ring", "path": "videobossenn.gfx/sonic_ring.png", "frames": [
+      {"x": 0, "y": 0, "w": 32, "h": 32, "xSpot": 16, "ySpot": 15},
+      {"x": 32, "y": 0, "w": 24, "h": 32, "xSpot": 11, "ySpot": 16},
+      {"x": 56, "y": 0, "w": 12, "h": 32, "xSpot": 6, "ySpot": 16},
+      {"from": "sonic_ring", "frame": 1, "op": "flip_h", "xSpot": 13, "ySpot": 16}
+    ]},
+    {"name": "lara_bust", "path": "videobossenn.gfx/lara_bust.png", "frames": [
+      {"x": 0, "y": 0, "w": 48, "h": 90, "xSpot": 14, "ySpot": 76},
+      {"x": 48, "y": 0, "w": 60, "h": 91, "xSpot": 26, "ySpot": 76},
+      {"x": 108, "y": 0, "w": 73, "h": 90, "xSpot": 39, "ySpot": 76},
+      {"x": 181, "y": 0, "w": 79, "h": 89, "xSpot": 45, "ySpot": 76},
+      {"x": 260, "y": 0, "w": 43, "h": 90, "xSpot": 9, "ySpot": 76},
+      {"x": 303, "y": 0, "w": 52, "h": 93, "xSpot": 18, "ySpot": 77},
+      {"x": 355, "y": 0, "w": 68, "h": 86, "xSpot": 34, "ySpot": 77},
+      {"x": 423, "y": 0, "w": 82, "h": 85, "xSpot": 48, "ySpot": 77},
+      {"x": 505, "y": 0, "w": 89, "h": 85, "xSpot": 55, "ySpot": 77},
+      {"x": 594, "y": 0, "w": 89, "h": 88, "xSpot": 58, "ySpot": 78},
+      {"x": 683, "y": 0, "w": 87, "h": 86, "xSpot": 56, "ySpot": 77},
+      {"x": 770, "y": 0, "w": 86, "h": 85, "xSpot": 55, "ySpot": 77},
+      {"x": 856, "y": 0, "w": 86, "h": 83, "xSpot": 54, "ySpot": 77},
+      {"x": 942, "y": 0, "w": 86, "h": 82, "xSpot": 53, "ySpot": 77},
+      {"x": 1028, "y": 0, "w": 86, "h": 82, "xSpot": 52, "ySpot": 77},
+      {"x": 1114, "y": 0, "w": 89, "h": 91, "xSpot": 56, "ySpot": 78},
+      {"x": 1203, "y": 0, "w": 87, "h": 89, "xSpot": 55, "ySpot": 78},
+      {"x": 1290, "y": 0, "w": 87, "h": 90, "xSpot": 54, "ySpot": 78},
+      {"x": 1377, "y": 0, "w": 87, "h": 88, "xSpot": 53, "ySpot": 78},
+      {"x": 1464, "y": 0, "w": 85, "h": 87, "xSpot": 51, "ySpot": 78},
+      {"x": 1549, "y": 0, "w": 86, "h": 85, "xSpot": 50, "ySpot": 78},
+      {"x": 1635, "y": 0, "w": 85, "h": 93, "xSpot": 53, "ySpot": 80},
+      {"x": 1720, "y": 0, "w": 83, "h": 91, "xSpot": 52, "ySpot": 80},
+      {"x": 1803, "y": 0, "w": 81, "h": 90, "xSpot": 50, "ySpot": 80},
+      {"x": 1884, "y": 0, "w": 81, "h": 90, "xSpot": 49, "ySpot": 80},
+      {"x": 1965, "y": 0, "w": 80, "h": 90, "xSpot": 47, "ySpot": 81},
+      {"x": 0, "y": 93, "w": 80, "h": 90, "xSpot": 46, "ySpot": 83},
+      {"x": 80, "y": 93, "w": 93, "h": 84, "xSpot": 59, "ySpot": 76},
+      {"x": 173, "y": 93, "w": 92, "h": 83, "xSpot": 58, "ySpot": 76},
+      {"x": 265, "y": 93, "w": 91, "h": 82, "xSpot": 57, "ySpot": 76},
+      {"x": 356, "y": 93, "w": 90, "h": 82, "xSpot": 55, "ySpot": 76},
+      {"x": 446, "y": 93, "w": 90, "h": 80, "xSpot": 54, "ySpot": 76},
+      {"x": 536, "y": 93, "w": 90, "h": 79, "xSpot": 53, "ySpot": 76},
+      {"x": 626, "y": 93, "w": 90, "h": 81, "xSpot": 58, "ySpot": 76},
+      {"x": 716, "y": 93, "w": 89, "h": 80, "xSpot": 57, "ySpot": 76},
+      {"x": 805, "y": 93, "w": 88, "h": 79, "xSpot": 56, "ySpot": 75},
+      {"x": 893, "y": 93, "w": 88, "h": 78, "xSpot": 55, "ySpot": 75},
+      {"x": 981, "y": 93, "w": 88, "h": 78, "xSpot": 54, "ySpot": 76},
+      {"x": 1069, "y": 93, "w": 88, "h": 77, "xSpot": 53, "ySpot": 76}
+    ]},
+    {"name": "lara_legs", "path": "videobossenn.gfx/lara_legs.png", "frames": [
+      {"x": 0, "y": 0, "w": 40, "h": 122, "xSpot": 16, "ySpot": 107}
+    ]},
+    {"name": "lara_bullet", "path": "videobossenn.gfx/lara_bullet.png", "frames": [
+      {"x": 0, "y": 0, "w": 9, "h": 9, "xSpot": 4, "ySpot": 4}
+    ]},
+    {"name": "mario_shrunk_right", "path": "videobossenn.gfx/mario_shrunk_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 42, "h": 60, "xSpot": 21, "ySpot": 58},
+      {"x": 42, "y": 0, "w": 45, "h": 57, "xSpot": 21, "ySpot": 56}
+    ]},
+    {"name": "mario_shrunk_left", "frames": [
+      {"from": "mario_shrunk_right", "frame": 0, "op": "flip_h", "xSpot": 20, "ySpot": 59},
+      {"from": "mario_shrunk_right", "frame": 1, "op": "flip_h", "xSpot": 23, "ySpot": 56}
+    ]},
+    {"name": "spikes", "path": "videobossenn.gfx/spikes.png", "frames": [
+      {"x": 0, "y": 0, "w": 39, "h": 115, "xSpot": 19, "ySpot": 0}
+    ]},
+    {"name": "weight_hanging", "path": "videobossenn.gfx/weight_hanging.png", "frames": [
+      {"x": 0, "y": 0, "w": 170, "h": 180, "xSpot": 84, "ySpot": 179}
+    ]},
+    {"name": "weight_dropped", "path": "videobossenn.gfx/weight_dropped.png", "frames": [
+      {"x": 0, "y": 0, "w": 170, "h": 154, "xSpot": 84, "ySpot": 153}
+    ]},
+    {"name": "rayman_head_spin", "path": "videobossenn.gfx/rayman_head_spin.png", "frames": [
+      {"x": 0, "y": 0, "w": 24, "h": 26, "xSpot": 12, "ySpot": 15},
+      {"x": 24, "y": 0, "w": 25, "h": 26, "xSpot": 10, "ySpot": 14},
+      {"from": "rayman_head_spin", "frame": 0, "op": "rot90cw", "xSpot": 11, "ySpot": 13},
+      {"from": "rayman_head_spin", "frame": 1, "op": "rot90cw", "xSpot": 11, "ySpot": 11},
+      {"from": "rayman_head_spin", "frame": 0, "op": "rot180", "xSpot": 11, "ySpot": 12},
+      {"from": "rayman_head_spin", "frame": 1, "op": "rot180", "xSpot": 13, "ySpot": 12},
+      {"from": "rayman_head_spin", "frame": 0, "op": "rot90ccw", "xSpot": 14, "ySpot": 11},
+      {"from": "rayman_head_spin", "frame": 1, "op": "rot90ccw", "xSpot": 14, "ySpot": 14}
+    ]},
+    {"name": "rayman_head_die", "path": "videobossenn.gfx/rayman_head_die.png", "frames": [
+      {"x": 0, "y": 0, "w": 24, "h": 25, "xSpot": 12, "ySpot": 15},
+      {"x": 24, "y": 0, "w": 24, "h": 25, "xSpot": 12, "ySpot": 15},
+      {"x": 48, "y": 0, "w": 42, "h": 31, "xSpot": 25, "ySpot": 16},
+      {"x": 90, "y": 0, "w": 69, "h": 43, "xSpot": 41, "ySpot": 24},
+      {"x": 159, "y": 0, "w": 99, "h": 40, "xSpot": 51, "ySpot": 21},
+      {"x": 258, "y": 0, "w": 125, "h": 30, "xSpot": 74, "ySpot": 7}
+    ]},
+    {"name": "unused_blood_drops", "path": "videobossenn.gfx/unused_blood_drops.png", "frames": [
+      {"x": 0, "y": 0, "w": 8, "h": 14, "xSpot": 3, "ySpot": 1},
+      {"x": 8, "y": 0, "w": 10, "h": 12, "xSpot": 1, "ySpot": 1},
+      {"x": 18, "y": 0, "w": 12, "h": 8, "xSpot": 1, "ySpot": 1},
+      {"x": 30, "y": 0, "w": 17, "h": 6, "xSpot": 1, "ySpot": 2},
+      {"x": 47, "y": 0, "w": 16, "h": 8, "xSpot": 1, "ySpot": 6},
+      {"x": 63, "y": 0, "w": 11, "h": 13, "xSpot": 1, "ySpot": 11},
+      {"x": 74, "y": 0, "w": 9, "h": 17, "xSpot": 2, "ySpot": 14},
+      {"from": "unused_blood_drops", "frame": 0, "op": "flip_h", "xSpot": 6, "ySpot": 1},
+      {"from": "unused_blood_drops", "frame": 1, "op": "flip_h", "xSpot": 8, "ySpot": 1},
+      {"from": "unused_blood_drops", "frame": 2, "op": "flip_h", "xSpot": 10, "ySpot": 1},
+      {"from": "unused_blood_drops", "frame": 3, "op": "flip_h", "xSpot": 15, "ySpot": 2},
+      {"from": "unused_blood_drops", "frame": 4, "op": "flip_h", "xSpot": 14, "ySpot": 6},
+      {"from": "unused_blood_drops", "frame": 5, "op": "flip_h", "xSpot": 9, "ySpot": 11},
+      {"from": "unused_blood_drops", "frame": 6, "op": "flip_h", "xSpot": 6, "ySpot": 15}
+    ]},
+    {"name": "weight_crush", "path": "videobossenn.gfx/weight_crush.png", "frames": [
+      {"x": 0, "y": 0, "w": 170, "h": 207, "xSpot": 84, "ySpot": 153},
+      {"x": 170, "y": 0, "w": 170, "h": 236, "xSpot": 84, "ySpot": 153},
+      {"x": 340, "y": 0, "w": 170, "h": 243, "xSpot": 84, "ySpot": 153},
+      {"x": 510, "y": 0, "w": 207, "h": 163, "xSpot": 88, "ySpot": 153},
+      {"x": 717, "y": 0, "w": 209, "h": 166, "xSpot": 90, "ySpot": 153},
+      {"x": 926, "y": 0, "w": 214, "h": 173, "xSpot": 95, "ySpot": 153}
+    ]},
+    {"name": "luigi_dazed_right", "path": "videobossenn.gfx/luigi_dazed_right.png", "frames": [
+      {"x": 0, "y": 0, "w": 53, "h": 84, "xSpot": 22, "ySpot": 83},
+      {"x": 53, "y": 0, "w": 53, "h": 84, "xSpot": 22, "ySpot": 83},
+      {"x": 106, "y": 0, "w": 53, "h": 83, "xSpot": 22, "ySpot": 82}
+    ]},
+    {"name": "luigi_death", "path": "videobossenn.gfx/luigi_death.png", "frames": [
+      {"x": 0, "y": 0, "w": 53, "h": 84, "xSpot": 32, "ySpot": 83},
+      {"x": 53, "y": 0, "w": 53, "h": 84, "xSpot": 32, "ySpot": 83},
+      {"x": 106, "y": 0, "w": 53, "h": 86, "xSpot": 32, "ySpot": 85},
+      {"x": 159, "y": 0, "w": 53, "h": 86, "xSpot": 32, "ySpot": 85},
+      {"x": 212, "y": 0, "w": 53, "h": 88, "xSpot": 32, "ySpot": 87}
+    ]},
+    {"name": "luigi_dazed_left", "frames": [
+      {"from": "luigi_dazed_right", "frame": 0, "op": "flip_h", "xSpot": 31, "ySpot": 83},
+      {"from": "luigi_dazed_right", "frame": 1, "op": "flip_h", "xSpot": 31, "ySpot": 83},
+      {"from": "luigi_dazed_right", "frame": 2, "op": "flip_h", "xSpot": 31, "ySpot": 82}
+    ]},
+    {"name": "pacman_car", "path": "videobossenn.gfx/pacman_car.png", "frames": [
+      {"x": 0, "y": 0, "w": 264, "h": 101, "xSpot": 121, "ySpot": 100}
+    ]},
+    {"name": "pacman_car_door", "path": "videobossenn.gfx/pacman_car_door.png", "frames": [
+      {"x": 0, "y": 0, "w": 106, "h": 33, "xSpot": 104, "ySpot": 32},
+      {"x": 106, "y": 0, "w": 103, "h": 46, "xSpot": 100, "ySpot": 45},
+      {"x": 209, "y": 0, "w": 96, "h": 56, "xSpot": 94, "ySpot": 55},
+      {"x": 305, "y": 0, "w": 92, "h": 65, "xSpot": 89, "ySpot": 64},
+      {"x": 397, "y": 0, "w": 86, "h": 74, "xSpot": 82, "ySpot": 73}
+    ]},
+    {"name": "unused_pacman_pose", "path": "videobossenn.gfx/unused_pacman_pose.png", "frames": [
+      {"x": 0, "y": 0, "w": 63, "h": 89, "xSpot": 35, "ySpot": 57}
+    ]},
+    {"name": "pacman_walk", "path": "videobossenn.gfx/pacman_walk.png", "frames": [
+      {"x": 0, "y": 0, "w": 92, "h": 81, "xSpot": 48, "ySpot": 56},
+      {"x": 92, "y": 0, "w": 62, "h": 79, "xSpot": 34, "ySpot": 56},
+      {"x": 154, "y": 0, "w": 81, "h": 92, "xSpot": 43, "ySpot": 72},
+      {"x": 235, "y": 0, "w": 79, "h": 62, "xSpot": 43, "ySpot": 59},
+      {"from": "pacman_walk", "frame": 0, "op": "rot180", "xSpot": 39, "ySpot": 68},
+      {"from": "pacman_walk", "frame": 1, "op": "rot180", "xSpot": 24, "ySpot": 66},
+      {"from": "pacman_walk", "frame": 2, "op": "rot180", "xSpot": 35, "ySpot": 62}
+    ]},
+    {"name": "pacman_eat", "path": "videobossenn.gfx/pacman_eat.png", "frames": [
+      {"x": 0, "y": 0, "w": 52, "h": 72, "xSpot": 32, "ySpot": 71},
+      {"x": 52, "y": 0, "w": 65, "h": 72, "xSpot": 32, "ySpot": 71}
+    ]},
+    {"name": "pacman_slash", "path": "videobossenn.gfx/pacman_slash.png", "frames": [
+      {"x": 0, "y": 0, "w": 264, "h": 43, "xSpot": 51, "ySpot": 39},
+      {"x": 264, "y": 0, "w": 256, "h": 67, "xSpot": 0, "ySpot": 42},
+      {"x": 520, "y": 0, "w": 215, "h": 55, "xSpot": 0, "ySpot": 24}
+    ]},
+    {"name": "mario_shrink_right", "frames": [
+      {"from": "mario_walk_right", "frame": 0, "op": "copy", "xSpot": 21, "ySpot": 83},
+      {"from": "mario_shrunk_right", "frame": 0, "op": "copy", "xSpot": 21, "ySpot": 58}
+    ]},
+    {"name": "mario_shrink_left", "frames": [
+      {"from": "mario_walk_left", "frame": 0, "op": "copy", "xSpot": 23, "ySpot": 83},
+      {"from": "mario_shrunk_left", "frame": 0, "op": "copy", "xSpot": 20, "ySpot": 59}
+    ]}
+  ]
+}
