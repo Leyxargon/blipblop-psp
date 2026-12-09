@@ -14,7 +14,11 @@
 #include "asset_io.h"
 #include "core/debug.h"
 #include "engine/sound_bank.h"
+#if PSP_MEDIA_ENGINE
+#include "mp3_player.h"
+#else
 #include "music_activation.h"
+#endif
 #include "pcm_layout.h"
 #include "pcm_mix.h"
 #include "perf.h"
@@ -75,7 +79,9 @@ void SDLCALL mixEffects(void*, Uint8* output, int bytes) {
             }
         }
     }
+#if !PSP_MEDIA_ENGINE
     PspMusic::audioBlockFinished();
+#endif
 }
 
 std::uint32_t word(const unsigned char* data) {
@@ -86,7 +92,9 @@ std::uint32_t word(const unsigned char* data) {
 } // namespace
 
 bool Audio::init() {
+#if !PSP_MEDIA_ENGINE
     if ((Mix_Init(MIX_INIT_OGG) & MIX_INIT_OGG) == 0) debug << "Mix_Init: " << Mix_GetError() << '\n';
+#endif
     if (Mix_OpenAudioDevice(44100, AUDIO_S16LSB, 2, 1024, nullptr, 0) < 0) {
         debug << "Mix_OpenAudio: " << Mix_GetError() << '\n';
         music_ = sound_ = false;
@@ -95,6 +103,9 @@ bool Audio::init() {
     pool.reset(PspAssets::allocatePool(PspAssets::Kind::Pcm, "pcm", pcmBytes));
     Mix_AllocateChannels(0);
     Mix_SetPostMix(mixEffects, nullptr);
+#if PSP_MEDIA_ENGINE
+    if (music_) PspMp3::initialize();
+#endif
     return true;
 }
 
@@ -102,7 +113,12 @@ void Audio::applyMusicVolume() {
     // SDL_mixer uses integer volume steps. Round only after applying the gain.
     constexpr int PAUSE_MUSIC_GAIN_PERCENT = 50;
     const int percent = musicPaused_ ? PAUSE_MUSIC_GAIN_PERCENT : 100;
-    if (music_) Mix_VolumeMusic((musicLevel_ * MIX_MAX_VOLUME * percent + 500) / 1000);
+    const int gain = (musicLevel_ * MIX_MAX_VOLUME * percent + 500) / 1000;
+#if PSP_MEDIA_ENGINE
+    if (music_) PspMp3::volume(gain);
+#else
+    if (music_) Mix_VolumeMusic(gain);
+#endif
 }
 
 void Audio::setMusicVolume(int level) {
@@ -122,6 +138,9 @@ void Audio::setEffectsVolume(int level) {
 
 void Audio::shutdown() {
     if (!sound_) return;
+#if PSP_MEDIA_ENGINE
+    PspMp3::shutdown();
+#endif
     Mix_SetPostMix(nullptr, nullptr);
     Mix_CloseAudio();
     Mix_Quit();

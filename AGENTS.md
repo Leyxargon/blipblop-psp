@@ -1,8 +1,9 @@
 # Blip & Blop: Balls of Steel for PSP
 
-- Stable baseline is 1.00, tested on PSP-1004 with ARK-5. Target 480×272, 32 MB RAM, 2 MiB EDRAM and MEMSIZE=0. Preserve original gameplay, timing, level data, English and Italian.
+- Stable baseline is 1.1, confirmed on physical PSP hardware. The 1.00 release is the rollback reference. Target 480×272, 32 MB RAM, 2 MiB EDRAM and MEMSIZE=0. Preserve original gameplay, timing, level data, English and Italian.
 - Authoritative inputs are `sources/sdl2/{src,include,assets}`, `sources/xmb`, the localization package, `port/patches`, `port/src` and the approved art inputs in `port/approved-assets`. CMake applies PSP patches in the order documented in [Architecture](docs/ARCHITECTURE.md). Edit inputs and verify the resulting overlay. Treat build overlays, caches and archives as generated.
 - Use the exact commands in [Build](docs/BUILD.md). Developer logging and shortcuts are opt-in. The public package uses standalone mode with logging, developer tools and level jumps off.
+- The 1.1 release completes milestone VIII. Build the compiler and music comparisons with `PSP_RELEASE_OPTIMIZATION` and `PSP_MEDIA_ENGINE` independently. Keep native MP3 I/O and decoding off the game and mixer callback threads. See [Audio](docs/AUDIO.md).
 - Preserve the ABGR8888 pipeline, GE and CPU command order, DMA fallback, two framebuffers, dirty regions, water scratch, asset worker, PCM pooling and frame scheduling. Verify correctness and measure changes on comparable scenarios before accepting a performance regression. [Performance](docs/PERFORMANCE.md)
 - Keep the standalone archive indexed and streamed. Loading the whole archive into RAM, extracting it to the Memory Stick or falling back to loose assets breaks the release format. Keep the official PSPSDK packing process. [Packaging](docs/PACKAGING.md)
 - Keep profiles backward compatible and preserve the technical Savedata identifiers and Autosave semantics. Localize through the catalog and asset manifest. [Savedata](docs/SAVEDATA.md) · [Localization](docs/LOCALIZATION.md)

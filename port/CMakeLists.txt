@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.18)
-set(PSP_PORT_VERSION "1.00" CACHE STRING "PSP release version")
+set(PSP_PORT_VERSION "1.1" CACHE STRING "PSP release version")
 set(PSP_PRODUCT_TITLE "Blip & Blop: Balls of Steel")
 project(blipblop_psp VERSION ${PSP_PORT_VERSION} LANGUAGES C CXX)
 
@@ -9,7 +9,7 @@ endif()
 
 option(PSP_DEV_TOOLS "Enable PSP developer input shortcuts and test arguments" OFF)
 option(PSP_LEVEL_JUMPS "Enable SELECT+L/R level navigation in developer builds" ON)
-if(PSP_PORT_VERSION STREQUAL "1.00")
+if(PSP_PORT_VERSION STREQUAL "1.00" OR PSP_PORT_VERSION STREQUAL "1.1")
     set(STANDALONE_DEFAULT ON)
     set(LOGGING_DEFAULT OFF)
 else()
@@ -18,6 +18,23 @@ else()
 endif()
 option(PSP_STANDALONE "Read all game assets from DATA.PSAR" ${STANDALONE_DEFAULT})
 option(PSP_LOGGING "Enable development logging and telemetry" ${LOGGING_DEFAULT})
+set(OPTIMIZATION_DEFAULT Os)
+set(MEDIA_ENGINE_DEFAULT OFF)
+set(PSP_APP_VERSION "${PROJECT_VERSION}")
+if(PSP_PORT_VERSION STREQUAL "1.1")
+    set(PSP_APP_VERSION "1.10")
+    set(OPTIMIZATION_DEFAULT O2)
+    set(MEDIA_ENGINE_DEFAULT ON)
+endif()
+option(PSP_MEDIA_ENGINE "Decode music through the native PSP MP3 API" ${MEDIA_ENGINE_DEFAULT})
+if(PSP_MEDIA_ENGINE AND NOT PSP_STANDALONE)
+    message(FATAL_ERROR "The MP3 resource layout requires PSP_STANDALONE")
+endif()
+set(PSP_RELEASE_OPTIMIZATION "${OPTIMIZATION_DEFAULT}" CACHE STRING "Release optimization level (Os or O2)")
+set_property(CACHE PSP_RELEASE_OPTIMIZATION PROPERTY STRINGS Os O2)
+if(NOT PSP_RELEASE_OPTIMIZATION MATCHES "^(Os|O2)$")
+    message(FATAL_ERROR "PSP_RELEASE_OPTIMIZATION must be Os or O2")
+endif()
 set(UPSTREAM "${CMAKE_CURRENT_SOURCE_DIR}/../sources/sdl2")
 file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS "${UPSTREAM}/src/*.cpp")
 
@@ -157,22 +174,29 @@ set_property(SOURCE src/platform.cpp APPEND PROPERTY COMPILE_DEFINITIONS
     PSP_PRODUCT_TITLE="${PSP_PRODUCT_TITLE}" PSP_PORT_VERSION="${PROJECT_VERSION}" PSP_VERSION_MAJOR=${PROJECT_VERSION_MAJOR} PSP_VERSION_MINOR=${PROJECT_VERSION_MINOR})
 target_compile_features(blipblop PRIVATE cxx_std_20)
 target_compile_definitions(blipblop PRIVATE
+    PSP_MEDIA_ENGINE=$<BOOL:${PSP_MEDIA_ENGINE}>
     PSP_LOGGING=$<BOOL:${PSP_LOGGING}>
     PSP_STANDALONE=$<BOOL:${PSP_STANDALONE}>
     PSP_DEV_TOOLS=$<BOOL:${PSP_DEV_TOOLS}>
     PSP_LEVEL_JUMPS=$<AND:$<BOOL:${PSP_DEV_TOOLS}>,$<BOOL:${PSP_LEVEL_JUMPS}>>)
-target_sources(blipblop PRIVATE src/gameplay_ge.cpp src/asset_io.cpp src/music_stream.cpp src/music_activation.cpp src/savedata.cpp src/high_score_osk.cpp src/resources.cpp)
+target_sources(blipblop PRIVATE src/gameplay_ge.cpp src/asset_io.cpp src/savedata.cpp src/high_score_osk.cpp src/resources.cpp)
+if(PSP_MEDIA_ENGINE)
+    target_sources(blipblop PRIVATE src/mp3_player.cpp)
+    target_link_libraries(blipblop PRIVATE pspmp3)
+else()
+    target_sources(blipblop PRIVATE src/music_stream.cpp src/music_activation.cpp)
+    target_link_options(blipblop PRIVATE "-Wl,--wrap=ov_open_callbacks,--wrap=ov_time_seek,--wrap=SDL_LockAudioDevice")
+endif()
 target_link_libraries(blipblop PRIVATE pspgu)
 target_include_directories(blipblop PRIVATE "${OVERLAY}" "${UPSTREAM}/src" "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_include_directories(blipblop SYSTEM PRIVATE "${UPSTREAM}/include")
 target_compile_options(blipblop PRIVATE -Wall -Wextra -Werror=double-promotion -Werror=float-conversion
-    -ffunction-sections -fdata-sections $<$<CONFIG:Release>:-Os>)
+    -ffunction-sections -fdata-sections $<$<CONFIG:Release>:-${PSP_RELEASE_OPTIMIZATION}>)
 target_link_options(blipblop PRIVATE
     "-specs=${PSPDEV}/psp/sdk/lib/prxspecs"
     "-Wl,-q,-T${PSPDEV}/psp/sdk/lib/linkfile.prx"
     "${PSPDEV}/psp/sdk/lib/prxexports.o"
     "-Wl,--wrap=SDL_CreateRGBSurface"
-    "-Wl,--wrap=ov_open_callbacks,--wrap=ov_time_seek,--wrap=SDL_LockAudioDevice"
     -Wl,--gc-sections "-Wl,-Map,${CMAKE_CURRENT_BINARY_DIR}/blipblop.map")
 # The installed SDL2_image CMake config asks for codecs absent from its archive.
 target_link_libraries(blipblop PRIVATE ${IMAGE_STATIC_LIBRARIES} ${MIXER_STATIC_LIBRARIES} SDL2::SDL2-static pspdebug pspdmac psputility)
@@ -198,7 +222,7 @@ add_custom_command(OUTPUT "${PRX}" "${SFO}"
     DEPENDS blipblop
     COMMAND "${PSPDEV}/bin/psp-fixup-imports" "$<TARGET_FILE:blipblop>"
     COMMAND "${PSPDEV}/bin/psp-prxgen" "$<TARGET_FILE:blipblop>" "${PRX}"
-    COMMAND "${PSPDEV}/bin/mksfoex" -d MEMSIZE=0 -s DISC_ID=BBPS00001 -s APP_VER=${PROJECT_VERSION} "${PSP_PRODUCT_TITLE}" "${SFO}"
+    COMMAND "${PSPDEV}/bin/mksfoex" -d MEMSIZE=0 -s DISC_ID=BBPS00001 -s APP_VER=${PSP_APP_VERSION} "${PSP_PRODUCT_TITLE}" "${SFO}"
     VERBATIM)
 
 add_custom_command(OUTPUT "${PBP}"
@@ -313,6 +337,60 @@ add_custom_target(stage_assets
     COMMENT "Preparing BLIPBLOP_${PROJECT_VERSION} with the local asset tree"
     VERBATIM)
 
+set(RESOURCE_INPUT stage_assets)
+if(PSP_MEDIA_ENGINE)
+    find_program(PSP_HOST_FFMPEG ffmpeg REQUIRED)
+    find_program(PSP_HOST_FFPROBE ffprobe REQUIRED)
+    set(MUSIC_BANKS "${UPSTREAM}/assets/mbk")
+    set(PSP_MUSIC_ORIGINALS "" CACHE PATH "Directory containing locally supplied original gameover.zik and tambour.zik")
+    set(MUSIC_ORIGINALS "${PSP_MUSIC_ORIGINALS}")
+    if(NOT IS_DIRECTORY "${MUSIC_ORIGINALS}")
+        message(FATAL_ERROR "Set PSP_MUSIC_ORIGINALS to the directory containing the original gameover.zik and tambour.zik. See docs/AUDIO.md.")
+    endif()
+    foreach(original IN ITEMS gameover tambour)
+        if(NOT EXISTS "${MUSIC_ORIGINALS}/${original}.zik")
+            message(FATAL_ERROR "Missing locally supplied music input: ${original}.zik")
+        endif()
+        file(SHA256 "${MUSIC_ORIGINALS}/${original}.zik" input_hash)
+        if(original STREQUAL "gameover")
+            set(expected_hash "68366f6959066575ccf4e5183470398b31c76c7737c63fdc5bbd251fd903eb26")
+        else()
+            set(expected_hash "e39490783aba8031793ccb249911bc92b070ab6fd8d4e3f670bbc1ddb18ec6a2")
+        endif()
+        if(NOT input_hash STREQUAL expected_hash)
+            message(FATAL_ERROR "Unexpected SHA-256 for ${original}.zik. See docs/AUDIO.md.")
+        endif()
+    endforeach()
+    set(MUSIC_TOOL "${CMAKE_CURRENT_SOURCE_DIR}/tools/pack_music.py")
+    set(MUSIC_OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/music-mp3")
+    set(MUSIC_TRACKS "${CMAKE_CURRENT_BINARY_DIR}/generated/mp3_tracks.h")
+    set(MUSIC_STAMP "${CMAKE_CURRENT_BINARY_DIR}/mp3-cache.stamp")
+    file(GLOB MUSIC_INPUTS CONFIGURE_DEPENDS
+        "${MUSIC_BANKS}/*.ogg" "${MUSIC_BANKS}/*.mbk.json" "${MUSIC_ORIGINALS}/*.zik")
+    set(MUSIC_BYPRODUCTS)
+    foreach(track IN LISTS MUSIC_INPUTS)
+        if(track MATCHES "[.]ogg$")
+            get_filename_component(name "${track}" NAME_WE)
+            list(APPEND MUSIC_BYPRODUCTS "${MUSIC_OUTPUT}/${name}.mp3")
+        endif()
+    endforeach()
+    add_custom_command(OUTPUT "${MUSIC_TRACKS}" "${MUSIC_STAMP}"
+        BYPRODUCTS ${MUSIC_BYPRODUCTS}
+        COMMAND "${Python3_EXECUTABLE}" -B "${MUSIC_TOOL}" prepare
+            "${MUSIC_BANKS}" "${MUSIC_ORIGINALS}" "${MUSIC_OUTPUT}" "${MUSIC_TRACKS}"
+            --ffmpeg "${PSP_HOST_FFMPEG}" --ffprobe "${PSP_HOST_FFPROBE}"
+        COMMAND "${CMAKE_COMMAND}" -E touch "${MUSIC_STAMP}"
+        DEPENDS "${MUSIC_TOOL}" "${PSP_HOST_FFMPEG}" "${PSP_HOST_FFPROBE}" ${MUSIC_INPUTS}
+        COMMENT "Preparing bounded native PSP MP3 streams"
+        VERBATIM)
+    target_sources(blipblop PRIVATE "${MUSIC_TRACKS}")
+    add_custom_target(stage_music
+        COMMAND "${Python3_EXECUTABLE}" -B "${MUSIC_TOOL}" stage "${GAME_DIR}/assets/mbk" "${MUSIC_OUTPUT}"
+        DEPENDS stage_assets "${MUSIC_STAMP}"
+        VERBATIM)
+    set(RESOURCE_INPUT stage_music)
+endif()
+
 if(PSP_STANDALONE)
     set(PSP_APPROVED_ENDING "${CMAKE_CURRENT_SOURCE_DIR}/approved-assets"
         CACHE PATH "Runtime assets with previously approved ending images")
@@ -324,7 +402,7 @@ if(PSP_STANDALONE)
         COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tools/pack_resources.py"
             pack "${GAME_DIR}/assets" "${PSAR}"
         BYPRODUCTS "${PSAR}"
-        DEPENDS stage_assets "${CMAKE_CURRENT_SOURCE_DIR}/tools/pack_resources.py"
+        DEPENDS ${RESOURCE_INPUT} "${CMAKE_CURRENT_SOURCE_DIR}/tools/pack_resources.py"
         VERBATIM)
     add_custom_target(stage ALL DEPENDS "${PBP}")
 else()

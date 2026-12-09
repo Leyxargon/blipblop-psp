@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1 — Milestone VIII
+- Selects `-O2` for the Release target and uses the PSP native MP3 decoder for the standalone soundtrack.
+- Keeps the software Ogg backend as a build-time rollback. Physical PSP-1000-class testing confirmed the 30 FPS gameplay target and improved frame pacing. Native widescreen presentation and the standalone distribution are preserved. 1.00 remains the rollback release.
+
 ## 1.00
 - Hardware-tested standalone EBOOT with an indexed DATA.PSAR and no loose runtime assets. Public logging and developer shortcuts are off.
 

@@ -24,3 +24,11 @@ __pycache__/
 .vscode/
 .idea/
 /assets.psar
+
+/PSP_PORTING_KNOWLEDGE_BASE/
+/PSP_PORTING_KNOWLEDGE_BASE.*
+/workspace-consolidation/
+/.private-archive*/
+**/PSP/SAVEDATA/
+*.ppst
+/sources/music-original/

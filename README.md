@@ -1,6 +1,6 @@
 # Blip & Blop: Balls of Steel — PSP
 
-**Version 1.00**
+**Version 1.1** · Stable, tested on physical PSP hardware
 
 [English](README.md) | [Italiano](README.it.md)
 
@@ -63,6 +63,10 @@ The controls guide is available from the Options menu in both supported language
 Version 1.00 was successfully tested on real PSP-1004 hardware (32 MB RAM) running ARK-5 custom firmware. Compatibility with every PSP model, firmware combination or emulator has not been established.
 
 A community report describes a black screen before the opening cinematic on another PSP-1000. The cause has not yet been confirmed. If you encounter this issue, please report it through GitHub Issues, including your PSP model, firmware and custom firmware, enabled plugins, storage type and whether the language selection or Savedata dialog appears. Do not delete your existing save data to troubleshoot without making a backup.
+
+## 1.1 performance update
+
+The 1.1 release improves gameplay performance and frame pacing. It uses `-O2` and hardware-assisted MP3 decoding through the PSP Media Engine, reducing CPU work during music playback. Physical testing on a PSP-1000-class console confirmed the stable 30 FPS gameplay target. Native 480 × 272 widescreen presentation, graphical quality, 1.00 Savedata compatibility and the single-file standalone EBOOT are preserved. See [Audio](docs/AUDIO.md) and [Performance Update](PERFORMANCE_UPDATE_110.md).
 
 ## Building from source
 

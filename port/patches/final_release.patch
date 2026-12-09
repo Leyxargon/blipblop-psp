@@ -348,3 +348,18 @@
  		const auto decoded = read_png_region(path_.c_str(), region_.x, region_.y, region_.w, region_.h, image->pixels, image->pitch);
  		PspAssets::mainRead(PspAssets::Kind::Other, 1, 0, reading);
  		if (!decoded)
+--- a/engine/music_bank.h
++++ b/engine/music_bank.h
+@@ -5,0 +6,3 @@
++#if PSP_MEDIA_ENGINE
++#include "mp3_player.h"
++#else
+@@ -6,0 +10 @@
++#endif
+@@ -10,0 +15,4 @@
++#if PSP_MEDIA_ENGINE
++    std::vector<const PspMp3::Track*> tracks_;
++    std::string identity_;
++#else
+@@ -21,0 +30 @@
++#endif

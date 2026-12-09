@@ -13,7 +13,9 @@
 #include "asset_io.h"
 #include "core/debug.h"
 #include "entities/gore_splatter.h"
+#if !PSP_MEDIA_ENGINE
 #include "music_activation.h"
+#endif
 #include "native_view.h"
 #include "water_rows.h"
 #include "world_profile.h"
@@ -610,7 +612,9 @@ void report(std::uint64_t ended) {
     PspWorldProfile::report();
     reportPacing();
     reportSchedule();
+#if !PSP_MEDIA_ENGINE
     PspMusic::reportActivations();
+#endif
     PspAssets::report();
     record(Phase::Log, writeStarted);
 }

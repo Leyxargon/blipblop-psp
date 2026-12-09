@@ -10,7 +10,8 @@ import sys
 from pathlib import Path
 
 GAME = Path(__file__).resolve().parents[1] / "build/PSP/GAME"
-PACKAGE = re.compile(r"BLIPBLOP_(0\.(\d{2})(?:\.[1-9]\d*)?|1\.00)")
+PACKAGE = re.compile(r"BLIPBLOP_(0\.(\d{2})(?:\.[1-9]\d*)?|1\.00|1\.1)")
+STANDALONE_APP_VER = {"1.00": "1.00", "1.1": "1.10"}
 
 
 def next_version():
@@ -45,13 +46,13 @@ def publish(stage):
     stage = stage.resolve()
     name = PACKAGE.fullmatch(stage.name)
     if not name or stage.is_relative_to(GAME):
-        raise ValueError("Expected a staged BLIPBLOP_0.xx directory outside PSP/GAME.")
+        raise ValueError("Expected a staged BLIPBLOP version directory outside PSP/GAME.")
     eboot = stage / "EBOOT.PBP"
-    if app_version(eboot) != name[1]:
+    if app_version(eboot) != STANDALONE_APP_VER.get(name[1], name[1]):
         raise ValueError(f"EBOOT version does not match {stage}")
-    if name[1] == "1.00":
+    if name[1] in STANDALONE_APP_VER:
         if set(stage.iterdir()) != {eboot}:
-            raise ValueError("1.00 must consist of a standalone EBOOT.PBP.")
+            raise ValueError(f"{name[1]} must consist of a standalone EBOOT.PBP.")
         with eboot.open("rb") as package:
             package.seek(36)
             offset, = struct.unpack("<I", package.read(4))
@@ -68,7 +69,7 @@ def publish(stage):
     if rename(-100, bytes(stage), -100, bytes(destination), 1):
         error = ctypes.get_errno()
         if error == errno.EEXIST:
-            raise ValueError(f"{destination} already exists. Configure a new build with {next_version()}.")
+            raise ValueError(f"{destination} already exists. Keep the existing distribution and choose a new version.")
         raise OSError(error, f"Cannot publish {destination}")
     print(destination)
 

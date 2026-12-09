@@ -1,6 +1,6 @@
 # Blip & Blop: Balls of Steel — PSP
 
-**Versione 1.00**
+**Versione stabile 1.1** · Collaudata su PSP fisica
 
 [English](README.md) | [Italiano](README.it.md)
 
